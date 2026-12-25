@@ -26,7 +26,6 @@ namespace Crypto_Notepad
         Encoding plainTextEncoding; // null if the current file is not a plain text one
         string plainTextNewLine = "\r\n";
         string unreadableFilePath; // opened as text, but contains something that can't be shown as text
-        bool saveAsCancelled = false;
         const int maxRecentFiles = 10;
         bool cancelPressed = false;
         bool exitConfirmed = false;
@@ -294,11 +293,7 @@ namespace Crypto_Notepad
             }
             catch (Exception ex)
             {
-                PublicVar.messageBoxCenterParent = Visible;
-                using (new CenterWinDialog(this))
-                {
-                    MessageBox.Show(this, "Unable to save the file:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                ShowSaveError("Unable to save the file:", ex);
                 return false;
             }
             filePath = path;
@@ -312,6 +307,15 @@ namespace Crypto_Notepad
             StatusPanelMessage("save");
             StatusPanelFileInfo();
             return true;
+        }
+
+        private void ShowSaveError(string message, Exception ex)
+        {
+            PublicVar.messageBoxCenterParent = Visible && WindowState != FormWindowState.Minimized;
+            using (new CenterWinDialog(this))
+            {
+                MessageBox.Show(this, message + "\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private static bool CanEncode(Encoding encoding, string text)
@@ -507,16 +511,7 @@ namespace Crypto_Notepad
                     DialogResult res = MessageBox.Show(this, messageBoxText, PublicVar.appName, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
                     if (res == DialogResult.Yes)
                     {
-                        if (IsPlainTextFile())
-                        {
-                            cancelPressed = !SavePlainTextFile(filePath, richTextBox.Text);
-                        }
-                        else
-                        {
-                            saveAsCancelled = false;
-                            SaveMainMenu_Click(this, new EventArgs());
-                            cancelPressed = saveAsCancelled;
-                        }
+                        cancelPressed = !SaveFile();
                     }
                     if (res == DialogResult.Cancel)
                     {
@@ -688,8 +683,8 @@ namespace Crypto_Notepad
 
         private void LockTimer_Tick(object sender, EventArgs e)
         {
-            LockMainMenu_Click(this, new EventArgs());
             lockTimer.Enabled = false;
+            LockMainMenu_Click(this, new EventArgs());
         }
 
         private async Task UnlockFile()
@@ -1149,40 +1144,102 @@ namespace Crypto_Notepad
             {
                 return true;
             }
-            // Locking clears the editor, so the changes have to be saved first
-            if (richTextBox.Modified)
+            if (richTextBox.Modified && !SaveBeforeLock())
             {
-                try
-                {
-                    WriteEncryptedFile();
-                    richTextBox.Modified = false;
-                    PublicVar.passwordChanged = false;
-                }
-                catch (Exception ex)
-                {
-                    PublicVar.messageBoxCenterParent = Visible && WindowState != FormWindowState.Minimized;
-                    using (new CenterWinDialog(this))
-                    {
-                        MessageBox.Show(this, "The file is not locked because the changes can't be saved:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                    return false;
-                }
+                return false;
             }
             settingsToolStripMenuItem.Enabled = false;
             fileLockedPanel.Visible = true;
             return true;
         }
 
-        private void WriteEncryptedFile()
+        // Locking clears the editor, so the text has to be saved first
+        private bool SaveBeforeLock()
         {
-            string text = richTextBox.Text;
-            string password = PublicVar.password.Get();
-            string encryptedText = Task.Run(() => AES.Encrypt(text, password, null, settings.HashAlgorithm,
-                Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize))).GetAwaiter().GetResult();
-            using (StreamWriter writer = new StreamWriter(filePath))
+            return SaveEncryptedFile(filePath, PublicVar.password.Get(), "The file is not locked because the changes can't be saved:");
+        }
+
+        private bool SaveEncryptedFile(string path, string password, string errorMessage = "Unable to save the file:")
+        {
+            try
             {
-                writer.Write(encryptedText);
+                Cursor.Current = Cursors.WaitCursor;
+                string text = richTextBox.Text;
+                // The file is opened only when the new content is ready, so an encryption error can't make it empty
+                string encryptedText = Task.Run(() => AES.Encrypt(text, password, null, settings.HashAlgorithm,
+                    Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize))).GetAwaiter().GetResult();
+                File.WriteAllText(path, encryptedText);
             }
+            catch (Exception ex)
+            {
+                ShowSaveError(errorMessage, ex);
+                return false;
+            }
+            richTextBox.Modified = false;
+            PublicVar.passwordChanged = false;
+            return true;
+        }
+
+        private bool SaveFile()
+        {
+            if (IsPlainTextFile())
+            {
+                return SavePlainTextFile(filePath, richTextBox.Text);
+            }
+            if (string.IsNullOrEmpty(filePath) || string.IsNullOrEmpty(PublicVar.password.Get()))
+            {
+                return SaveFileAs();
+            }
+            if (!SaveEncryptedFile(filePath, PublicVar.password.Get()))
+            {
+                return false;
+            }
+            StatusPanelMessage("save");
+            StatusPanelFileInfo();
+            return true;
+        }
+
+        private bool SaveFileAs()
+        {
+            if (!ShowSaveFileDialog(string.IsNullOrEmpty(filePath) ? "Unnamed.cnp" : Path.GetFileName(filePath)))
+            {
+                return false;
+            }
+            string path = saveFileDialog.FileName;
+            DialogResult unencrypted = ConfirmSaveUnencrypted(path);
+            if (unencrypted == DialogResult.Cancel)
+            {
+                return false;
+            }
+            if (unencrypted == DialogResult.Yes)
+            {
+                return SavePlainTextFile(path, richTextBox.Text);
+            }
+            PublicVar.openFileName = Path.GetFileName(path);
+            string password = PublicVar.password.Get();
+            if (string.IsNullOrEmpty(password))
+            {
+                EnterPasswordForm enterKeyForm = new EnterPasswordForm(true)
+                {
+                    Owner = this
+                };
+                enterKeyForm.ShowDialog();
+                password = PublicVar.okPressed ? TypedPassword.Value : null;
+                TypedPassword.Value = null;
+            }
+            if (string.IsNullOrEmpty(password) || !SaveEncryptedFile(path, password))
+            {
+                PublicVar.openFileName = Path.GetFileName(filePath);
+                return false;
+            }
+            PublicVar.password.Set(password);
+            filePath = path;
+            plainTextEncoding = null;
+            AddRecentFile(filePath);
+            Text = PublicVar.openFileName + " – " + PublicVar.appName;
+            StatusPanelMessage("save");
+            StatusPanelFileInfo();
+            return true;
         }
 
         private void ExitApp()
@@ -1229,48 +1286,13 @@ namespace Crypto_Notepad
                         DialogResult res = MessageBox.Show(this, messageBoxText, PublicVar.appName, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
                         if (res == DialogResult.Yes)
                         {
-                            if (IsPlainTextFile())
+                            if (!SaveFile())
                             {
-                                return SavePlainTextFile(filePath, richTextBox.Text);
+                                return false;
                             }
-                            if (string.IsNullOrEmpty(filePath) || string.IsNullOrEmpty(PublicVar.password.Get()))
-                            {
-                                if (!ShowSaveFileDialog(string.IsNullOrEmpty(filePath) ? "Unnamed.cnp" : Path.GetFileName(filePath)))
-                                {
-                                    return false;
-                                }
-                                DialogResult unencrypted = ConfirmSaveUnencrypted(saveFileDialog.FileName);
-                                if (unencrypted == DialogResult.Cancel)
-                                {
-                                    return false;
-                                }
-                                if (unencrypted == DialogResult.Yes)
-                                {
-                                    if (!SavePlainTextFile(saveFileDialog.FileName, richTextBox.Text))
-                                    {
-                                        return false;
-                                    }
-                                    settings.Save();
-                                    return true;
-                                }
-                                EnterPasswordForm enterKeyForm = new EnterPasswordForm(true)
-                                {
-                                    Owner = this
-                                };
-                                enterKeyForm.ShowDialog();
-                                if (!PublicVar.okPressed)
-                                {
-                                    PublicVar.openFileName = Path.GetFileName(filePath);
-                                    return false;
-                                }
-                                PublicVar.password.Set(TypedPassword.Value);
-                                filePath = saveFileDialog.FileName;
-                                AddRecentFile(filePath);
-                                settings.Save();
-                            }
+                            settings.Save();
                             Hide();
                             trayIcon.Visible = false;
-                            WriteEncryptedFile();
                             if (settings.clearClipboardAtClose)
                             {
                                 Clipboard.Clear();
@@ -1570,15 +1592,24 @@ namespace Crypto_Notepad
                     TypedPassword.Value = null;
                     return;
                 }
+                try
+                {
+                    File.WriteAllText(saveFileDialog.FileName, "");
+                }
+                catch (Exception ex)
+                {
+                    ShowSaveError("Unable to create the file:", ex);
+                    TypedPassword.Value = null;
+                    PublicVar.openFileName = Path.GetFileName(filePath);
+                    return;
+                }
                 richTextBox.Clear();
                 PublicVar.password.Set(TypedPassword.Value);
-                StreamWriter sw = new StreamWriter(saveFileDialog.FileName);
                 Text = Path.GetFileName(saveFileDialog.FileName) + " – " + PublicVar.appName;
                 filePath = saveFileDialog.FileName;
                 plainTextEncoding = null;
                 AddRecentFile(filePath);
                 PublicVar.openFileName = Path.GetFileName(saveFileDialog.FileName);
-                sw.Close();
             }
             TypedPassword.Value = null;
         }
@@ -1635,118 +1666,17 @@ namespace Crypto_Notepad
             settings.Save();
         }
 
-        private async void SaveMainMenu_Click(object sender, EventArgs e)
+        private void SaveMainMenu_Click(object sender, EventArgs e)
         {
-            if (IsPlainTextFile())
-            {
-                SavePlainTextFile(filePath, richTextBox.Text);
-                return;
-            }
-            if (string.IsNullOrEmpty(PublicVar.password.Get()))
-            {
-                SaveAsMainMenu_Click(this, new EventArgs());
-                return;
-            }
-            mainMenu.Enabled = false;
-            settingsToolStripMenuItem.Enabled = false;
-            toolbarPanel.Enabled = false;
-            richTextBox.ReadOnly = true;
-            richTextBox.SuspendDrawing();
-            UseWaitCursor = true;
-            using (StreamWriter writer = new StreamWriter(filePath))
-            {
-                writer.Write(await AES.Encrypt(richTextBox.Text, PublicVar.password.Get(), null, settings.HashAlgorithm,
-                    Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize)));
-                writer.Close();
-            }
-            richTextBox.Modified = false;
-            PublicVar.passwordChanged = false;
-            StatusPanelMessage("save");
-            StatusPanelFileInfo();
-            richTextBox.ResumeDrawing();
-            UseWaitCursor = false;
-            mainMenu.Enabled = true;
-            settingsToolStripMenuItem.Enabled = true;
-            toolbarPanel.Enabled = true;
-            richTextBox.ReadOnly = false;
+            SaveFile();
         }
 
-        private async void SaveAsMainMenu_Click(object sender, EventArgs e)
+        private void SaveAsMainMenu_Click(object sender, EventArgs e)
         {
-            if (!string.IsNullOrEmpty(filePath))
-            {
-                PublicVar.openFileName = Path.GetFileName(filePath);
-            }
-            else
-            {
-                PublicVar.openFileName = "Unnamed.cnp";
-            }
-            // Stays set if the file is not saved, so that the text is not replaced with another file
-            saveAsCancelled = true;
-            if (!ShowSaveFileDialog(PublicVar.openFileName))
-            {
-                return;
-            }
-            DialogResult unencrypted = ConfirmSaveUnencrypted(saveFileDialog.FileName);
-            if (unencrypted == DialogResult.Cancel)
-            {
-                return;
-            }
-            if (unencrypted == DialogResult.Yes)
-            {
-                saveAsCancelled = !SavePlainTextFile(saveFileDialog.FileName, richTextBox.Text);
-                return;
-            }
-            PublicVar.openFileName = Path.GetFileName(saveFileDialog.FileName);
-            EnterPasswordForm enterKeyForm = new EnterPasswordForm(true)
-            {
-                Owner = this
-            };
-            if (string.IsNullOrEmpty(PublicVar.password.Get()))
-            {
-                enterKeyForm.ShowDialog();
-                if (!PublicVar.okPressed)
-                {
-                    PublicVar.openFileName = Path.GetFileName(filePath);
-                    return;
-                }
-            }
-            saveAsCancelled = false;
-            if (TypedPassword.Value == null)
-            {
-                TypedPassword.Value = PublicVar.password.Get();
-            }
-            PublicVar.password.Set(TypedPassword.Value);
-            filePath = saveFileDialog.FileName;
-            plainTextEncoding = null;
-            AddRecentFile(filePath);
-            mainMenu.Enabled = false;
-            settingsToolStripMenuItem.Enabled = false;
-            toolbarPanel.Enabled = false;
-            richTextBox.ReadOnly = true;
-            richTextBox.SuspendDrawing();
-            UseWaitCursor = true;
-            using (StreamWriter writer = new StreamWriter(filePath))
-            {
-                writer.Write(await AES.Encrypt(richTextBox.Text, PublicVar.password.Get(), null, settings.HashAlgorithm,
-                    Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize)));
-                writer.Close();
-            }
-            richTextBox.ResumeDrawing();
-            UseWaitCursor = false;
-            mainMenu.Enabled = true;
-            settingsToolStripMenuItem.Enabled = true;
-            toolbarPanel.Enabled = true;
-            richTextBox.ReadOnly = false;
-            richTextBox.Modified = false;
-            Text = Path.GetFileName(filePath) + " – " + PublicVar.appName;
-            TypedPassword.Value = null;
-            PublicVar.openFileName = Path.GetFileName(saveFileDialog.FileName);
-            StatusPanelMessage("save");
-            StatusPanelFileInfo();
+            SaveFileAs();
         }
 
-        private async void SaveCloseFileMainMenu_Click(object sender, EventArgs e)
+        private void SaveCloseFileMainMenu_Click(object sender, EventArgs e)
         {
             if (IsPlainTextFile())
             {
@@ -1762,22 +1692,10 @@ namespace Crypto_Notepad
                 {
                     return;
                 }
-                mainMenu.Enabled = false;
-                settingsToolStripMenuItem.Enabled = false;
-                toolbarPanel.Enabled = false;
-                richTextBox.SuspendDrawing();
-                UseWaitCursor = true;
-                using (StreamWriter writer = new StreamWriter(filePath))
+                if (!SaveEncryptedFile(filePath, PublicVar.password.Get()))
                 {
-                    writer.Write(await AES.Encrypt(richTextBox.Text, PublicVar.password.Get(), null, settings.HashAlgorithm,
-                        Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize)));
-                    writer.Close();
+                    return;
                 }
-                richTextBox.ResumeDrawing();
-                UseWaitCursor = false;
-                mainMenu.Enabled = true;
-                settingsToolStripMenuItem.Enabled = true;
-                toolbarPanel.Enabled = true;
             }
             plainTextEncoding = null;
             richTextBox.ReadOnly = false;
@@ -2076,26 +1994,12 @@ namespace Crypto_Notepad
             }
         }
 
-        private async void LockMainMenu_Click(object sender, EventArgs e)
+        private void LockMainMenu_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrEmpty(PublicVar.password.Get()))
+            if (string.IsNullOrEmpty(PublicVar.password.Get()) || !SaveBeforeLock())
             {
                 return;
             }
-
-            mainMenu.Enabled = false;
-            settingsToolStripMenuItem.Enabled = false;
-            toolbarPanel.Enabled = false;
-            richTextBox.SuspendDrawing();
-            UseWaitCursor = true;
-            using (StreamWriter writer = new StreamWriter(filePath))
-            {
-                writer.Write(await AES.Encrypt(richTextBox.Text, PublicVar.password.Get(), null, settings.HashAlgorithm,
-                    Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize)));
-                writer.Close();
-            }
-            richTextBox.ResumeDrawing();
-            UseWaitCursor = false;
             fileLockedPanel.Visible = true;
         }
 

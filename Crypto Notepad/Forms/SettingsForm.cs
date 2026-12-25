@@ -9,6 +9,7 @@ namespace Crypto_Notepad
     public partial class SettingsForm : Form
     {
         Properties.Settings settings = Properties.Settings.Default;
+        readonly string initialPasswordIterations = Properties.Settings.Default.PasswordIterations;
         public SettingsForm()
         {
             InitializeComponent();
@@ -100,9 +101,9 @@ namespace Crypto_Notepad
             MainForm main = Owner as MainForm;
             string customColor = string.Join(";", colorDialog.CustomColors);
             settings.customColor = customColor;
-            if (string.IsNullOrWhiteSpace(settings.PasswordIterations))
+            if (!int.TryParse(passwordIterationsTextBox.Text, out int iterations) || iterations < 1)
             {
-                settings.PasswordIterations = "1";
+                settings.PasswordIterations = int.TryParse(initialPasswordIterations, out iterations) && iterations > 0 ? initialPasswordIterations : "1000";
             }
             if (string.IsNullOrWhiteSpace(editorPaddingLeftTextBox.Text))
             {
@@ -496,7 +497,8 @@ namespace Crypto_Notepad
 
         private void PasswordIterationsTextBox_TextChanged(object sender, EventArgs e)
         {
-            if (passwordIterationsTextBox.Text != settings.PasswordIterations)
+            // An invalid number is replaced when the window is closed
+            if (int.TryParse(passwordIterationsTextBox.Text, out int iterations) && iterations > 0)
             {
                 settings.PasswordIterations = passwordIterationsTextBox.Text;
             }
