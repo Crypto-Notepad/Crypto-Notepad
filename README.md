@@ -7,30 +7,31 @@
 [![release](https://img.shields.io/github/release/Crypto-Notepad/Crypto-Notepad.svg)](https://github.com/Crypto-Notepad/Crypto-Notepad/wiki/Release-Notes)
 [![documentation](https://img.shields.io/badge/documentation-wiki-yellowgreen.svg?color=F09C29)](https://github.com/Crypto-Notepad/Crypto-Notepad/wiki/Documentation)
 
-Notepad-like simple text editor for Windows, where files are saved and loaded encrypted with AES algorithms.
+Notepad-like simple text editor for Windows, where files are saved and loaded encrypted with AES-256.
 
 [![screenshot](https://i.imgur.com/rqfKzNX.gif)](https://github.com/Crypto-Notepad/Crypto-Notepad/wiki/Documentation#screenshots)
 
 ## Features
 
 * All the features of the default Windows Notepad
-* Associate own file type with application
-* Integrate with windows context menu
-* Сustomizable encryption options
+* Own file type associated with the application
+* Integration with the Windows context menu
+* AES-256 encryption with Argon2id password hashing
+* Optional key file in addition to the password
 * Built-in password generator
-* Detecting links in editor
-* Drag and Drop support
-* Сustomizable interface
-* Pasteboard function
-* Autoclear clipboard
-* Autolock editor
+* Link detection in the editor
+* Drag and drop support
+* Customizable interface
+* Paste Board mode that collects the copied text
+* Clipboard auto-clear
+* Auto lock
+* Recent files
 * Rich settings
 * Portable
 
 ## Installation
-### Manual instalition:
-- [Download](https://github.com/Crypto-Notepad/Crypto-Notepad/releases/latest) latest release.
-- Unzip **Crypto.Notepad.zip** archive to any directory
+- [Download](https://github.com/Crypto-Notepad/Crypto-Notepad/releases/latest) the latest release
+- Unzip the **Crypto.Notepad.zip** archive to any folder
 - Run **Crypto Notepad.exe**
 
 ## System requirements
@@ -38,7 +39,7 @@ Notepad-like simple text editor for Windows, where files are saved and loaded en
 * .NET Framework 4.8
 
 ## Build
-App was created in Visual Studio Community, you can run the *.sln file and simply build a project
+Open **Crypto Notepad.sln** in Visual Studio with the **.NET desktop development** workload and the **.NET Framework 4.8** targeting pack, and build the solution. The NuGet packages are restored automatically.
 
 ## Contributing
 Want to help make the project better? Check out [CONTRIBUTING.md](https://github.com/Crypto-Notepad/Crypto-Notepad/blob/master/CONTRIBUTING.md) to get involved. Welcome! :octocat:
