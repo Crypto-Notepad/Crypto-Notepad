@@ -507,7 +507,6 @@ namespace Crypto_Notepad
                     DialogResult res = MessageBox.Show(this, messageBoxText, PublicVar.appName, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
                     if (res == DialogResult.Yes)
                     {
-                        trayIcon.Visible = false;
                         if (IsPlainTextFile())
                         {
                             cancelPressed = !SavePlainTextFile(filePath, richTextBox.Text);
