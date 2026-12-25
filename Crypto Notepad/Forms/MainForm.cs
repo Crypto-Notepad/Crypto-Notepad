@@ -912,10 +912,9 @@ namespace Crypto_Notepad
             {
                 Hide();
             }
-            if (WindowState == FormWindowState.Minimized & settings.autoLock & !string.IsNullOrEmpty(PublicVar.password.Get()))
+            if (WindowState == FormWindowState.Minimized)
             {
-                settingsToolStripMenuItem.Enabled = false;
-                fileLockedPanel.Visible = true;
+                AutoLock();
             }
             if (WindowState == FormWindowState.Normal)
             {
@@ -962,19 +961,59 @@ namespace Crypto_Notepad
             {
                 if (e.CloseReason == CloseReason.UserClosing)
                 {
-                    if (settings.autoLock & !string.IsNullOrEmpty(PublicVar.password.Get()))
-                    {
-                        settingsToolStripMenuItem.Enabled = false;
-                        fileLockedPanel.Visible = true;
-                    }
-                    Hide();
                     e.Cancel = true;
+                    if (AutoLock())
+                    {
+                        Hide();
+                    }
                     return;
                 }
             }
             if (!exitConfirmed && !SaveBeforeExit())
             {
                 e.Cancel = true;
+            }
+        }
+
+        private bool AutoLock()
+        {
+            if (!settings.autoLock || string.IsNullOrEmpty(PublicVar.password.Get()))
+            {
+                return true;
+            }
+            // Locking clears the editor, so the changes have to be saved first
+            if (richTextBox.Modified)
+            {
+                try
+                {
+                    WriteEncryptedFile();
+                    richTextBox.Modified = false;
+                    PublicVar.passwordChanged = false;
+                }
+                catch (Exception ex)
+                {
+                    PublicVar.messageBoxCenterParent = Visible && WindowState != FormWindowState.Minimized;
+                    using (new CenterWinDialog(this))
+                    {
+                        MessageBox.Show(this, "The file is not locked because the changes can't be saved:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                    return false;
+                }
+            }
+            settingsToolStripMenuItem.Enabled = false;
+            fileLockedPanel.Visible = true;
+            return true;
+        }
+
+        private void WriteEncryptedFile()
+        {
+            string text = richTextBox.Text;
+            string password = PublicVar.password.Get();
+            string encryptedText = Task.Run(() => AES.Encrypt(text, password, null, settings.HashAlgorithm,
+                Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize))).GetAwaiter().GetResult();
+            using (StreamWriter writer = new StreamWriter(filePath))
+            {
+                writer.Write(encryptedText);
             }
         }
 
@@ -1021,9 +1060,9 @@ namespace Crypto_Notepad
                         DialogResult res = MessageBox.Show(this, messageBoxText, PublicVar.appName, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
                         if (res == DialogResult.Yes)
                         {
-                            if (string.IsNullOrEmpty(filePath))
+                            if (string.IsNullOrEmpty(filePath) || string.IsNullOrEmpty(PublicVar.password.Get()))
                             {
-                                saveFileDialog.FileName = "Unnamed.cnp";
+                                saveFileDialog.FileName = string.IsNullOrEmpty(filePath) ? "Unnamed.cnp" : Path.GetFileName(filePath);
                                 if (saveFileDialog.ShowDialog() != DialogResult.OK)
                                 {
                                     return false;
@@ -1045,17 +1084,7 @@ namespace Crypto_Notepad
                             }
                             Hide();
                             trayIcon.Visible = false;
-                            using (StreamWriter writer = new StreamWriter(filePath))
-                            {
-                                string encryptedText = richTextBox.Text;
-                                Task.Run(async () =>
-                                {
-                                    encryptedText = await AES.Encrypt(encryptedText, PublicVar.password.Get(), null, settings.HashAlgorithm,
-                                    Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize));
-                                }).Wait();
-                                writer.Write(encryptedText);
-                                writer.Close();
-                            }
+                            WriteEncryptedFile();
                             if (settings.clearClipboardAtClose)
                             {
                                 Clipboard.Clear();
