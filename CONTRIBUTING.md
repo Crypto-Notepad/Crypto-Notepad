@@ -1,33 +1,35 @@
 > First off, thanks for taking the time to contribute :relaxed:
-Before starting, make sure that you visited the [projects](https://github.com/Crypto-Notepad/Crypto-Notepad/projects) and the opened/closed [issues](https://github.com/Sigmanor/Crypto-Notepad/issues) to be sure that your idea is not already planned or canceled. Checked out? Well then, let's start!
+
+Before starting, make sure that you visited the [Kanban board](https://github.com/orgs/Crypto-Notepad/projects/2) and the opened/closed [issues](https://github.com/Crypto-Notepad/Crypto-Notepad/issues) to be sure that your idea is not already planned or canceled. Checked out? Well then, let's start!
 
 ## How to contribute to Crypto Notepad
 
-### Did you find any bug/have an idea how to improve the project?
+### Did you find a bug or have an idea how to improve the project?
 * Send me a message: [`email`](mailto:dock-brunt-rarity@duck.com)
-* Create an [issue](https://github.com/Sigmanor/Crypto-Notepad/issues/new/choose).
+* Create an [issue](https://github.com/Crypto-Notepad/Crypto-Notepad/issues/new/choose).
 
-###  You can help me fix some bug/implement a new feature?
-* Create a pull request, using [this](https://github.com/Sigmanor/Crypto-Notepad/blob/master/PULL_REQUEST_TEMPLATE.md) template.
+### Can you help me fix a bug or implement a new feature?
+* Create a pull request, using [this](https://github.com/Crypto-Notepad/Crypto-Notepad/blob/master/PULL_REQUEST_TEMPLATE.md) template.
 
 ### Issue labels explanation
-* You can find the full list in [here](https://github.com/Sigmanor/Crypto-Notepad/issues/labels).
+* You can find the full list [here](https://github.com/Crypto-Notepad/Crypto-Notepad/labels).
 
 ### Naming conventions
 The only rule: Do not use Hungarian notation or any other type identification in identifiers.
 
 ### Things that will never be in this project
-* Installer. Crypto Notepad will be always portable.
+* Installer. Crypto Notepad will always be portable.
 * Significant design changes. Crypto Notepad looks exactly as I want to see it.
-* Multiplatform. Crypto Notepad will be only for windows. Maybe sometime, but it will be as a completely new project.
-* Making from a simple notepad - a big combine to encrypt anything with different encryption algorithms. Crypto Notepad will be a simple app to encrypt/decrypt text files with AES algorithms.
+* Other platforms. Crypto Notepad will be only for Windows. Maybe sometime, but it will be a completely new project.
+* Turning a simple notepad into a big tool that encrypts anything with different encryption algorithms. Crypto Notepad will be a simple app to encrypt/decrypt text files with AES.
 
 ### Things you need to know about the source code (take courage)
-* Sometimes code is very bad.
-* Sometimes code is illogical.
-* Mostly code is have no comments.
-* That's why you are very brave, if you decide to learn source code. :flushed:
-> If you can make the source code better. Your welcome!
+* Sometimes the code is very bad.
+* Sometimes the code is illogical.
+* Most of the code has no comments.
+* That's why you are very brave, if you decide to learn the source code. :flushed:
+
+> If you can make the source code better, you're welcome!
 
 ## Anything else?
-Any help will be useful. I'll be happy to any of your feedback or suggestions. Use your best judgment, and feel free to propose changes to Crypto Notepad. Thanks for attention. May the Force be with you young Contributor. :wink:
+Any help will be useful. I'll be happy to get any feedback or suggestions. Use your best judgment, and feel free to propose changes to Crypto Notepad. Thanks for your attention. May the Force be with you, young Contributor. :wink:
