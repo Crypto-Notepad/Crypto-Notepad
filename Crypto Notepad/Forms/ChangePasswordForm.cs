@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Drawing;
+using System.IO;
 using System.Media;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -8,13 +9,30 @@ namespace Crypto_Notepad
 {
     public partial class ChangePasswordForm : Form
     {
+        private KeyFile keyFile;
+
         public ChangePasswordForm()
         {
             InitializeComponent();
             statusLabel.Text = "";
+            SetKeyFile(PublicVar.keyFile);
         }
 
         #region Methods
+        private void SetKeyFile(KeyFile newKeyFile)
+        {
+            keyFile = newKeyFile;
+            keyFileTextBox.Text = keyFile == null ? "" : Path.GetFileName(keyFile.FilePath);
+            changeKeyFormToolTip.SetToolTip(keyFileTextBox, keyFile?.FilePath);
+            UpdateAcceptButton();
+        }
+
+        // The new password can be left empty to change only the key file
+        private void UpdateAcceptButton()
+        {
+            acceptButton.Enabled = oldKeyTextBox.Text.Length > 0 && (newKeyTextBox.Text.Length > 0 || keyFile != PublicVar.keyFile);
+        }
+
         private async void ChangePasswordStatus(string message, Color color)
         {
             statusLabel.ForeColor = color;
@@ -31,22 +49,37 @@ namespace Crypto_Notepad
         private void AcceptButton_Click(object sender, EventArgs e)
         {
             oldKeyTextBox.Focus();
-            if (oldKeyTextBox.Text == PublicVar.password.Get() & oldKeyTextBox.Text != newKeyTextBox.Text)
-            {
-                PublicVar.password.Set(newKeyTextBox.Text);
-                PublicVar.passwordChanged = true;
-                ChangePasswordStatus("Password was successfully changed", Color.Green);
-            }
-            else if (oldKeyTextBox.Text != PublicVar.password.Get())
+            if (oldKeyTextBox.Text != PublicVar.password.Get())
             {
                 SystemSounds.Hand.Play();
                 ChangePasswordStatus("Invalid old password", Color.Red);
             }
-            else if (oldKeyTextBox.Text == newKeyTextBox.Text)
+            else if (keyFile == PublicVar.keyFile && oldKeyTextBox.Text == newKeyTextBox.Text)
             {
                 SystemSounds.Hand.Play();
                 ChangePasswordStatus("New password is the same as old", Color.Red);
             }
+            else
+            {
+                bool newPassword = newKeyTextBox.Text.Length > 0 && newKeyTextBox.Text != oldKeyTextBox.Text;
+                PublicVar.SetPassword(newPassword ? newKeyTextBox.Text : oldKeyTextBox.Text, keyFile);
+                PublicVar.passwordChanged = true;
+                ChangePasswordStatus(newPassword ? "Password was successfully changed" : "Key file was successfully changed", Color.Green);
+            }
+        }
+
+        private void SelectKeyFileButton_Click(object sender, EventArgs e)
+        {
+            KeyFile selected = KeyFile.Select(this, true);
+            if (selected != null)
+            {
+                SetKeyFile(selected);
+            }
+        }
+
+        private void ClearKeyFileButton_Click(object sender, EventArgs e)
+        {
+            SetKeyFile(null);
         }
 
         private void PasswordGeneratorButton_Click(object sender, EventArgs e)
@@ -89,26 +122,12 @@ namespace Crypto_Notepad
 
         private void OldKeyTextBox_TextChanged(object sender, EventArgs e)
         {
-            if (oldKeyTextBox.Text.Length > 0 & newKeyTextBox.Text.Length > 0)
-            {
-                acceptButton.Enabled = true;
-            }
-            else
-            {
-                acceptButton.Enabled = false;
-            }          
+            UpdateAcceptButton();
         }
 
         private void NewKeyTextBox_TextChanged(object sender, EventArgs e)
         {
-            if (newKeyTextBox.Text.Length > 0 & oldKeyTextBox.Text.Length > 0)
-            {
-                acceptButton.Enabled = true;
-            }
-            else
-            {
-                acceptButton.Enabled = false;
-            }           
+            UpdateAcceptButton();
         }
 
         private void NewKeyPlaceholder_Click(object sender, EventArgs e)

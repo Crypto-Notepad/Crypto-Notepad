@@ -154,6 +154,7 @@
     <Compile Include="Forms\EnterPasswordForm.Designer.cs">
       <DependentUpon>EnterPasswordForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="External Libraries\KeyFile.cs" />
     <Compile Include="External Libraries\MsgBoxCenterParent.cs" />
     <Compile Include="External Libraries\ExRichTextBox.cs">
       <SubType>Component</SubType>
