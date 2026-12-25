@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -15,6 +16,107 @@ namespace Crypto_Notepad
 
         private const int WM_VSCROLL = 0x115;
         private const int WM_MOUSEWHEEL = 0x20A;
+        private const int EM_GETOLEINTERFACE = 0x43C;
+        private const float standardTabStop = 36;
+
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, out IntPtr lParam);
+
+        private int tabWidth;
+
+        /// <summary>
+        /// Tab width in characters, 0 for the standard one.
+        /// </summary>
+        [DefaultValue(0)]
+        public int TabWidth
+        {
+            get
+            {
+                return tabWidth;
+            }
+            set
+            {
+                if (tabWidth != value)
+                {
+                    tabWidth = value;
+                    UpdateTabStop();
+                }
+            }
+        }
+
+        public override string Text
+        {
+            get
+            {
+                return base.Text;
+            }
+            set
+            {
+                base.Text = value;
+                RestoreTabStop();
+            }
+        }
+
+        protected override void OnFontChanged(EventArgs e)
+        {
+            base.OnFontChanged(e);
+            RestoreTabStop();
+        }
+
+        // The control resets the tab stop when its text is cleared or its handle is recreated
+        private void RestoreTabStop()
+        {
+            if (tabWidth > 0)
+            {
+                UpdateTabStop();
+            }
+        }
+
+        private void UpdateTabStop()
+        {
+            if (IsHandleCreated)
+            {
+                SetTabStop(tabWidth > 0 ? GetTabStop() : standardTabStop);
+            }
+        }
+
+        private float GetTabStop()
+        {
+            const int count = 100;
+            // The control draws the font at a whole number of pixels
+            float fontSize = (float)Math.Round(Font.SizeInPoints * DeviceDpi / 72);
+            using (Font font = new Font(Font.FontFamily, fontSize, Font.Style, GraphicsUnit.Pixel, Font.GdiCharSet))
+            using (Graphics graphics = CreateGraphics())
+            {
+                int width = TextRenderer.MeasureText(graphics, new string('0', count), font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding).Width;
+                return tabWidth * width / (float)count * 72 / DeviceDpi;
+            }
+        }
+
+        private void SetTabStop(float points)
+        {
+            SendMessage(Handle, EM_GETOLEINTERFACE, IntPtr.Zero, out IntPtr pointer);
+            if (pointer == IntPtr.Zero)
+            {
+                return;
+            }
+            object document = Marshal.GetObjectForIUnknown(pointer);
+            Marshal.Release(pointer);
+            try
+            {
+                // ITextDocument.DefaultTabStop
+                ((dynamic)document).DefaultTabStop = points;
+                Invalidate();
+            }
+            catch (Exception)
+            {
+                // Keep the standard tab width if the system doesn't support changing it
+            }
+            finally
+            {
+                Marshal.ReleaseComObject(document);
+            }
+        }
 
         protected override void WndProc(ref Message m)
         {
@@ -59,6 +161,7 @@ namespace Crypto_Notepad
                 AutoWordSelection = true;
                 AutoWordSelection = false;
             }
+            RestoreTabStop();
         }
     }
 
