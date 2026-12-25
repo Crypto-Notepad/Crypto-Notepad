@@ -1694,7 +1694,6 @@ namespace Crypto_Notepad
                 }
             }
             plainTextEncoding = null;
-            richTextBox.ReadOnly = false;
             PublicVar.password.Set(null);
             richTextBox.Clear();
             PublicVar.openFileName = "";
@@ -1867,7 +1866,10 @@ namespace Crypto_Notepad
 
         private void DeleteMainMenu_Click(object sender, EventArgs e)
         {
-            richTextBox.SelectedText = "";
+            if (!richTextBox.ReadOnly)
+            {
+                richTextBox.SelectedText = "";
+            }
         }
 
         private void FindMainMenu_Click(object sender, EventArgs e)
@@ -1924,6 +1926,10 @@ namespace Crypto_Notepad
 
         private void InsertDateTimeMainMenu_Click(object sender, EventArgs e)
         {
+            if (richTextBox.ReadOnly)
+            {
+                return;
+            }
             DateTime now = DateTime.Now;
             richTextBox.SelectedText = now.ToString();
             richTextBox.Modified = true;
@@ -2017,6 +2023,10 @@ namespace Crypto_Notepad
             if (!string.IsNullOrEmpty(clipboardText) && clipboardLastText != clipboardText)
             {
                 clipboardLastText = clipboardText;
+                if (richTextBox.ReadOnly || fileLockedPanel.Visible)
+                {
+                    return;
+                }
                 if (richTextBox.Text.Length > 0)
                 {
                     richTextBox.AppendText("\n\n" + clipboardText);
