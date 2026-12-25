@@ -24,6 +24,7 @@ namespace Crypto_Notepad
         string argsPath = "";
         const int maxRecentFiles = 10;
         bool cancelPressed = false;
+        bool exitConfirmed = false;
         int findPos = 0;
         int caretPos;
         FormWindowState currentWindowState;
@@ -392,7 +393,7 @@ namespace Crypto_Notepad
                                 pr.StartInfo.FileName = exePath + "Updater.exe";
                                 pr.StartInfo.Arguments = "/u";
                                 pr.Start();
-                                Application.Exit();
+                                ExitApp();
                             }
                         }
                     }
@@ -536,11 +537,17 @@ namespace Crypto_Notepad
                 mainMenu.Enabled = false;
                 settingsToolStripMenuItem.Enabled = false;
                 toolbarPanel.Enabled = false;
-                using (StreamReader reader = File.OpenText(openFileDialog.FileName))
+                using (StreamReader reader = File.OpenText(filePath))
                 {
                     string openedFileText = await reader.ReadToEndAsync();
-                    richTextBox.Text = await AES.Decrypt(openedFileText, TypedPassword.Value, null, settings.HashAlgorithm,
+                    string decryptedText = await AES.Decrypt(openedFileText, TypedPassword.Value, null, settings.HashAlgorithm,
                         Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize));
+                    if (PublicVar.metadataCorrupt)
+                    {
+                        PublicVar.metadataCorrupt = false;
+                        throw new InvalidDataException("The file is damaged.");
+                    }
+                    richTextBox.Text = decryptedText;
                 }
                 richTextBox.Modified = false;
                 fileLockedPanel.Visible = false;
@@ -584,6 +591,20 @@ namespace Crypto_Notepad
                             fileLockedPanel.Enabled = true;
                         }
                     }
+                }
+                else
+                {
+                    TypedPassword.Value = null;
+                    UseWaitCursor = false;
+                    richTextBox.ResumeDrawing();
+                    PublicVar.messageBoxCenterParent = true;
+                    using (new CenterWinDialog(this))
+                    {
+                        MessageBox.Show(this, "Unable to unlock the file:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                    fileLockedPanel.Enabled = true;
+                    fileLockedKeyTextBox.Text = "";
+                    fileLockedKeyTextBox.Focus();
                 }
             }
         }
@@ -951,6 +972,25 @@ namespace Crypto_Notepad
                     return;
                 }
             }
+            if (!exitConfirmed && !SaveBeforeExit())
+            {
+                e.Cancel = true;
+            }
+        }
+
+        private void ExitApp()
+        {
+            // Application.Exit() throws if a form is opened while it is closing the others, so offer to save before calling it
+            if (SaveBeforeExit())
+            {
+                exitConfirmed = true;
+                Application.Exit();
+                exitConfirmed = false;
+            }
+        }
+
+        private bool SaveBeforeExit()
+        {
             if (richTextBox.Modified)
             {
                 if (string.IsNullOrEmpty(PublicVar.openFileName))
@@ -986,8 +1026,7 @@ namespace Crypto_Notepad
                                 saveFileDialog.FileName = "Unnamed.cnp";
                                 if (saveFileDialog.ShowDialog() != DialogResult.OK)
                                 {
-                                    e.Cancel = true;
-                                    return;
+                                    return false;
                                 }
                                 EnterPasswordForm enterKeyForm = new EnterPasswordForm(true)
                                 {
@@ -997,8 +1036,7 @@ namespace Crypto_Notepad
                                 if (!PublicVar.okPressed)
                                 {
                                     PublicVar.openFileName = Path.GetFileName(filePath);
-                                    e.Cancel = true;
-                                    return;
+                                    return false;
                                 }
                                 PublicVar.password.Set(TypedPassword.Value);
                                 filePath = saveFileDialog.FileName;
@@ -1025,11 +1063,12 @@ namespace Crypto_Notepad
                         }
                         if (res == DialogResult.Cancel)
                         {
-                            e.Cancel = true;
+                            return false;
                         }
                     }
                 }
             }
+            return true;
         }
 
         private void MainForm_FormClosed(object sender, FormClosedEventArgs e)
@@ -1229,7 +1268,7 @@ namespace Crypto_Notepad
                         pr.StartInfo.FileName = exePath + "Updater.exe";
                         pr.StartInfo.Arguments = "/u";
                         pr.Start();
-                        Application.Exit();
+                        ExitApp();
                     }
                 }
             }
@@ -1519,13 +1558,14 @@ namespace Crypto_Notepad
         {
             if (!string.IsNullOrEmpty(filePath))
             {
+                openFileDialog.FileName = Path.GetFullPath(filePath);
                 await DecryptAES();
             }
         }
 
         private void ExitMainMenu_Click(object sender, EventArgs e)
         {
-            Application.Exit();
+            ExitApp();
         }
         /*File*/
 
@@ -2343,7 +2383,7 @@ namespace Crypto_Notepad
         }
         private void ExitTrayMenu_Click(object sender, EventArgs e)
         {
-            Application.Exit();
+            ExitApp();
         }
         private void TrayMenu_Opening(object sender, CancelEventArgs e)
         {
