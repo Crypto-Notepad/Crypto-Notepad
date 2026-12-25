@@ -229,28 +229,34 @@ namespace Crypto_Notepad
 
         private void OpenPlainTextFile(string path)
         {
-            byte[] bytes = File.ReadAllBytes(path);
-            Encoding encoding;
-            string text;
-            try
-            {
-                text = ReadText(bytes, new UTF8Encoding(false, true), out encoding);
-            }
-            catch (DecoderFallbackException)
-            {
-                text = ReadText(bytes, Encoding.Default, out encoding);
-            }
-            richTextBox.Text = text;
+            bool lossless = LoadPlainText(File.ReadAllBytes(path), out string text, out Encoding encoding);
             plainTextNewLine = text.Contains("\r\n") ? "\r\n" : text.Contains("\n") ? "\n" : text.Contains("\r") ? "\r" : "\r\n";
             // Saving must not damage a file that can't be shown as text without losses
-            bool lossless = text.Replace("\r\n", "\n").Replace('\r', '\n') == richTextBox.Text
-                && encoding.GetPreamble().Concat(encoding.GetBytes(text)).SequenceEqual(bytes);
             plainTextEncoding = lossless ? encoding : null;
             unreadableFilePath = lossless ? null : path;
             Text = Path.GetFileName(path) + " – " + PublicVar.appName;
             filePath = path;
             AddRecentFile(filePath);
             StatusPanelFileInfo();
+        }
+
+        // Returns false if the file can't be shown as text without losses
+        private bool LoadPlainText(byte[] bytes, out string text, out Encoding encoding)
+        {
+            Encoding defaultEncoding = new UTF8Encoding(false, true);
+            try
+            {
+                // StreamReader ignores an incomplete character at the end of the file
+                defaultEncoding.GetCharCount(bytes);
+            }
+            catch (DecoderFallbackException)
+            {
+                defaultEncoding = Encoding.Default;
+            }
+            text = ReadText(bytes, defaultEncoding, out encoding);
+            richTextBox.Text = text;
+            return text.Replace("\r\n", "\n").Replace('\r', '\n') == richTextBox.Text
+                && encoding.GetPreamble().Concat(encoding.GetBytes(text)).SequenceEqual(bytes);
         }
 
         private static string ReadText(byte[] bytes, Encoding defaultEncoding, out Encoding encoding)
@@ -370,28 +376,54 @@ namespace Crypto_Notepad
 
         private async void ContextMenuEncryptReplace()
         {
-            DialogResult res = MessageBox.Show(this, "This action will delete the source file and replace it with encrypted version. File must be in UTF-8 Encoding.", PublicVar.appName,
-                MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
-            if (res == DialogResult.Cancel)
+            string sourceFile = Path.GetFullPath(args[1]);
+            string newFileName = Path.ChangeExtension(sourceFile, ".cnp");
+            PublicVar.openFileName = Path.GetFileName(sourceFile);
+            try
             {
+                if (IsEncryptedExtension(sourceFile))
+                {
+                    throw new InvalidDataException("\"" + PublicVar.openFileName + "\" is already a .cnp file.");
+                }
+                if (!LoadPlainText(File.ReadAllBytes(sourceFile), out string text, out _) || text.Any(c => char.IsControl(c) && !char.IsWhiteSpace(c)))
+                {
+                    throw new InvalidDataException("\"" + PublicVar.openFileName + "\" is not a text file.");
+                }
+                if (MessageBox.Show(this, "This action will delete the source file and replace it with encrypted version.", PublicVar.appName,
+                    MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.Cancel)
+                {
+                    Environment.Exit(0);
+                }
+                if (File.Exists(newFileName) && MessageBox.Show(this, "\"" + Path.GetFileName(newFileName) + "\" already exists.\nDo you want to replace it?",
+                    PublicVar.appName, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.No)
+                {
+                    Environment.Exit(0);
+                }
+                EnterPasswordForm enterPasswordForm = new EnterPasswordForm(true)
+                {
+                    Owner = this
+                };
+                enterPasswordForm.ShowDialog();
+                if (!PublicVar.okPressed)
+                {
+                    Environment.Exit(0);
+                }
+                string encryptedText = await AES.Encrypt(richTextBox.Text, TypedPassword.Value, null, settings.HashAlgorithm, Convert.ToInt32(settings.PasswordIterations),
+                    Convert.ToInt32(settings.KeySize));
+                File.WriteAllText(newFileName, encryptedText);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "The file is not encrypted:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 Environment.Exit(0);
             }
-            richTextBox.Text = File.ReadAllText(args[1]);
-            PublicVar.openFileName = Path.GetFileName(args[1]);
-            string newFileName = Path.GetDirectoryName(args[1]) + @"\" + Path.GetFileNameWithoutExtension(args[1]) + ".cnp";
-            EnterPasswordForm enterPasswordForm = new EnterPasswordForm(true)
+            try
             {
-                Owner = this
-            };
-            enterPasswordForm.ShowDialog();
-            File.Delete(args[1]);
-            string unencryptedText = richTextBox.Text;
-            string encryptedText = await AES.Encrypt(richTextBox.Text, TypedPassword.Value, null, settings.HashAlgorithm, Convert.ToInt32(settings.PasswordIterations),
-                Convert.ToInt32(settings.KeySize));
-            using (StreamWriter writer = new StreamWriter(newFileName))
+                File.Delete(sourceFile);
+            }
+            catch (Exception ex)
             {
-                writer.Write(encryptedText);
-                writer.Close();
+                MessageBox.Show(this, "The file is encrypted, but the source file can't be deleted:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             PublicVar.password.Set(TypedPassword.Value);
             TypedPassword.Value = null;
@@ -400,7 +432,6 @@ namespace Crypto_Notepad
             AddRecentFile(filePath);
             PublicVar.openFileName = Path.GetFileName(newFileName);
             Text = PublicVar.appName + " – " + PublicVar.openFileName;
-            richTextBox.Text = unencryptedText;
             StatusPanelFileInfo();
             richTextBox.Modified = false;
         }
