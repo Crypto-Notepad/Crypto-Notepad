@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Drawing;
+using System.IO;
 using System.Media;
 using System.Windows.Forms;
 
@@ -8,26 +9,64 @@ namespace Crypto_Notepad
     public partial class EnterPasswordForm : Form
     {
         private readonly bool confirmPassword;
+        private readonly bool keyFileRequired;
+        private KeyFile keyFile;
 
-        public EnterPasswordForm(bool confirmPassword = false)
+        /// <param name="confirmPassword">The password is new</param>
+        /// <param name="keyFileRequired">The file was encrypted with a key file</param>
+        /// <param name="keyFile">Selected at first</param>
+        internal EnterPasswordForm(bool confirmPassword = false, bool keyFileRequired = false, KeyFile keyFile = null)
         {
             PublicVar.okPressed = false;
+            TypedPassword.KeyFile = null;
             InitializeComponent();
             this.confirmPassword = confirmPassword;
+            this.keyFileRequired = keyFileRequired;
+            if (keyFileRequired)
+            {
+                keyFileTextBox.Placeholder = "Key file";
+                clearKeyFileButton.Visible = false;
+                keyFileTextBox.Width += clearKeyFileButton.Left - selectKeyFileButton.Left;
+                selectKeyFileButton.Left = clearKeyFileButton.Left;
+                SetKeyFile(keyFile);
+            }
+            int rowHeight = confirmKeyTextBox.Top - keyTextBox.Top;
             if (!confirmPassword)
             {
-                HideConfirmField();
+                confirmKeyTextBox.Visible = false;
+                keyFileTextBox.Top -= rowHeight;
+                selectKeyFileButton.Top -= rowHeight;
+                RemoveRow(rowHeight);
+            }
+            if (!confirmPassword && !keyFileRequired)
+            {
+                keyFileTextBox.Visible = false;
+                selectKeyFileButton.Visible = false;
+                clearKeyFileButton.Visible = false;
+                RemoveRow(rowHeight);
             }
         }
 
-        private void HideConfirmField()
+        private void RemoveRow(int rowHeight)
         {
-            int rowHeight = confirmKeyTextBox.Top - keyTextBox.Top;
-            confirmKeyTextBox.Visible = false;
             mainPanel.Height -= rowHeight;
             okButton.Top -= rowHeight;
             passwordGeneratorButton.Top -= rowHeight;
+            statusLabel.Top -= rowHeight;
             ClientSize = new Size(ClientSize.Width, ClientSize.Height - rowHeight);
+        }
+
+        private void SetKeyFile(KeyFile newKeyFile)
+        {
+            keyFile = newKeyFile;
+            keyFileTextBox.Text = keyFile == null ? "" : Path.GetFileName(keyFile.FilePath);
+            enterKeyFormToolTip.SetToolTip(keyFileTextBox, keyFile?.FilePath);
+            UpdateOkButton();
+        }
+
+        private void UpdateOkButton()
+        {
+            okButton.Enabled = keyTextBox.Text.Length > 0 && (!confirmPassword || confirmKeyTextBox.Text.Length > 0) && (!keyFileRequired || keyFile != null);
         }
 
         /*Form Events*/
@@ -69,7 +108,7 @@ namespace Crypto_Notepad
         private void KeyTextBox_TextChanged(object sender, EventArgs e)
         {
             statusLabel.Text = "";
-            okButton.Enabled = keyTextBox.Text.Length > 0 && (!confirmPassword || confirmKeyTextBox.Text.Length > 0);
+            UpdateOkButton();
         }
 
         private void KeyTextBox_KeyDown(object sender, KeyEventArgs e)
@@ -85,6 +124,10 @@ namespace Crypto_Notepad
             else if (e.KeyCode == Keys.Enter & confirmPassword & keyTextBox.Text.Length > 0)
             {
                 confirmKeyTextBox.Focus();
+            }
+            else if (e.KeyCode == Keys.Enter & keyFileRequired & keyTextBox.Text.Length > 0)
+            {
+                SelectKeyFileButton_Click(sender, e);
             }
         }
 
@@ -118,9 +161,26 @@ namespace Crypto_Notepad
                 return;
             }
             TypedPassword.Value = keyTextBox.Text;
+            TypedPassword.KeyFile = keyFile;
             keyTextBox.Focus();
             PublicVar.okPressed = true;
             Hide();           
+        }
+
+        private void SelectKeyFileButton_Click(object sender, EventArgs e)
+        {
+            KeyFile selected = KeyFile.Select(this, confirmPassword);
+            if (selected != null)
+            {
+                SetKeyFile(selected);
+            }
+            keyTextBox.Focus();
+        }
+
+        private void ClearKeyFileButton_Click(object sender, EventArgs e)
+        {
+            SetKeyFile(null);
+            keyTextBox.Focus();
         }
 
         private void PasswordGeneratorButton_Click(object sender, EventArgs e)

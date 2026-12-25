@@ -1,6 +1,7 @@
 ﻿using Konscious.Security.Cryptography;
 using System;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -94,6 +95,7 @@ namespace Crypto_Notepad
         const int maxIterations = 20;
         const int maxParallelism = 64;
 
+        public bool UsesKeyFile { get; private set; }
         // Argon2id parameters
         public int MemorySize { get; private set; } // in KiB
         public int Iterations { get; private set; }
@@ -105,10 +107,11 @@ namespace Crypto_Notepad
         {
         }
 
-        public static FileHeader Create()
+        public static FileHeader Create(bool usesKeyFile)
         {
             return new FileHeader
             {
+                UsesKeyFile = usesKeyFile,
                 MemorySize = defaultMemorySize,
                 Iterations = defaultIterations,
                 Parallelism = defaultParallelism,
@@ -130,6 +133,7 @@ namespace Crypto_Notepad
         public void Write(Stream stream)
         {
             BinaryWriter writer = new BinaryWriter(stream);
+            writer.Write((byte)(UsesKeyFile ? 1 : 0));
             writer.Write(MemorySize);
             writer.Write(Iterations);
             writer.Write(Parallelism);
@@ -141,8 +145,14 @@ namespace Crypto_Notepad
         public static FileHeader Read(Stream stream)
         {
             BinaryReader reader = new BinaryReader(stream);
+            byte flags = reader.ReadByte();
+            if (flags > 1)
+            {
+                throw new InvalidDataException("Wrong encryption parameters.");
+            }
             FileHeader header = new FileHeader
             {
+                UsesKeyFile = flags == 1,
                 MemorySize = reader.ReadInt32(),
                 Iterations = reader.ReadInt32(),
                 Parallelism = reader.ReadInt32(),
@@ -175,10 +185,33 @@ namespace Crypto_Notepad
             return !string.IsNullOrEmpty(cipherText) && !Regex.IsMatch(cipherText, @"^\s*CNP[0-9]+:");
         }
 
-        private static byte[] DeriveKey(string password, FileHeader header)
+        /// <param name="cipherText">The beginning of the file is enough</param>
+        public static bool UsesKeyFile(string cipherText)
+        {
+            cipherText = cipherText.TrimStart();
+            if (!cipherText.StartsWith(FileHeader.Signature, StringComparison.Ordinal) || cipherText.Length < FileHeader.Signature.Length + 4)
+            {
+                return false;
+            }
+            try
+            {
+                // The first of the 3 bytes stored in 4 characters
+                return Convert.FromBase64String(cipherText.Substring(FileHeader.Signature.Length, 4)).FirstOrDefault() == 1;
+            }
+            catch (FormatException)
+            {
+                return false; // Decrypt reports that the file is damaged
+            }
+        }
+
+        private static byte[] DeriveKey(string password, KeyFile keyFile, FileHeader header)
         {
             using (Argon2id argon2 = new Argon2id(Encoding.UTF8.GetBytes(password)))
             {
+                if (header.UsesKeyFile)
+                {
+                    argon2.KnownSecret = keyFile.Hash;
+                }
                 argon2.Salt = header.Salt;
                 argon2.MemorySize = header.MemorySize;
                 argon2.Iterations = header.Iterations;
@@ -218,7 +251,7 @@ namespace Crypto_Notepad
         }
 
         // File content: header, encrypted text, authentication code (depends on the password), checksum (doesn't depend on it)
-        public static async Task<string> Encrypt(string plainText, string password)
+        public static async Task<string> Encrypt(string plainText, string password, KeyFile keyFile)
         {
             return await Task.Run(() =>
             {
@@ -226,8 +259,8 @@ namespace Crypto_Notepad
                 {
                     throw new ArgumentException("The password is empty.");
                 }
-                FileHeader header = FileHeader.Create();
-                byte[] keyBytes = DeriveKey(password, header);
+                FileHeader header = FileHeader.Create(keyFile != null);
+                byte[] keyBytes = DeriveKey(password, keyFile, header);
                 byte[] plainTextBytes = Encoding.UTF8.GetBytes(plainText ?? "");
                 using (MemoryStream memStream = new MemoryStream())
                 using (RijndaelManaged symmetricKey = new RijndaelManaged { Mode = CipherMode.CBC })
@@ -245,8 +278,9 @@ namespace Crypto_Notepad
             });
         }
 
+        /// <param name="keyFile">Ignored if the file was saved without a key file</param>
         /// <param name="hashAlgorithm">Used only for the old format, as well as the other parameters after it</param>
-        public static async Task<string> Decrypt(string cipherText, string password, string hashAlgorithm = null, int passwordIterations = 0,
+        public static async Task<string> Decrypt(string cipherText, string password, KeyFile keyFile = null, string hashAlgorithm = null, int passwordIterations = 0,
             int keySize = 0, string salt = null)
         {
             return await Task.Run(() =>
@@ -257,11 +291,11 @@ namespace Crypto_Notepad
                 }
                 return IsOldFormat(cipherText)
                     ? DecryptOldFormat(cipherText, password, salt, hashAlgorithm, passwordIterations, keySize)
-                    : DecryptNewFormat(cipherText.TrimStart(), password);
+                    : DecryptNewFormat(cipherText.TrimStart(), password, keyFile);
             });
         }
 
-        private static string DecryptNewFormat(string cipherText, string password)
+        private static string DecryptNewFormat(string cipherText, string password, KeyFile keyFile)
         {
             if (!cipherText.StartsWith(FileHeader.Signature, StringComparison.Ordinal))
             {
@@ -293,7 +327,11 @@ namespace Crypto_Notepad
             {
                 throw new InvalidDataException("The file is damaged.", ex);
             }
-            byte[] keyBytes = DeriveKey(password, header);
+            if (header.UsesKeyFile && keyFile == null)
+            {
+                throw new InvalidDataException("The file can be opened only with its key file.");
+            }
+            byte[] keyBytes = DeriveKey(password, keyFile, header);
             using (HMACSHA256 hmac = new HMACSHA256(DeriveSubkey(keyBytes, "authentication", hashSize)))
             {
                 if (!HashEquals(ComputeHash(hmac, data, authenticationCodeOffset), data, authenticationCodeOffset))

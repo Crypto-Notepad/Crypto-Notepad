@@ -52,6 +52,7 @@ namespace Crypto_Notepad
             openTxtUnencryptedCheckBox.Checked = settings.openTxtUnencrypted;
             saveUnencryptedCheckBox.Checked = settings.saveUnencrypted;
             openFromAppFolderCheckBox.Checked = settings.openFromAppFolder;
+            rememberKeyFileCheckBox.Checked = settings.rememberKeyFile;
             searchBackColor.BackColor = settings.searchPanelBackColor;
             searchFontColor.BackColor = settings.searchPanelForeColor;
             searchBorderComboBox.Text = settings.searchPanelBorder;
@@ -557,6 +558,12 @@ namespace Crypto_Notepad
         private void OpenFromAppFolderCheckBox_Click(object sender, EventArgs e)
         {
             settings.openFromAppFolder = openFromAppFolderCheckBox.Checked;
+        }
+
+        private void RememberKeyFileCheckBox_Click(object sender, EventArgs e)
+        {
+            settings.rememberKeyFile = rememberKeyFileCheckBox.Checked;
+            settings.keyFilePath = settings.rememberKeyFile && PublicVar.keyFile != null ? PublicVar.keyFile.FilePath : "";
         }
 
         private void SingleInstanceCheckBox_Click(object sender, EventArgs e)

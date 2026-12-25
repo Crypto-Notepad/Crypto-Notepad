@@ -64,17 +64,29 @@ namespace Crypto_Notepad
     static class PublicVar
     {
         public static EncryptedString password = new EncryptedString();
+        public static KeyFile keyFile; // null if the current file doesn't need it
         public static bool passwordChanged = false;
         public static bool okPressed = false;
         public static bool messageBoxCenterParent = false;       
         public const string appName = "Crypto Notepad";
         public static string openFileName;
         public static bool metadataCorrupt = false;
+
+        public static void SetPassword(string newPassword, KeyFile newKeyFile)
+        {
+            password.Set(newPassword);
+            keyFile = newKeyFile;
+            if (newKeyFile != null && Properties.Settings.Default.rememberKeyFile)
+            {
+                Properties.Settings.Default.keyFilePath = newKeyFile.FilePath;
+            }
+        }
     }
 
     static class TypedPassword
     {
         public static string Value { get; set; }
+        public static KeyFile KeyFile { get; set; }
     } 
 
 }
