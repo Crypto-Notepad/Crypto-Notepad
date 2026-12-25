@@ -32,14 +32,14 @@ namespace Crypto_Notepad
             if (encryptedString == null) return null;
             var decryptor = des.CreateDecryptor();
             byte[] output = decryptor.TransformFinalBlock(encryptedString, 0, encryptedString.Length);
-            return Encoding.Default.GetString(output);
+            return Encoding.UTF8.GetString(output);
         }
 
         public void Set(string String)
         {
             if (String == null) { encryptedString = null; return; }
             var encryptor = des.CreateEncryptor();
-            byte[] str = Encoding.Default.GetBytes(String);
+            byte[] str = Encoding.UTF8.GetBytes(String);
             encryptedString = encryptor.TransformFinalBlock(str, 0, str.Length);
         }
     }
