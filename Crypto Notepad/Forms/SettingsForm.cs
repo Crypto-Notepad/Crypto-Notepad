@@ -26,6 +26,7 @@ namespace Crypto_Notepad
                 clearClipboardTextBox.Text = settings.clipboardClearTime.Remove(settings.clipboardClearTime.Length - 1);
             }
             editorPaddingLeftTextBox.Text = settings.editorPaddingLeft;
+            editorTabWidthComboBox.Text = settings.editorTabWidth;
             editorOpenLinksWithComboBox.Text = settings.openLinks;
             editorBorderComboBox.Text = settings.editorBorder;
             fontDialog.Font = settings.editorFont;
@@ -315,6 +316,14 @@ namespace Crypto_Notepad
                     editorFontLabel.Text = settings.editorFont.Name.ToString() + " " + settings.editorFont.Size.ToString();
                 }
             }
+        }
+
+        private void EditorTabWidthComboBox_SelectionChangeCommitted(object sender, EventArgs e)
+        {
+            MainForm main = Owner as MainForm;
+            settings.editorTabWidth = editorTabWidthComboBox.SelectedItem.ToString();
+            int.TryParse(settings.editorTabWidth, out int tabWidth);
+            main.richTextBox.TabWidth = tabWidth;
         }
 
         private void KeySizeComboBox_DropDownClosed(object sender, EventArgs e)

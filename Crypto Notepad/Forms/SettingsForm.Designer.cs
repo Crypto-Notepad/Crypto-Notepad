@@ -97,6 +97,8 @@
             this.editorOpenLinksWithLabel = new System.Windows.Forms.Label();
             this.editorInsertKeyComboBox = new System.Windows.Forms.ComboBox();
             this.editorPaddingLeftLabel = new System.Windows.Forms.Label();
+            this.editorTabWidthLabel = new System.Windows.Forms.Label();
+            this.editorTabWidthComboBox = new System.Windows.Forms.ComboBox();
             this.editorOpenLinksWithComboBox = new System.Windows.Forms.ComboBox();
             this.editorBackColorLabel = new System.Windows.Forms.Label();
             this.editorBackColor = new System.Windows.Forms.Panel();
@@ -776,6 +778,8 @@
             this.editorTabPage.AutoScroll = true;
             this.editorTabPage.BackColor = System.Drawing.SystemColors.Window;
             this.editorTabPage.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.editorTabPage.Controls.Add(this.editorTabWidthComboBox);
+            this.editorTabPage.Controls.Add(this.editorTabWidthLabel);
             this.editorTabPage.Controls.Add(this.clearClipboardTextBox);
             this.editorTabPage.Controls.Add(this.clearClipboardLabel);
             this.editorTabPage.Controls.Add(this.editorFontLabel);
@@ -807,6 +811,35 @@
             this.clearClipboardTextBox.TabIndex = 25;
             this.settingsToolTip.SetToolTip(this.clearClipboardTextBox, "Time in seconds");
             this.clearClipboardTextBox.TextChanged += new System.EventHandler(this.ClearClipboardTextBox_TextChanged);
+            // 
+            // editorTabWidthLabel
+            // 
+            this.editorTabWidthLabel.AutoSize = true;
+            this.editorTabWidthLabel.Location = new System.Drawing.Point(6, 242);
+            this.editorTabWidthLabel.Name = "editorTabWidthLabel";
+            this.editorTabWidthLabel.Size = new System.Drawing.Size(58, 15);
+            this.editorTabWidthLabel.TabIndex = 26;
+            this.editorTabWidthLabel.Text = "Tab width";
+            // 
+            // editorTabWidthComboBox
+            // 
+            this.editorTabWidthComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.editorTabWidthComboBox.FormattingEnabled = true;
+            this.editorTabWidthComboBox.Items.AddRange(new object[] {
+            "Default",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"});
+            this.editorTabWidthComboBox.Location = new System.Drawing.Point(178, 239);
+            this.editorTabWidthComboBox.Name = "editorTabWidthComboBox";
+            this.editorTabWidthComboBox.Size = new System.Drawing.Size(140, 23);
+            this.editorTabWidthComboBox.TabIndex = 27;
+            this.settingsToolTip.SetToolTip(this.editorTabWidthComboBox, "Width in characters");
+            this.editorTabWidthComboBox.SelectionChangeCommitted += new System.EventHandler(this.EditorTabWidthComboBox_SelectionChangeCommitted);
             // 
             // clearClipboardLabel
             // 
@@ -1159,6 +1192,8 @@
         private System.Windows.Forms.Label editorInsertKeyLabel;
         private System.Windows.Forms.TextBox editorPaddingLeftTextBox;
         private System.Windows.Forms.Label editorPaddingLeftLabel;
+        private System.Windows.Forms.Label editorTabWidthLabel;
+        private System.Windows.Forms.ComboBox editorTabWidthComboBox;
         private System.Windows.Forms.ListBox settingsNavigation;
         private System.Windows.Forms.FontDialog fontDialog;
         private System.Windows.Forms.TabPage interfaceTabPage;

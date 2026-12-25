@@ -674,6 +674,8 @@ namespace Crypto_Notepad
             richTextBox.ForeColor = settings.editorForeColor;
             richTextBox.BackColor = settings.editorBackColor;
             richTextBox.Font = settings.editorFont;
+            int.TryParse(settings.editorTabWidth, out int tabWidth);
+            richTextBox.TabWidth = tabWidth;
             BackColor = settings.editorBackColor;
             searchPanel.BackColor = settings.searchPanelBackColor;
             searchPanel.ForeColor = settings.searchPanelForeColor;
