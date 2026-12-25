@@ -18,6 +18,7 @@ namespace Crypto_Notepad
         [STAThread]
         static void Main()
         {
+            Methods.WarnIfDotNetOutdated();
             Settings settings = Settings.Default;
             using (Mutex mutex = new Mutex(true, PublicVar.appName, out bool createdNew))
             {

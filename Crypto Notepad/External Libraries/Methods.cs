@@ -1,5 +1,6 @@
 ﻿using Microsoft.Win32;
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -58,15 +59,34 @@ namespace Crypto_Notepad
             return "No 4.5 or later version detected";
         }
 
-        public static string GetDotNetVersion()
+        public static int GetDotNetReleaseKey()
         {
-            int releaseKey;
             using (RegistryKey ndpKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, 
             RegistryView.Registry32).OpenSubKey("SOFTWARE\\Microsoft\\NET Framework Setup\\NDP\\v4\\Full\\"))
             {
-                releaseKey = Convert.ToInt32(ndpKey.GetValue("Release"));
+                return Convert.ToInt32(ndpKey?.GetValue("Release"));
             }
-            return CheckDotNetVersion(releaseKey);
+        }
+
+        public static string GetDotNetVersion()
+        {
+            return CheckDotNetVersion(GetDotNetReleaseKey());
+        }
+
+        // The app is distributed as a single exe without a config file, so Windows doesn't ask to install a missing .NET Framework
+        public static void WarnIfDotNetOutdated()
+        {
+            const int net48ReleaseKey = 528040;
+            if (GetDotNetReleaseKey() >= net48ReleaseKey)
+            {
+                return;
+            }
+            DialogResult res = MessageBox.Show("Crypto Notepad requires .NET Framework 4.8, some features may not work without it.\nOpen the download page?",
+                PublicVar.appName, MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (res == DialogResult.Yes)
+            {
+                Process.Start("https://dotnet.microsoft.com/download/dotnet-framework/net48");
+            }
         }
 
         public static void DeleteUpdateFiles()
