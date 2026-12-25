@@ -10,6 +10,7 @@ using System.Linq;
 using System.Net;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -22,6 +23,10 @@ namespace Crypto_Notepad
         string currentClipboardText;
         string filePath = "";
         string argsPath = "";
+        Encoding plainTextEncoding; // null if the current file is not a plain text one
+        string plainTextNewLine = "\r\n";
+        string unreadableFilePath; // opened as text, but contains something that can't be shown as text
+        bool saveAsCancelled = false;
         const int maxRecentFiles = 10;
         bool cancelPressed = false;
         bool exitConfirmed = false;
@@ -134,6 +139,8 @@ namespace Crypto_Notepad
                 }
                 Text = Path.GetFileName(openFileDialog.FileName) + " – " + PublicVar.appName;
                 filePath = openFileDialog.FileName;
+                plainTextEncoding = null;
+                unreadableFilePath = null;
                 AddRecentFile(filePath);
                 PublicVar.openFileName = Path.GetFileName(openFileDialog.FileName);
                 PublicVar.password.Set(TypedPassword.Value);
@@ -195,11 +202,7 @@ namespace Crypto_Notepad
             {
                 if (settings.openTxtUnencrypted)
                 {
-                    richTextBox.Text = File.ReadAllText(openedFilePath);
-                    Text = Path.GetFileName(openedFilePath) + " – " + PublicVar.appName;
-                    filePath = openedFilePath;
-                    AddRecentFile(filePath);
-                    StatusPanelFileInfo();
+                    OpenPlainTextFile(openedFilePath);
                 }
                 else
                 {
@@ -209,11 +212,7 @@ namespace Crypto_Notepad
                             MessageBoxButtons.YesNo, MessageBoxIcon.Information);
                         if (res == DialogResult.No)
                         {
-                            richTextBox.Text = File.ReadAllText(openedFilePath);
-                            Text = Path.GetFileName(openedFilePath) + " – " + PublicVar.appName;
-                            filePath = openedFilePath;
-                            AddRecentFile(filePath);
-                            StatusPanelFileInfo();
+                            OpenPlainTextFile(openedFilePath);
                         }
                         else
                         {
@@ -226,6 +225,133 @@ namespace Crypto_Notepad
             {
                 await DecryptAES();
             }
+        }
+
+        private void OpenPlainTextFile(string path)
+        {
+            byte[] bytes = File.ReadAllBytes(path);
+            Encoding encoding;
+            string text;
+            try
+            {
+                text = ReadText(bytes, new UTF8Encoding(false, true), out encoding);
+            }
+            catch (DecoderFallbackException)
+            {
+                text = ReadText(bytes, Encoding.Default, out encoding);
+            }
+            richTextBox.Text = text;
+            plainTextNewLine = text.Contains("\r\n") ? "\r\n" : text.Contains("\n") ? "\n" : text.Contains("\r") ? "\r" : "\r\n";
+            // Saving must not damage a file that can't be shown as text without losses
+            bool lossless = text.Replace("\r\n", "\n").Replace('\r', '\n') == richTextBox.Text
+                && encoding.GetPreamble().Concat(encoding.GetBytes(text)).SequenceEqual(bytes);
+            plainTextEncoding = lossless ? encoding : null;
+            unreadableFilePath = lossless ? null : path;
+            Text = Path.GetFileName(path) + " – " + PublicVar.appName;
+            filePath = path;
+            AddRecentFile(filePath);
+            StatusPanelFileInfo();
+        }
+
+        private static string ReadText(byte[] bytes, Encoding defaultEncoding, out Encoding encoding)
+        {
+            using (StreamReader reader = new StreamReader(new MemoryStream(bytes), defaultEncoding, true))
+            {
+                string text = reader.ReadToEnd();
+                encoding = reader.CurrentEncoding;
+                return text;
+            }
+        }
+
+        private static bool IsEncryptedExtension(string path)
+        {
+            return Path.GetExtension(path).Equals(".cnp", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private bool IsPlainTextFile()
+        {
+            return settings.saveUnencrypted && plainTextEncoding != null && !string.IsNullOrEmpty(filePath)
+                && !IsEncryptedExtension(filePath) && string.IsNullOrEmpty(PublicVar.password.Get());
+        }
+
+        private bool SavePlainTextFile(string path, string text)
+        {
+            text = text.Replace("\n", plainTextNewLine);
+            Encoding encoding = plainTextEncoding;
+            if (encoding == null || !CanEncode(encoding, text))
+            {
+                encoding = new UTF8Encoding(false);
+            }
+            try
+            {
+                File.WriteAllText(path, text, encoding);
+            }
+            catch (Exception ex)
+            {
+                PublicVar.messageBoxCenterParent = Visible;
+                using (new CenterWinDialog(this))
+                {
+                    MessageBox.Show(this, "Unable to save the file:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                return false;
+            }
+            filePath = path;
+            plainTextEncoding = encoding;
+            PublicVar.password.Set(null);
+            PublicVar.passwordChanged = false;
+            PublicVar.openFileName = Path.GetFileName(path);
+            AddRecentFile(path);
+            richTextBox.Modified = false;
+            Text = PublicVar.openFileName + " – " + PublicVar.appName;
+            StatusPanelMessage("save");
+            StatusPanelFileInfo();
+            return true;
+        }
+
+        private static bool CanEncode(Encoding encoding, string text)
+        {
+            try
+            {
+                return encoding.GetString(encoding.GetBytes(text)) == text;
+            }
+            catch (EncoderFallbackException)
+            {
+                return false;
+            }
+        }
+
+        // Yes - save as plain text, No - encrypt, Cancel - don't save
+        private DialogResult ConfirmSaveUnencrypted(string path)
+        {
+            if (!settings.saveUnencrypted || IsEncryptedExtension(path))
+            {
+                return DialogResult.No;
+            }
+            bool encryptedFileOpened = !string.IsNullOrEmpty(filePath) && plainTextEncoding == null;
+            if (!encryptedFileOpened)
+            {
+                return DialogResult.Yes;
+            }
+            string warning = filePath == unreadableFilePath
+                ? "The opened file contains data that can't be shown as text. This data will be lost."
+                : "Anyone with access to the file will be able to read it.";
+            PublicVar.messageBoxCenterParent = Visible;
+            using (new CenterWinDialog(this))
+            {
+                return MessageBox.Show(this, "Save \"" + Path.GetFileName(path) + "\" without encryption?\n" + warning,
+                    PublicVar.appName, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+            }
+        }
+
+        private bool ShowSaveFileDialog(string fileName)
+        {
+            saveFileDialog.FileName = fileName;
+            if (settings.saveUnencrypted)
+            {
+                string extension = Path.GetExtension(fileName).ToLowerInvariant();
+                saveFileDialog.FilterIndex = extension == ".cnp" ? 1 : extension == ".txt" ? 2 : 3;
+            }
+            return saveFileDialog.ShowDialog() == DialogResult.OK;
         }
 
         private void OpenAsotiations()
@@ -270,6 +396,7 @@ namespace Crypto_Notepad
             PublicVar.password.Set(TypedPassword.Value);
             TypedPassword.Value = null;
             filePath = newFileName;
+            plainTextEncoding = null;
             AddRecentFile(filePath);
             PublicVar.openFileName = Path.GetFileName(newFileName);
             Text = PublicVar.appName + " – " + PublicVar.openFileName;
@@ -350,7 +477,16 @@ namespace Crypto_Notepad
                     if (res == DialogResult.Yes)
                     {
                         trayIcon.Visible = false;
-                        SaveMainMenu_Click(this, new EventArgs());
+                        if (IsPlainTextFile())
+                        {
+                            cancelPressed = !SavePlainTextFile(filePath, richTextBox.Text);
+                        }
+                        else
+                        {
+                            saveAsCancelled = false;
+                            SaveMainMenu_Click(this, new EventArgs());
+                            cancelPressed = saveAsCancelled;
+                        }
                     }
                     if (res == DialogResult.Cancel)
                     {
@@ -1062,12 +1198,29 @@ namespace Crypto_Notepad
                         DialogResult res = MessageBox.Show(this, messageBoxText, PublicVar.appName, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
                         if (res == DialogResult.Yes)
                         {
+                            if (IsPlainTextFile())
+                            {
+                                return SavePlainTextFile(filePath, richTextBox.Text);
+                            }
                             if (string.IsNullOrEmpty(filePath) || string.IsNullOrEmpty(PublicVar.password.Get()))
                             {
-                                saveFileDialog.FileName = string.IsNullOrEmpty(filePath) ? "Unnamed.cnp" : Path.GetFileName(filePath);
-                                if (saveFileDialog.ShowDialog() != DialogResult.OK)
+                                if (!ShowSaveFileDialog(string.IsNullOrEmpty(filePath) ? "Unnamed.cnp" : Path.GetFileName(filePath)))
                                 {
                                     return false;
+                                }
+                                DialogResult unencrypted = ConfirmSaveUnencrypted(saveFileDialog.FileName);
+                                if (unencrypted == DialogResult.Cancel)
+                                {
+                                    return false;
+                                }
+                                if (unencrypted == DialogResult.Yes)
+                                {
+                                    if (!SavePlainTextFile(saveFileDialog.FileName, richTextBox.Text))
+                                    {
+                                        return false;
+                                    }
+                                    settings.Save();
+                                    return true;
                                 }
                                 EnterPasswordForm enterKeyForm = new EnterPasswordForm(true)
                                 {
@@ -1336,6 +1489,33 @@ namespace Crypto_Notepad
                 return;
             }
             PublicVar.openFileName = "Unnamed.cnp";
+            // The file name shows whether a password is needed
+            bool fileSelected = settings.saveUnencrypted;
+            if (fileSelected)
+            {
+                if (!ShowSaveFileDialog("Unnamed.cnp"))
+                {
+                    PublicVar.openFileName = Path.GetFileName(filePath);
+                    return;
+                }
+                if (!IsEncryptedExtension(saveFileDialog.FileName))
+                {
+                    Encoding previousEncoding = plainTextEncoding;
+                    plainTextEncoding = null;
+                    if (SavePlainTextFile(saveFileDialog.FileName, ""))
+                    {
+                        plainTextNewLine = "\r\n";
+                        richTextBox.Clear();
+                        richTextBox.Modified = false;
+                    }
+                    else
+                    {
+                        plainTextEncoding = previousEncoding;
+                    }
+                    return;
+                }
+                PublicVar.openFileName = Path.GetFileName(saveFileDialog.FileName);
+            }
             EnterPasswordForm enterKeyForm = new EnterPasswordForm(true)
             {
                 Owner = this
@@ -1354,8 +1534,7 @@ namespace Crypto_Notepad
             }
             else
             {
-                saveFileDialog.FileName = "Unnamed.cnp";
-                if (saveFileDialog.ShowDialog() != DialogResult.OK)
+                if (!fileSelected && !ShowSaveFileDialog("Unnamed.cnp"))
                 {
                     TypedPassword.Value = null;
                     return;
@@ -1365,6 +1544,7 @@ namespace Crypto_Notepad
                 StreamWriter sw = new StreamWriter(saveFileDialog.FileName);
                 Text = Path.GetFileName(saveFileDialog.FileName) + " – " + PublicVar.appName;
                 filePath = saveFileDialog.FileName;
+                plainTextEncoding = null;
                 AddRecentFile(filePath);
                 PublicVar.openFileName = Path.GetFileName(saveFileDialog.FileName);
                 sw.Close();
@@ -1426,6 +1606,11 @@ namespace Crypto_Notepad
 
         private async void SaveMainMenu_Click(object sender, EventArgs e)
         {
+            if (IsPlainTextFile())
+            {
+                SavePlainTextFile(filePath, richTextBox.Text);
+                return;
+            }
             if (string.IsNullOrEmpty(PublicVar.password.Get()))
             {
                 SaveAsMainMenu_Click(this, new EventArgs());
@@ -1460,15 +1645,25 @@ namespace Crypto_Notepad
             if (!string.IsNullOrEmpty(filePath))
             {
                 PublicVar.openFileName = Path.GetFileName(filePath);
-                saveFileDialog.FileName = Path.GetFileName(filePath);
             }
             else
             {
                 PublicVar.openFileName = "Unnamed.cnp";
-                saveFileDialog.FileName = "Unnamed.cnp";
             }
-            if (saveFileDialog.ShowDialog() != DialogResult.OK)
+            // Stays set if the file is not saved, so that the text is not replaced with another file
+            saveAsCancelled = true;
+            if (!ShowSaveFileDialog(PublicVar.openFileName))
             {
+                return;
+            }
+            DialogResult unencrypted = ConfirmSaveUnencrypted(saveFileDialog.FileName);
+            if (unencrypted == DialogResult.Cancel)
+            {
+                return;
+            }
+            if (unencrypted == DialogResult.Yes)
+            {
+                saveAsCancelled = !SavePlainTextFile(saveFileDialog.FileName, richTextBox.Text);
                 return;
             }
             PublicVar.openFileName = Path.GetFileName(saveFileDialog.FileName);
@@ -1485,12 +1680,14 @@ namespace Crypto_Notepad
                     return;
                 }
             }
+            saveAsCancelled = false;
             if (TypedPassword.Value == null)
             {
                 TypedPassword.Value = PublicVar.password.Get();
             }
             PublicVar.password.Set(TypedPassword.Value);
             filePath = saveFileDialog.FileName;
+            plainTextEncoding = null;
             AddRecentFile(filePath);
             mainMenu.Enabled = false;
             settingsToolStripMenuItem.Enabled = false;
@@ -1520,22 +1717,38 @@ namespace Crypto_Notepad
 
         private async void SaveCloseFileMainMenu_Click(object sender, EventArgs e)
         {
-            mainMenu.Enabled = false;
-            settingsToolStripMenuItem.Enabled = false;
-            toolbarPanel.Enabled = false;
-            richTextBox.SuspendDrawing();
-            UseWaitCursor = true;
-            using (StreamWriter writer = new StreamWriter(filePath))
+            if (IsPlainTextFile())
             {
-                writer.Write(await AES.Encrypt(richTextBox.Text, PublicVar.password.Get(), null, settings.HashAlgorithm,
-                    Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize)));
-                writer.Close();
+                if (!SavePlainTextFile(filePath, richTextBox.Text))
+                {
+                    return;
+                }
             }
-            richTextBox.ResumeDrawing();
-            UseWaitCursor = false;
-            mainMenu.Enabled = true;
-            settingsToolStripMenuItem.Enabled = true;
-            toolbarPanel.Enabled = true;
+            else
+            {
+                // The shortcut works even if the menu item has not been disabled yet
+                if (string.IsNullOrEmpty(PublicVar.password.Get()) || string.IsNullOrEmpty(filePath))
+                {
+                    return;
+                }
+                mainMenu.Enabled = false;
+                settingsToolStripMenuItem.Enabled = false;
+                toolbarPanel.Enabled = false;
+                richTextBox.SuspendDrawing();
+                UseWaitCursor = true;
+                using (StreamWriter writer = new StreamWriter(filePath))
+                {
+                    writer.Write(await AES.Encrypt(richTextBox.Text, PublicVar.password.Get(), null, settings.HashAlgorithm,
+                        Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize)));
+                    writer.Close();
+                }
+                richTextBox.ResumeDrawing();
+                UseWaitCursor = false;
+                mainMenu.Enabled = true;
+                settingsToolStripMenuItem.Enabled = true;
+                toolbarPanel.Enabled = true;
+            }
+            plainTextEncoding = null;
             richTextBox.ReadOnly = false;
             PublicVar.password.Set(null);
             richTextBox.Clear();
@@ -1569,6 +1782,7 @@ namespace Crypto_Notepad
                         RemoveRecentFile(filePath);
                         richTextBox.Clear();
                         PublicVar.password.Set(null);
+                        plainTextEncoding = null;
                         fileLocationToolbarButton.Enabled = false;
                         deleteFileToolbarButton.Enabled = false;
                         changePasswordToolbarButton.Enabled = false;
@@ -1621,7 +1835,7 @@ namespace Crypto_Notepad
                 openFileLocationMainMenu.Enabled = false;
             }
 
-            if (!string.IsNullOrEmpty(PublicVar.password.Get()) && !string.IsNullOrEmpty(filePath))
+            if (!string.IsNullOrEmpty(PublicVar.password.Get()) && !string.IsNullOrEmpty(filePath) || IsPlainTextFile())
             {
                 saveCloseFileMainMenu.Enabled = true;
             }
@@ -2282,6 +2496,7 @@ namespace Crypto_Notepad
                     searchPanel.Visible = false;
                 }
                 PublicVar.password.Set(null);
+                plainTextEncoding = null;
                 caretPos = richTextBox.SelectionStart;
                 richTextBox.Visible = false;
                 settingsToolStripMenuItem.Enabled = false;

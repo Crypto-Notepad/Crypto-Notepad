@@ -49,6 +49,7 @@ namespace Crypto_Notepad
             keySizeComboBox.Text = settings.KeySize;
             passwordIterationsTextBox.Text = settings.PasswordIterations;
             openTxtUnencryptedCheckBox.Checked = settings.openTxtUnencrypted;
+            saveUnencryptedCheckBox.Checked = settings.saveUnencrypted;
             openFromAppFolderCheckBox.Checked = settings.openFromAppFolder;
             searchBackColor.BackColor = settings.searchPanelBackColor;
             searchFontColor.BackColor = settings.searchPanelForeColor;
@@ -665,6 +666,11 @@ namespace Crypto_Notepad
         private void OpenTxtUnencryptedCheckBox_Click(object sender, EventArgs e)
         {
             settings.openTxtUnencrypted = openTxtUnencryptedCheckBox.Checked;
+        }
+
+        private void SaveUnencryptedCheckBox_Click(object sender, EventArgs e)
+        {
+            settings.saveUnencrypted = saveUnencryptedCheckBox.Checked;
         }
 
 
