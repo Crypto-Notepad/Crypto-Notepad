@@ -1257,6 +1257,7 @@ namespace Crypto_Notepad
                 return;
             }
             openFileDialog.FileName = "";
+            openFileDialog.InitialDirectory = settings.openFromAppFolder ? AppDomain.CurrentDomain.BaseDirectory : "";
             if (openFileDialog.ShowDialog() != DialogResult.OK) return;
             {
                 PublicVar.openFileName = Path.GetFileName(openFileDialog.FileName);
