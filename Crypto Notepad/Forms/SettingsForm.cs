@@ -629,13 +629,21 @@ namespace Crypto_Notepad
 
         private void ClearClipboardTextBox_TextChanged(object sender, EventArgs e)
         {
-            if (clearClipboardTextBox.Text == "" || clearClipboardTextBox.Text == "0")
+            string digits = new string(clearClipboardTextBox.Text.Where(c => c >= '0' && c <= '9').ToArray());
+            if (digits != clearClipboardTextBox.Text)
             {
-                settings.clipboardClearTime = "";
+                // Something else was pasted or saved by an older version
+                clearClipboardTextBox.Text = digits;
+                return;
             }
-            else
+            settings.clipboardClearTime = int.TryParse(digits + "0", out int interval) && interval > 0 ? interval.ToString() : "";
+        }
+
+        private void ClearClipboardTextBox_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
             {
-                settings.clipboardClearTime = clearClipboardTextBox.Text + 0;
+                e.Handled = true;
             }
         }
 

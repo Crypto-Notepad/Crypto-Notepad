@@ -819,11 +819,13 @@
             // clearClipboardTextBox
             // 
             this.clearClipboardTextBox.Location = new System.Drawing.Point(178, 210);
+            this.clearClipboardTextBox.MaxLength = 8;
             this.clearClipboardTextBox.Name = "clearClipboardTextBox";
             this.clearClipboardTextBox.Size = new System.Drawing.Size(140, 23);
             this.clearClipboardTextBox.TabIndex = 25;
             this.settingsToolTip.SetToolTip(this.clearClipboardTextBox, "Time in seconds");
             this.clearClipboardTextBox.TextChanged += new System.EventHandler(this.ClearClipboardTextBox_TextChanged);
+            this.clearClipboardTextBox.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.ClearClipboardTextBox_KeyPress);
             // 
             // editorTabWidthLabel
             // 

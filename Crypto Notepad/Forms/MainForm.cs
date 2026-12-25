@@ -1025,10 +1025,10 @@ namespace Crypto_Notepad
         {
             if (richTextBox.SelectionLength != 0)
             {
-                if (!string.IsNullOrEmpty(settings.clipboardClearTime))
+                if (int.TryParse(settings.clipboardClearTime, out int interval) && interval > 0)
                 {
                     statusPanelClipboardProgressBar.Value = 100;
-                    clipboardTimer.Interval = int.Parse(settings.clipboardClearTime);
+                    clipboardTimer.Interval = interval;
                     clipboardTimer.Start();
                 }
             }
