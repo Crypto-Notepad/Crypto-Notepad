@@ -384,7 +384,7 @@
             // 
             this.deleteMainMenu.Enabled = false;
             this.deleteMainMenu.Name = "deleteMainMenu";
-            this.deleteMainMenu.ShortcutKeys = System.Windows.Forms.Keys.Delete;
+            this.deleteMainMenu.ShortcutKeyDisplayString = "Del";
             this.deleteMainMenu.Size = new System.Drawing.Size(198, 22);
             this.deleteMainMenu.Text = "Delete";
             this.deleteMainMenu.Click += new System.EventHandler(this.DeleteMainMenu_Click);
@@ -528,8 +528,6 @@
             // 
             this.pasteBoardMainMenu.CheckOnClick = true;
             this.pasteBoardMainMenu.Name = "pasteBoardMainMenu";
-            this.pasteBoardMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)(((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift) 
-            | System.Windows.Forms.Keys.P)));
             this.pasteBoardMainMenu.Size = new System.Drawing.Size(245, 22);
             this.pasteBoardMainMenu.Text = "Use as Paste Board";
             this.pasteBoardMainMenu.Click += new System.EventHandler(this.PasteBoardMainMenu_Click);

@@ -931,7 +931,8 @@ namespace Crypto_Notepad
                 cutMainMenu.ShortcutKeys = Keys.Control | Keys.X;
                 copyMainMenu.ShortcutKeys = Keys.Control | Keys.C;
                 pasteMainMenu.ShortcutKeys = Keys.Control | Keys.V;
-                deleteMainMenu.ShortcutKeys = Keys.Delete;
+                // The editor handles this key itself, a real shortcut would intercept it
+                deleteMainMenu.ShortcutKeyDisplayString = "Del";
                 findMainMenu.ShortcutKeys = Keys.Control | Keys.F;
                 selectAllMainMenu.ShortcutKeys = Keys.Control | Keys.A;
                 clearClipboardMainMenu.ShortcutKeys = Keys.Control | Keys.D;
@@ -963,7 +964,7 @@ namespace Crypto_Notepad
                 cutMainMenu.ShortcutKeys = Keys.None;
                 copyMainMenu.ShortcutKeys = Keys.None;
                 pasteMainMenu.ShortcutKeys = Keys.None;
-                deleteMainMenu.ShortcutKeys = Keys.None;
+                deleteMainMenu.ShortcutKeyDisplayString = "";
                 findMainMenu.ShortcutKeys = Keys.None;
                 selectAllMainMenu.ShortcutKeys = Keys.None;
                 clearClipboardMainMenu.ShortcutKeys = Keys.None;
