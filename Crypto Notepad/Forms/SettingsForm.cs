@@ -48,6 +48,7 @@ namespace Crypto_Notepad
             keySizeComboBox.Text = settings.KeySize;
             passwordIterationsTextBox.Text = settings.PasswordIterations;
             openTxtUnencryptedCheckBox.Checked = settings.openTxtUnencrypted;
+            openFromAppFolderCheckBox.Checked = settings.openFromAppFolder;
             searchBackColor.BackColor = settings.searchPanelBackColor;
             searchFontColor.BackColor = settings.searchPanelForeColor;
             searchBorderComboBox.Text = settings.searchPanelBorder;
@@ -539,6 +540,11 @@ namespace Crypto_Notepad
             MainForm main = Owner as MainForm;
             main.closeToolbarButton.Visible = toolbarCloseButtonCheckBox.Checked;
             settings.toolbarCloseButton = toolbarCloseButtonCheckBox.Checked;
+        }
+
+        private void OpenFromAppFolderCheckBox_Click(object sender, EventArgs e)
+        {
+            settings.openFromAppFolder = openFromAppFolderCheckBox.Checked;
         }
 
         private void SingleInstanceCheckBox_Click(object sender, EventArgs e)
