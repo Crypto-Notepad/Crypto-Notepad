@@ -143,6 +143,7 @@ PasswordGenerator: https://github.com/prjseal/PasswordGenerator/
 OS Version Info: https://www.codeproject.com/Articles/73000/2
 Farm-Fresh Web Icons: https://www.fatcow.com/free-icons
 DotNetZip: https://www.nuget.org/packages/DotNetZip/
+Argon2: https://github.com/kmaragon/Konscious.Security.Cryptography
 Fugue Icons: https://p.yusukekamiyamane.com/
 Fody: https://github.com/Fody/Fody</value>
   </data>

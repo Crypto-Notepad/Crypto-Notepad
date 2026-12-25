@@ -78,6 +78,16 @@ namespace Crypto_Notepad
         }
 
         #region Methods
+        private Task<string> DecryptText(string encryptedText, string password)
+        {
+            if (!AES.IsOldFormat(encryptedText))
+            {
+                return AES.Decrypt(encryptedText, password);
+            }
+            return AES.Decrypt(encryptedText, password, settings.HashAlgorithm, Convert.ToInt32(settings.PasswordIterations),
+                Convert.ToInt32(settings.KeySize), string.IsNullOrEmpty(settings.TheSalt) ? "Kosher" : settings.TheSalt);
+        }
+
         private async Task DecryptAES()
         {
             EnterPasswordForm enterPasswordForm = new EnterPasswordForm();
@@ -110,8 +120,7 @@ namespace Crypto_Notepad
                 {
                     string encryptedText = await reader.ReadToEndAsync();
                     oldFormat = AES.IsOldFormat(encryptedText);
-                    decryptedText = await AES.Decrypt(encryptedText, password, settings.HashAlgorithm, Convert.ToInt32(settings.PasswordIterations),
-                        Convert.ToInt32(settings.KeySize), string.IsNullOrEmpty(settings.TheSalt) ? null : settings.TheSalt);
+                    decryptedText = await DecryptText(encryptedText, password);
                 }
             }
             catch (Exception ex)
@@ -423,8 +432,7 @@ namespace Crypto_Notepad
                 {
                     Environment.Exit(0);
                 }
-                string encryptedText = await AES.Encrypt(richTextBox.Text, TypedPassword.Value, settings.HashAlgorithm, Convert.ToInt32(settings.PasswordIterations),
-                    Convert.ToInt32(settings.KeySize));
+                string encryptedText = await AES.Encrypt(richTextBox.Text, TypedPassword.Value);
                 File.WriteAllText(newFileName, encryptedText);
             }
             catch (Exception ex)
@@ -712,8 +720,7 @@ namespace Crypto_Notepad
                 using (StreamReader reader = File.OpenText(filePath))
                 {
                     string openedFileText = await reader.ReadToEndAsync();
-                    string decryptedText = await AES.Decrypt(openedFileText, TypedPassword.Value, settings.HashAlgorithm,
-                        Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize));
+                    string decryptedText = await DecryptText(openedFileText, TypedPassword.Value);
                     if (PublicVar.metadataCorrupt)
                     {
                         PublicVar.metadataCorrupt = false;
@@ -1174,8 +1181,7 @@ namespace Crypto_Notepad
         private void WriteEncryptedFile(string path, string text, string password)
         {
             // The file is opened only when the new content is ready, so an encryption error can't make it empty
-            string encryptedText = Task.Run(() => AES.Encrypt(text, password, settings.HashAlgorithm,
-                Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize))).GetAwaiter().GetResult();
+            string encryptedText = Task.Run(() => AES.Encrypt(text, password)).GetAwaiter().GetResult();
             File.WriteAllText(path, encryptedText);
         }
 

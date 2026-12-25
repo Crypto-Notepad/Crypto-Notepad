@@ -106,6 +106,7 @@
             this.editorPaddingLeftTextBox = new System.Windows.Forms.TextBox();
             this.editorBorderComboBox = new System.Windows.Forms.ComboBox();
             this.encryptionTabPage = new System.Windows.Forms.TabPage();
+            this.oldFilesLabel = new System.Windows.Forms.Label();
             this.encryptionHintLabel = new System.Windows.Forms.Label();
             this.passwordIterationsTextBox = new System.Windows.Forms.TextBox();
             this.hashAlgorithmComboBox = new System.Windows.Forms.ComboBox();
@@ -1009,6 +1010,7 @@
             // 
             this.encryptionTabPage.BackColor = System.Drawing.SystemColors.Window;
             this.encryptionTabPage.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.encryptionTabPage.Controls.Add(this.oldFilesLabel);
             this.encryptionTabPage.Controls.Add(this.encryptionHintLabel);
             this.encryptionTabPage.Controls.Add(this.passwordIterationsTextBox);
             this.encryptionTabPage.Controls.Add(this.hashAlgorithmComboBox);
@@ -1023,12 +1025,21 @@
             this.encryptionTabPage.TabIndex = 1;
             this.encryptionTabPage.Text = "enc";
             // 
+            // oldFilesLabel
+            //
+            this.oldFilesLabel.Location = new System.Drawing.Point(6, 6);
+            this.oldFilesLabel.Name = "oldFilesLabel";
+            this.oldFilesLabel.Size = new System.Drawing.Size(318, 23);
+            this.oldFilesLabel.TabIndex = 8;
+            this.oldFilesLabel.Text = "For opening files saved by versions older than 2.0.0:";
+            this.oldFilesLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            //
             // encryptionHintLabel
             // 
             this.encryptionHintLabel.BackColor = System.Drawing.SystemColors.ButtonFace;
             this.encryptionHintLabel.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.encryptionHintLabel.Font = new System.Drawing.Font("Segoe UI", 8F);
-            this.encryptionHintLabel.Location = new System.Drawing.Point(9, 101);
+            this.encryptionHintLabel.Location = new System.Drawing.Point(9, 130);
             this.encryptionHintLabel.Name = "encryptionHintLabel";
             this.encryptionHintLabel.Size = new System.Drawing.Size(309, 70);
             this.encryptionHintLabel.TabIndex = 7;
@@ -1038,7 +1049,7 @@
             // 
             // passwordIterationsTextBox
             // 
-            this.passwordIterationsTextBox.Location = new System.Drawing.Point(178, 64);
+            this.passwordIterationsTextBox.Location = new System.Drawing.Point(178, 93);
             this.passwordIterationsTextBox.Name = "passwordIterationsTextBox";
             this.passwordIterationsTextBox.Size = new System.Drawing.Size(140, 23);
             this.passwordIterationsTextBox.TabIndex = 2;
@@ -1056,7 +1067,7 @@
             "SHA256",
             "SHA384",
             "SHA512"});
-            this.hashAlgorithmComboBox.Location = new System.Drawing.Point(178, 6);
+            this.hashAlgorithmComboBox.Location = new System.Drawing.Point(178, 35);
             this.hashAlgorithmComboBox.Name = "hashAlgorithmComboBox";
             this.hashAlgorithmComboBox.Size = new System.Drawing.Size(140, 23);
             this.hashAlgorithmComboBox.TabIndex = 0;
@@ -1065,7 +1076,7 @@
             // passwordIterationsLabel
             // 
             this.passwordIterationsLabel.BackColor = System.Drawing.Color.Transparent;
-            this.passwordIterationsLabel.Location = new System.Drawing.Point(6, 64);
+            this.passwordIterationsLabel.Location = new System.Drawing.Point(6, 93);
             this.passwordIterationsLabel.Name = "passwordIterationsLabel";
             this.passwordIterationsLabel.Size = new System.Drawing.Size(109, 23);
             this.passwordIterationsLabel.TabIndex = 6;
@@ -1074,7 +1085,7 @@
             // 
             // keySizeLabel
             // 
-            this.keySizeLabel.Location = new System.Drawing.Point(6, 35);
+            this.keySizeLabel.Location = new System.Drawing.Point(6, 64);
             this.keySizeLabel.Name = "keySizeLabel";
             this.keySizeLabel.Size = new System.Drawing.Size(48, 23);
             this.keySizeLabel.TabIndex = 1;
@@ -1083,7 +1094,7 @@
             // 
             // hashAlgorithmLabel
             // 
-            this.hashAlgorithmLabel.Location = new System.Drawing.Point(6, 6);
+            this.hashAlgorithmLabel.Location = new System.Drawing.Point(6, 35);
             this.hashAlgorithmLabel.Name = "hashAlgorithmLabel";
             this.hashAlgorithmLabel.Size = new System.Drawing.Size(92, 23);
             this.hashAlgorithmLabel.TabIndex = 0;
@@ -1098,7 +1109,7 @@
             "128",
             "192",
             "256"});
-            this.keySizeComboBox.Location = new System.Drawing.Point(178, 35);
+            this.keySizeComboBox.Location = new System.Drawing.Point(178, 64);
             this.keySizeComboBox.Name = "keySizeComboBox";
             this.keySizeComboBox.Size = new System.Drawing.Size(140, 23);
             this.keySizeComboBox.TabIndex = 1;
@@ -1242,6 +1253,7 @@
         private System.Windows.Forms.CheckBox statusPanelModifiedCheckBox;
         private System.Windows.Forms.CheckBox statusPanelSizeCheckBox;
         private System.Windows.Forms.GroupBox statusPanelLabelsGroupBox;
+        private System.Windows.Forms.Label oldFilesLabel;
         private System.Windows.Forms.Label encryptionHintLabel;
         private System.Windows.Forms.ToolTip settingsToolTip;
         private System.Windows.Forms.PlaceholderTextBox lockTimeoutTextBox;

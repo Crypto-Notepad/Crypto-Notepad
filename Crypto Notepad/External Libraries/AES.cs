@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Konscious.Security.Cryptography;
+using System;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
@@ -84,12 +85,19 @@ namespace Crypto_Notepad
         public const string Signature = "CNP2:";
         const int saltSize = 32;
         const int ivSize = 16;
-        // The position in the list is stored in the files, so only add new items to the end
-        static readonly string[] hashAlgorithms = { "MD5", "SHA1", "SHA256", "SHA384", "SHA512" };
+        // Recommended by RFC 9106. Can be changed without breaking the existing files
+        const int defaultMemorySize = 64 * 1024;
+        const int defaultIterations = 3;
+        const int defaultParallelism = 4;
+        // More than this is only possible in a file made to hang the app
+        const int maxMemorySize = 256 * 1024;
+        const int maxIterations = 20;
+        const int maxParallelism = 64;
 
-        public string HashAlgorithm { get; private set; }
-        public int PasswordIterations { get; private set; }
-        public int KeySize { get; private set; }
+        // Argon2id parameters
+        public int MemorySize { get; private set; } // in KiB
+        public int Iterations { get; private set; }
+        public int Parallelism { get; private set; }
         public byte[] Salt { get; private set; }
         public byte[] InitialVector { get; private set; }
 
@@ -97,22 +105,16 @@ namespace Crypto_Notepad
         {
         }
 
-        public FileHeader(string hashAlgorithm, int passwordIterations, int keySize)
+        public static FileHeader Create()
         {
-            HashAlgorithm = hashAlgorithm;
-            PasswordIterations = passwordIterations;
-            KeySize = keySize;
-            Check();
-            Salt = GetRandomBytes(saltSize);
-            InitialVector = GetRandomBytes(ivSize);
-        }
-
-        private void Check()
-        {
-            if (Array.IndexOf(hashAlgorithms, HashAlgorithm) < 0 || PasswordIterations < 1 || KeySize != 128 && KeySize != 192 && KeySize != 256)
+            return new FileHeader
             {
-                throw new InvalidDataException("Wrong encryption parameters.");
-            }
+                MemorySize = defaultMemorySize,
+                Iterations = defaultIterations,
+                Parallelism = defaultParallelism,
+                Salt = GetRandomBytes(saltSize),
+                InitialVector = GetRandomBytes(ivSize)
+            };
         }
 
         private static byte[] GetRandomBytes(int length)
@@ -128,9 +130,9 @@ namespace Crypto_Notepad
         public void Write(Stream stream)
         {
             BinaryWriter writer = new BinaryWriter(stream);
-            writer.Write((byte)Array.IndexOf(hashAlgorithms, HashAlgorithm));
-            writer.Write(PasswordIterations);
-            writer.Write((short)KeySize);
+            writer.Write(MemorySize);
+            writer.Write(Iterations);
+            writer.Write(Parallelism);
             writer.Write(Salt);
             writer.Write(InitialVector);
             writer.Flush();
@@ -139,19 +141,22 @@ namespace Crypto_Notepad
         public static FileHeader Read(Stream stream)
         {
             BinaryReader reader = new BinaryReader(stream);
-            byte hashAlgorithm = reader.ReadByte();
             FileHeader header = new FileHeader
             {
-                HashAlgorithm = hashAlgorithm < hashAlgorithms.Length ? hashAlgorithms[hashAlgorithm] : null,
-                PasswordIterations = reader.ReadInt32(),
-                KeySize = reader.ReadInt16(),
+                MemorySize = reader.ReadInt32(),
+                Iterations = reader.ReadInt32(),
+                Parallelism = reader.ReadInt32(),
                 Salt = reader.ReadBytes(saltSize),
                 InitialVector = reader.ReadBytes(ivSize)
             };
-            header.Check();
             if (header.InitialVector.Length != ivSize)
             {
                 throw new EndOfStreamException();
+            }
+            if (header.Parallelism < 1 || header.Parallelism > maxParallelism || header.Iterations < 1 || header.Iterations > maxIterations ||
+                header.MemorySize < 8 * header.Parallelism || header.MemorySize > maxMemorySize)
+            {
+                throw new InvalidDataException("Wrong encryption parameters.");
             }
             return header;
         }
@@ -159,6 +164,7 @@ namespace Crypto_Notepad
 
     class AES
     {
+        const int keySize = 32;
         const int hashSize = 32;
 
         /// <summary>
@@ -169,11 +175,15 @@ namespace Crypto_Notepad
             return !string.IsNullOrEmpty(cipherText) && !Regex.IsMatch(cipherText, @"^\s*CNP[0-9]+:");
         }
 
-        private static byte[] DeriveKey(string password, byte[] salt, string hashAlgorithm, int passwordIterations, int keySize)
+        private static byte[] DeriveKey(string password, FileHeader header)
         {
-            using (PasswordDeriveBytes derivedPassword = new PasswordDeriveBytes(password, salt, hashAlgorithm, passwordIterations))
+            using (Argon2id argon2 = new Argon2id(Encoding.UTF8.GetBytes(password)))
             {
-                return derivedPassword.GetBytes(keySize / 8);
+                argon2.Salt = header.Salt;
+                argon2.MemorySize = header.MemorySize;
+                argon2.Iterations = header.Iterations;
+                argon2.DegreeOfParallelism = header.Parallelism;
+                return argon2.GetBytes(keySize);
             }
         }
 
@@ -208,7 +218,7 @@ namespace Crypto_Notepad
         }
 
         // File content: header, encrypted text, authentication code (depends on the password), checksum (doesn't depend on it)
-        public static async Task<string> Encrypt(string plainText, string password, string hashAlgorithm, int passwordIterations, int keySize)
+        public static async Task<string> Encrypt(string plainText, string password)
         {
             return await Task.Run(() =>
             {
@@ -216,12 +226,12 @@ namespace Crypto_Notepad
                 {
                     throw new ArgumentException("The password is empty.");
                 }
-                FileHeader header = new FileHeader(hashAlgorithm, passwordIterations, keySize);
-                byte[] keyBytes = DeriveKey(password, header.Salt, hashAlgorithm, passwordIterations, keySize);
+                FileHeader header = FileHeader.Create();
+                byte[] keyBytes = DeriveKey(password, header);
                 byte[] plainTextBytes = Encoding.UTF8.GetBytes(plainText ?? "");
                 using (MemoryStream memStream = new MemoryStream())
                 using (RijndaelManaged symmetricKey = new RijndaelManaged { Mode = CipherMode.CBC })
-                using (ICryptoTransform encryptor = symmetricKey.CreateEncryptor(DeriveSubkey(keyBytes, "encryption", keySize / 8), header.InitialVector))
+                using (ICryptoTransform encryptor = symmetricKey.CreateEncryptor(DeriveSubkey(keyBytes, "encryption", keySize), header.InitialVector))
                 using (HMACSHA256 hmac = new HMACSHA256(DeriveSubkey(keyBytes, "authentication", hashSize)))
                 using (SHA256 sha = SHA256.Create())
                 {
@@ -236,8 +246,8 @@ namespace Crypto_Notepad
         }
 
         /// <param name="hashAlgorithm">Used only for the old format, as well as the other parameters after it</param>
-        public static async Task<string> Decrypt(string cipherText, string password, string hashAlgorithm, int passwordIterations, int keySize,
-            string salt = "Kosher")
+        public static async Task<string> Decrypt(string cipherText, string password, string hashAlgorithm = null, int passwordIterations = 0,
+            int keySize = 0, string salt = null)
         {
             return await Task.Run(() =>
             {
@@ -283,7 +293,7 @@ namespace Crypto_Notepad
             {
                 throw new InvalidDataException("The file is damaged.", ex);
             }
-            byte[] keyBytes = DeriveKey(password, header.Salt, header.HashAlgorithm, header.PasswordIterations, header.KeySize);
+            byte[] keyBytes = DeriveKey(password, header);
             using (HMACSHA256 hmac = new HMACSHA256(DeriveSubkey(keyBytes, "authentication", hashSize)))
             {
                 if (!HashEquals(ComputeHash(hmac, data, authenticationCodeOffset), data, authenticationCodeOffset))
@@ -292,7 +302,7 @@ namespace Crypto_Notepad
                 }
             }
             using (RijndaelManaged symmetricKey = new RijndaelManaged { Mode = CipherMode.CBC })
-            using (ICryptoTransform decryptor = symmetricKey.CreateDecryptor(DeriveSubkey(keyBytes, "encryption", header.KeySize / 8), header.InitialVector))
+            using (ICryptoTransform decryptor = symmetricKey.CreateDecryptor(DeriveSubkey(keyBytes, "encryption", keySize), header.InitialVector))
             {
                 return Encoding.UTF8.GetString(decryptor.TransformFinalBlock(data, cipherTextOffset, authenticationCodeOffset - cipherTextOffset));
             }
@@ -331,7 +341,11 @@ namespace Crypto_Notepad
                 metadata.DeleteMetadataFromBuffer(ref cipherTextBytes);
             }
 
-            byte[] keyBytes = DeriveKey(password, saltValueBytes, hashAlgorithm, passwordIterations, keySize);
+            byte[] keyBytes;
+            using (PasswordDeriveBytes derivedPassword = new PasswordDeriveBytes(password, saltValueBytes, hashAlgorithm, passwordIterations))
+            {
+                keyBytes = derivedPassword.GetBytes(keySize / 8);
+            }
 
             RijndaelManaged symmetricKey = new RijndaelManaged();
             symmetricKey.Mode = CipherMode.CBC;
