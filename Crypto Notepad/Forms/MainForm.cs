@@ -308,7 +308,7 @@ namespace Crypto_Notepad
             }
         }
 
-        private async Task CheckForUpdates(bool autoCheck)
+        private async Task CheckForUpdates(bool manualCheck)
         {
             try
             {
@@ -327,9 +327,8 @@ namespace Crypto_Notepad
                     if (statusPanel.Visible)
                     {
                         StatusPanelMessage("update-needed");
-                        return;
                     }
-                    else
+                    if (manualCheck || !statusPanel.Visible)
                     {
                         using (new CenterWinDialog(this))
                         {
@@ -348,38 +347,23 @@ namespace Crypto_Notepad
                     }
                 }
 
-                if (serverVersion <= appVersion && autoCheck)
+                if (serverVersion <= appVersion && manualCheck)
                 {
                     using (new CenterWinDialog(this))
                     {
-                        if (statusPanel.Visible)
-                        {
-                            StatusPanelMessage("update-missing");
-                        }
-                        else
-                        {
-                            MessageBox.Show(this, "Crypto Notepad is up to date.", PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        }
+                        MessageBox.Show(this, "Crypto Notepad is up to date.", PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                 }
             }
             catch
             {
-                if (autoCheck)
+                if (manualCheck)
                 {
                     using (new CenterWinDialog(this))
                     {
-                        if (statusPanel.Visible)
-                        {
-                            StatusPanelMessage("update-failed");
-                        }
-                        else
-                        {
-                            MessageBox.Show(this, "Checking for updates failed:\nConnection lost or the server is busy.", PublicVar.appName,
-                                MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        }
+                        MessageBox.Show(this, "Checking for updates failed:\nConnection lost or the server is busy.", PublicVar.appName,
+                            MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
-
                 }
             }
         }
@@ -400,16 +384,6 @@ namespace Crypto_Notepad
                         await Task.Delay(3000);
                         statusPanelLabel.Text = ready;
                     }
-                    break;
-                case "update-missing":
-                    statusPanelLabel.Text = "Crypto Notepad is up to date";
-                    await Task.Delay(3000);
-                    statusPanelLabel.Text = ready;
-                    break;
-                case "update-failed":
-                    statusPanelLabel.Text = "Checking for updates failed";
-                    await Task.Delay(3000);
-                    statusPanelLabel.Text = ready;
                     break;
                 case "update-needed":
                     statusPanelLabel.Text = "New version is available";
