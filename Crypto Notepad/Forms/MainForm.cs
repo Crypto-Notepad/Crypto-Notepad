@@ -1171,16 +1171,20 @@ namespace Crypto_Notepad
             return SaveEncryptedFile(filePath, PublicVar.password.Get(), "The file is not locked because the changes can't be saved:");
         }
 
+        private void WriteEncryptedFile(string path, string text, string password)
+        {
+            // The file is opened only when the new content is ready, so an encryption error can't make it empty
+            string encryptedText = Task.Run(() => AES.Encrypt(text, password, settings.HashAlgorithm,
+                Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize))).GetAwaiter().GetResult();
+            File.WriteAllText(path, encryptedText);
+        }
+
         private bool SaveEncryptedFile(string path, string password, string errorMessage = "Unable to save the file:")
         {
             try
             {
                 Cursor.Current = Cursors.WaitCursor;
-                string text = richTextBox.Text;
-                // The file is opened only when the new content is ready, so an encryption error can't make it empty
-                string encryptedText = Task.Run(() => AES.Encrypt(text, password, settings.HashAlgorithm,
-                    Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize))).GetAwaiter().GetResult();
-                File.WriteAllText(path, encryptedText);
+                WriteEncryptedFile(path, richTextBox.Text, password);
             }
             catch (Exception ex)
             {
@@ -1606,7 +1610,7 @@ namespace Crypto_Notepad
                 }
                 try
                 {
-                    File.WriteAllText(saveFileDialog.FileName, "");
+                    WriteEncryptedFile(saveFileDialog.FileName, "", TypedPassword.Value);
                 }
                 catch (Exception ex)
                 {
