@@ -83,109 +83,95 @@ namespace Crypto_Notepad
             EnterPasswordForm enterPasswordForm = new EnterPasswordForm();
             enterPasswordForm.Owner = this;
             enterPasswordForm.ShowDialog();
-            richTextBox.SuspendDrawing();
-            UseWaitCursor = true;
             if (!PublicVar.okPressed)
             {
-                PublicVar.openFileName = Path.GetFileName(filePath);
-                openFileDialog.FileName = filePath;
-                mainMenu.Enabled = true;
-                toolbarPanel.Enabled = true;
-                settingsToolStripMenuItem.Enabled = true;
-                richTextBox.ReadOnly = false;
-                UseWaitCursor = false;
-                richTextBox.ResumeDrawing();
+                CancelOpening();
                 return;
             }
             if (searchPanel.Visible)
             {
                 FindMainMenu_Click(this, new EventArgs());
             }
+            string path = openFileDialog.FileName;
+            string password = TypedPassword.Value;
+            string decryptedText = null;
+            Exception error = null;
+            TypedPassword.Value = null;
+            richTextBox.SuspendDrawing();
+            UseWaitCursor = true;
+            mainMenu.Enabled = false;
+            toolbarPanel.Enabled = false;
+            settingsToolStripMenuItem.Enabled = false;
+            richTextBox.ReadOnly = true;
             try
             {
-                using (StreamReader reader = File.OpenText(openFileDialog.FileName))
+                using (StreamReader reader = File.OpenText(path))
                 {
-                    mainMenu.Enabled = false;
-                    toolbarPanel.Enabled = false;
-                    settingsToolStripMenuItem.Enabled = false;
-                    richTextBox.ReadOnly = true;
-                    string openedFileText = await reader.ReadToEndAsync();
-                    if (string.IsNullOrEmpty(settings.TheSalt))
-                    {
-                        richTextBox.Text = await AES.Decrypt(openedFileText, TypedPassword.Value, null, settings.HashAlgorithm,
-                        Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize));
-                    }
-                    else
-                    {
-                        string currentRichTextBoxText = richTextBox.Text;
-                        richTextBox.Text = await AES.Decrypt(openedFileText, TypedPassword.Value, settings.TheSalt, settings.HashAlgorithm,
-                        Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize));
-                        if (PublicVar.metadataCorrupt)
-                        {
-                            PublicVar.openFileName = Path.GetFileName(filePath);
-                            PublicVar.metadataCorrupt = false;
-                            mainMenu.Enabled = true;
-                            settingsToolStripMenuItem.Enabled = true;
-                            toolbarPanel.Enabled = true;
-                            richTextBox.ReadOnly = false;
-                            UseWaitCursor = false;
-                            richTextBox.ResumeDrawing();
-                            richTextBox.Text = currentRichTextBoxText;
-                            richTextBox.Modified = false;
-                            return;
-                        }
-                    }
+                    decryptedText = await AES.Decrypt(await reader.ReadToEndAsync(), password, string.IsNullOrEmpty(settings.TheSalt) ? null : settings.TheSalt,
+                        settings.HashAlgorithm, Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize));
                 }
-                Text = Path.GetFileName(openFileDialog.FileName) + " – " + PublicVar.appName;
-                filePath = openFileDialog.FileName;
-                plainTextEncoding = null;
-                unreadableFilePath = null;
-                AddRecentFile(filePath);
-                PublicVar.openFileName = Path.GetFileName(openFileDialog.FileName);
-                PublicVar.password.Set(TypedPassword.Value);
-                TypedPassword.Value = null;
-                StatusPanelFileInfo();
-                mainMenu.Enabled = true;
-                settingsToolStripMenuItem.Enabled = true;
-                toolbarPanel.Enabled = true;
-                richTextBox.ReadOnly = false;
-                UseWaitCursor = false;
-                richTextBox.ResumeDrawing();
             }
             catch (Exception ex)
             {
-                if (ex is FormatException | ex is CryptographicException)
-                {
-                    PublicVar.okPressed = false;
-                    if (Visible)
-                    {
-                        PublicVar.messageBoxCenterParent = true;
-                    }
-                    using (new CenterWinDialog(this))
-                    {
-                        TypedPassword.Value = null;
-                        DialogResult dialogResult = MessageBox.Show(this, "Invalid key!", PublicVar.appName, MessageBoxButtons.RetryCancel, MessageBoxIcon.Error);
-                        if (dialogResult == DialogResult.Retry)
-                        {
-                            await DecryptAES();
-                        }
-                        if (dialogResult == DialogResult.Cancel)
-                        {
-                            PublicVar.openFileName = Path.GetFileName(filePath);
-                            mainMenu.Enabled = true;
-                            settingsToolStripMenuItem.Enabled = true;
-                            toolbarPanel.Enabled = true;
-                            richTextBox.ReadOnly = false;
-                            UseWaitCursor = false;
-                            richTextBox.ResumeDrawing();
-                            if (!Visible)
-                            {
-                                Application.Exit();
-                            }
-                        }
-                    }
-                }
+                error = ex;
             }
+            mainMenu.Enabled = true;
+            toolbarPanel.Enabled = true;
+            settingsToolStripMenuItem.Enabled = true;
+            richTextBox.ReadOnly = readOnlyMainMenu.Checked;
+            UseWaitCursor = false;
+            richTextBox.ResumeDrawing();
+            if (PublicVar.metadataCorrupt)
+            {
+                PublicVar.metadataCorrupt = false;
+                CancelOpening();
+                return;
+            }
+            if (error != null)
+            {
+                bool invalidKey = error is FormatException || error is CryptographicException;
+                DialogResult dialogResult;
+                PublicVar.messageBoxCenterParent = Visible;
+                using (new CenterWinDialog(this))
+                {
+                    dialogResult = MessageBox.Show(this, invalidKey ? "Invalid key!" : "Unable to open the file:\n" + error.Message, PublicVar.appName,
+                        invalidKey ? MessageBoxButtons.RetryCancel : MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                if (dialogResult == DialogResult.Retry)
+                {
+                    await DecryptAES();
+                    return;
+                }
+                CancelOpening();
+                if (!Visible)
+                {
+                    Application.Exit();
+                }
+                return;
+            }
+            richTextBox.Text = decryptedText;
+            PublicVar.password.Set(password);
+            plainTextEncoding = null;
+            unreadableFilePath = null;
+            FileOpened(path);
+        }
+
+        private void FileOpened(string path)
+        {
+            richTextBox.Modified = false;
+            PublicVar.passwordChanged = false;
+            PublicVar.openFileName = Path.GetFileName(path);
+            Text = PublicVar.openFileName + " – " + PublicVar.appName;
+            filePath = path;
+            AddRecentFile(filePath);
+            StatusPanelFileInfo();
+        }
+
+        // The current file stays open with its password
+        private void CancelOpening()
+        {
+            PublicVar.openFileName = Path.GetFileName(filePath);
+            openFileDialog.FileName = filePath;
         }
 
         private async void TryToDecryptMessage(string openedFilePath)
@@ -194,8 +180,6 @@ namespace Crypto_Notepad
             {
                 PublicVar.messageBoxCenterParent = true;
             }
-
-            PublicVar.password.Set(null);
 
             if (Path.GetExtension(openedFilePath) != ".cnp")
             {
@@ -228,15 +212,28 @@ namespace Crypto_Notepad
 
         private void OpenPlainTextFile(string path)
         {
-            bool lossless = LoadPlainText(File.ReadAllBytes(path), out string text, out Encoding encoding);
+            byte[] bytes;
+            try
+            {
+                bytes = File.ReadAllBytes(path);
+            }
+            catch (Exception ex)
+            {
+                PublicVar.messageBoxCenterParent = Visible;
+                using (new CenterWinDialog(this))
+                {
+                    MessageBox.Show(this, "Unable to open the file:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                CancelOpening();
+                return;
+            }
+            bool lossless = LoadPlainText(bytes, out string text, out Encoding encoding);
             plainTextNewLine = text.Contains("\r\n") ? "\r\n" : text.Contains("\n") ? "\n" : text.Contains("\r") ? "\r" : "\r\n";
             // Saving must not damage a file that can't be shown as text without losses
             plainTextEncoding = lossless ? encoding : null;
             unreadableFilePath = lossless ? null : path;
-            Text = Path.GetFileName(path) + " – " + PublicVar.appName;
-            filePath = path;
-            AddRecentFile(filePath);
-            StatusPanelFileInfo();
+            PublicVar.password.Set(null);
+            FileOpened(path);
         }
 
         // Returns false if the file can't be shown as text without losses
@@ -1628,7 +1625,6 @@ namespace Crypto_Notepad
             {
                 PublicVar.openFileName = Path.GetFileName(openFileDialog.FileName);
                 TryToDecryptMessage(openFileDialog.FileName);
-                richTextBox.Modified = false;
             }
         }
 
@@ -1657,7 +1653,6 @@ namespace Crypto_Notepad
             openFileDialog.FileName = path;
             PublicVar.openFileName = Path.GetFileName(path);
             TryToDecryptMessage(path);
-            richTextBox.Modified = false;
         }
 
         private void ClearRecentFiles_Click(object sender, EventArgs e)
