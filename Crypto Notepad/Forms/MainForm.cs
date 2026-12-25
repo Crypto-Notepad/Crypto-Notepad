@@ -95,6 +95,7 @@ namespace Crypto_Notepad
             string path = openFileDialog.FileName;
             string password = TypedPassword.Value;
             string decryptedText = null;
+            bool oldFormat = false;
             Exception error = null;
             TypedPassword.Value = null;
             richTextBox.SuspendDrawing();
@@ -107,8 +108,10 @@ namespace Crypto_Notepad
             {
                 using (StreamReader reader = File.OpenText(path))
                 {
-                    decryptedText = await AES.Decrypt(await reader.ReadToEndAsync(), password, string.IsNullOrEmpty(settings.TheSalt) ? null : settings.TheSalt,
-                        settings.HashAlgorithm, Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize));
+                    string encryptedText = await reader.ReadToEndAsync();
+                    oldFormat = AES.IsOldFormat(encryptedText);
+                    decryptedText = await AES.Decrypt(encryptedText, password, settings.HashAlgorithm, Convert.ToInt32(settings.PasswordIterations),
+                        Convert.ToInt32(settings.KeySize), string.IsNullOrEmpty(settings.TheSalt) ? null : settings.TheSalt);
                 }
             }
             catch (Exception ex)
@@ -154,6 +157,17 @@ namespace Crypto_Notepad
             plainTextEncoding = null;
             unreadableFilePath = null;
             FileOpened(path);
+            if (oldFormat && !settings.oldFormatMessageShown)
+            {
+                settings.oldFormatMessageShown = true;
+                PublicVar.messageBoxCenterParent = Visible;
+                using (new CenterWinDialog(this))
+                {
+                    MessageBox.Show(this, "This file was saved by an older version of " + PublicVar.appName + ".\n\nWhen you save or lock it, it will be converted to the new format, " +
+                        "and versions older than 2.0.0 will not be able to open it. The same applies to your other files.\n\nThis message is shown only once.",
+                        PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
         }
 
         private void FileOpened(string path)
@@ -409,7 +423,7 @@ namespace Crypto_Notepad
                 {
                     Environment.Exit(0);
                 }
-                string encryptedText = await AES.Encrypt(richTextBox.Text, TypedPassword.Value, null, settings.HashAlgorithm, Convert.ToInt32(settings.PasswordIterations),
+                string encryptedText = await AES.Encrypt(richTextBox.Text, TypedPassword.Value, settings.HashAlgorithm, Convert.ToInt32(settings.PasswordIterations),
                     Convert.ToInt32(settings.KeySize));
                 File.WriteAllText(newFileName, encryptedText);
             }
@@ -698,7 +712,7 @@ namespace Crypto_Notepad
                 using (StreamReader reader = File.OpenText(filePath))
                 {
                     string openedFileText = await reader.ReadToEndAsync();
-                    string decryptedText = await AES.Decrypt(openedFileText, TypedPassword.Value, null, settings.HashAlgorithm,
+                    string decryptedText = await AES.Decrypt(openedFileText, TypedPassword.Value, settings.HashAlgorithm,
                         Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize));
                     if (PublicVar.metadataCorrupt)
                     {
@@ -1164,7 +1178,7 @@ namespace Crypto_Notepad
                 Cursor.Current = Cursors.WaitCursor;
                 string text = richTextBox.Text;
                 // The file is opened only when the new content is ready, so an encryption error can't make it empty
-                string encryptedText = Task.Run(() => AES.Encrypt(text, password, null, settings.HashAlgorithm,
+                string encryptedText = Task.Run(() => AES.Encrypt(text, password, settings.HashAlgorithm,
                     Convert.ToInt32(settings.PasswordIterations), Convert.ToInt32(settings.KeySize))).GetAwaiter().GetResult();
                 File.WriteAllText(path, encryptedText);
             }
