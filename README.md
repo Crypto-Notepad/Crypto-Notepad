@@ -13,20 +13,12 @@ Notepad-like simple text editor for Windows, where files are saved and loaded en
 
 ## Features
 
-* All the features of the default Windows Notepad
-* Own file type associated with the application
-* Integration with the Windows context menu
 * AES-256 encryption with Argon2id password hashing
 * Optional key file in addition to the password
 * Built-in password generator
-* Link detection in the editor
-* Drag and drop support
+* Auto lock and clipboard auto-clear
+* Integration with the Windows context menu
 * Customizable interface
-* Paste Board mode that collects the copied text
-* Clipboard auto-clear
-* Auto lock
-* Recent files
-* Rich settings
 * Portable
 
 ## Installation
