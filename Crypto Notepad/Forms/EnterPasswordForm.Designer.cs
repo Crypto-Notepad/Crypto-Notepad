@@ -35,7 +35,9 @@
             this.lockPictureBox = new System.Windows.Forms.PictureBox();
             this.fileNameLabel = new System.Windows.Forms.Label();
             this.keyTextBox = new System.Windows.Forms.PlaceholderTextBox();
+            this.confirmKeyTextBox = new System.Windows.Forms.PlaceholderTextBox();
             this.showKeyPictureBox = new System.Windows.Forms.PictureBox();
+            this.statusLabel = new System.Windows.Forms.Label();
             this.enterKeyFormToolTip = new System.Windows.Forms.ToolTip(this.components);
             this.passwordGeneratorButton = new System.Windows.Forms.Button();
             this.mainPanel.SuspendLayout();
@@ -47,7 +49,7 @@
             // 
             this.okButton.Enabled = false;
             this.okButton.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.okButton.Location = new System.Drawing.Point(211, 80);
+            this.okButton.Location = new System.Drawing.Point(211, 105);
             this.okButton.Name = "okButton";
             this.okButton.Size = new System.Drawing.Size(53, 25);
             this.okButton.TabIndex = 1;
@@ -61,11 +63,12 @@
             this.mainPanel.Controls.Add(this.lockPictureBox);
             this.mainPanel.Controls.Add(this.fileNameLabel);
             this.mainPanel.Controls.Add(this.keyTextBox);
+            this.mainPanel.Controls.Add(this.confirmKeyTextBox);
             this.mainPanel.Controls.Add(this.showKeyPictureBox);
             this.mainPanel.Dock = System.Windows.Forms.DockStyle.Top;
             this.mainPanel.Location = new System.Drawing.Point(0, 0);
             this.mainPanel.Name = "mainPanel";
-            this.mainPanel.Size = new System.Drawing.Size(295, 75);
+            this.mainPanel.Size = new System.Drawing.Size(295, 100);
             this.mainPanel.TabIndex = 5;
             // 
             // lockPictureBox
@@ -106,6 +109,21 @@
             this.keyTextBox.TextChanged += new System.EventHandler(this.KeyTextBox_TextChanged);
             this.keyTextBox.KeyDown += new System.Windows.Forms.KeyEventHandler(this.KeyTextBox_KeyDown);
             // 
+            // confirmKeyTextBox
+            // 
+            this.confirmKeyTextBox.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.confirmKeyTextBox.Location = new System.Drawing.Point(64, 64);
+            this.confirmKeyTextBox.Name = "confirmKeyTextBox";
+            this.confirmKeyTextBox.Placeholder = "Confirm password";
+            this.confirmKeyTextBox.PlaceholderActiveForeColor = System.Drawing.Color.DarkGray;
+            this.confirmKeyTextBox.PlaceholderFont = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.confirmKeyTextBox.PlaceholderForeColor = System.Drawing.Color.DarkGray;
+            this.confirmKeyTextBox.Size = new System.Drawing.Size(224, 23);
+            this.confirmKeyTextBox.TabIndex = 1;
+            this.confirmKeyTextBox.UseSystemPasswordChar = true;
+            this.confirmKeyTextBox.TextChanged += new System.EventHandler(this.KeyTextBox_TextChanged);
+            this.confirmKeyTextBox.KeyDown += new System.Windows.Forms.KeyEventHandler(this.KeyTextBox_KeyDown);
+            // 
             // showKeyPictureBox
             // 
             this.showKeyPictureBox.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
@@ -120,10 +138,20 @@
             this.showKeyPictureBox.TabStop = false;
             this.showKeyPictureBox.Click += new System.EventHandler(this.ShowKeyPictureBox_Click);
             // 
+            // statusLabel
+            // 
+            this.statusLabel.AutoSize = true;
+            this.statusLabel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.statusLabel.ForeColor = System.Drawing.Color.Red;
+            this.statusLabel.Location = new System.Drawing.Point(2, 110);
+            this.statusLabel.Name = "statusLabel";
+            this.statusLabel.Size = new System.Drawing.Size(0, 15);
+            this.statusLabel.TabIndex = 11;
+            // 
             // passwordGeneratorButton
             // 
             this.passwordGeneratorButton.Image = global::Crypto_Notepad.Properties.Resources.key_plus;
-            this.passwordGeneratorButton.Location = new System.Drawing.Point(266, 80);
+            this.passwordGeneratorButton.Location = new System.Drawing.Point(266, 105);
             this.passwordGeneratorButton.Name = "passwordGeneratorButton";
             this.passwordGeneratorButton.Size = new System.Drawing.Size(25, 25);
             this.passwordGeneratorButton.TabIndex = 10;
@@ -135,7 +163,8 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(295, 110);
+            this.ClientSize = new System.Drawing.Size(295, 135);
+            this.Controls.Add(this.statusLabel);
             this.Controls.Add(this.passwordGeneratorButton);
             this.Controls.Add(this.mainPanel);
             this.Controls.Add(this.okButton);
@@ -154,6 +183,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.lockPictureBox)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.showKeyPictureBox)).EndInit();
             this.ResumeLayout(false);
+            this.PerformLayout();
 
         }
 
@@ -164,6 +194,8 @@
         private System.Windows.Forms.Label fileNameLabel;
         private System.Windows.Forms.PictureBox lockPictureBox;
         public System.Windows.Forms.PlaceholderTextBox keyTextBox;
+        private System.Windows.Forms.PlaceholderTextBox confirmKeyTextBox;
+        private System.Windows.Forms.Label statusLabel;
         private System.Windows.Forms.ToolTip enterKeyFormToolTip;
         private System.Windows.Forms.Button passwordGeneratorButton;
     }

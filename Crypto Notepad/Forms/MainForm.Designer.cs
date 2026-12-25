@@ -34,6 +34,7 @@
             this.fileMainMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.newMainMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.openMainMenu = new System.Windows.Forms.ToolStripMenuItem();
+            this.recentFilesMainMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.mainMenuSeparator1 = new System.Windows.Forms.ToolStripSeparator();
             this.saveMainMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.saveAsMainMenu = new System.Windows.Forms.ToolStripMenuItem();
@@ -189,6 +190,7 @@
             this.fileMainMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.newMainMenu,
             this.openMainMenu,
+            this.recentFilesMainMenu,
             this.mainMenuSeparator1,
             this.saveMainMenu,
             this.saveAsMainMenu,
@@ -221,6 +223,12 @@
             this.openMainMenu.Size = new System.Drawing.Size(248, 22);
             this.openMainMenu.Text = "Open...";
             this.openMainMenu.Click += new System.EventHandler(this.OpenMainMenu_Click);
+            // 
+            // recentFilesMainMenu
+            // 
+            this.recentFilesMainMenu.Name = "recentFilesMainMenu";
+            this.recentFilesMainMenu.Size = new System.Drawing.Size(248, 22);
+            this.recentFilesMainMenu.Text = "Recent Files";
             // 
             // mainMenuSeparator1
             // 
@@ -1448,6 +1456,7 @@
         #endregion
         protected internal System.Windows.Forms.ToolStripMenuItem editMainMenu;
         protected internal System.Windows.Forms.ToolStripMenuItem helpMainMenu;
+        protected internal System.Windows.Forms.ToolStripMenuItem recentFilesMainMenu;
         protected internal System.Windows.Forms.ToolStripMenuItem saveAsMainMenu;
         protected internal System.Windows.Forms.ToolStripMenuItem exitMainMenu;
         protected internal System.Windows.Forms.ToolStripMenuItem aboutMainMenu;
