@@ -176,13 +176,21 @@ namespace Crypto_Notepad
 
         private void CopyAllButton_Click(object sender, EventArgs e)
         {
-            Clipboard.SetText(passwordsListTextBox.Text);
+            if (!ClipboardHelper.TrySetText(passwordsListTextBox.Text))
+            {
+                ClipboardHelper.ShowBusyMessage(this);
+                return;
+            }
             passwordGeneratorToolTip.SetToolTip(copyAllButton, "Copied");
         }
 
         private void CopyLastButton_Click(object sender, EventArgs e)
         {
-            Clipboard.SetText(passwordsListTextBox.Lines[passwordsListTextBox.Lines.Length - 1]);
+            if (!ClipboardHelper.TrySetText(passwordsListTextBox.Lines[passwordsListTextBox.Lines.Length - 1]))
+            {
+                ClipboardHelper.ShowBusyMessage(this);
+                return;
+            }
             passwordGeneratorToolTip.SetToolTip(copyLastButton, "Copied");
         }
 

@@ -479,7 +479,7 @@ namespace Crypto_Notepad
             plainTextEncoding = null;
             AddRecentFile(filePath);
             PublicVar.openFileName = Path.GetFileName(newFileName);
-            Text = PublicVar.appName + " – " + PublicVar.openFileName;
+            Text = PublicVar.openFileName + " – " + PublicVar.appName;
             StatusPanelFileInfo();
             richTextBox.Modified = false;
         }
@@ -544,7 +544,7 @@ namespace Crypto_Notepad
                 }
                 else
                 {
-                    messageBoxText = "Save file: " + "\"" + PublicVar.openFileName + "\"" + " with a new key? ";
+                    messageBoxText = "Save file: " + "\"" + PublicVar.openFileName + "\"" + " with a new password or key file? ";
                 }
                 if (Visible)
                 {
@@ -1337,7 +1337,7 @@ namespace Crypto_Notepad
                     }
                     else
                     {
-                        messageBoxText = "Save file: " + "\"" + PublicVar.openFileName + "\"" + " with a new password? ";
+                        messageBoxText = "Save file: " + "\"" + PublicVar.openFileName + "\"" + " with a new password or key file? ";
                     }
                     if (Visible)
                     {
@@ -1361,7 +1361,7 @@ namespace Crypto_Notepad
                             trayIcon.Visible = false;
                             if (settings.clearClipboardAtClose)
                             {
-                                Clipboard.Clear();
+                                ClipboardHelper.TryClear();
                             }
                         }
                         if (res == DialogResult.Cancel)
@@ -1376,9 +1376,9 @@ namespace Crypto_Notepad
 
         private void MainForm_FormClosed(object sender, FormClosedEventArgs e)
         {
-            if (settings.clearClipboardAtClose)
+            if (settings.clearClipboardAtClose && !ClipboardHelper.TryClear() && e.CloseReason != CloseReason.WindowsShutDown)
             {
-                Clipboard.Clear();
+                MessageBox.Show("The clipboard is not cleared, because it is being used by another program.", PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -1583,10 +1583,17 @@ namespace Crypto_Notepad
             {
                 statusPanelClipboardProgressBar.Visible = true;
             }
-            statusPanelClipboardProgressBar.Value--;
+            if (statusPanelClipboardProgressBar.Value > 0)
+            {
+                statusPanelClipboardProgressBar.Value--;
+            }
             if (statusPanelClipboardProgressBar.Value == 0)
             {
-                Clipboard.Clear();
+                // If the clipboard is busy, the next tick tries again
+                if (ClipboardHelper.IsBusy(this) || !ClipboardHelper.TryClear())
+                {
+                    return;
+                }
                 if (settings.statusPanelClipboard)
                 {
                     statusPanelClipboardProgressBar.Visible = false;
@@ -1972,12 +1979,16 @@ namespace Crypto_Notepad
 
         private void ClearClipboardMainMenu_Click(object sender, EventArgs e)
         {
-            if (!Clipboard.ContainsText())
+            if (ClipboardHelper.TryGetText(out string clipboardText) && clipboardText == "")
             {
                 return;
             }
 
-            Clipboard.Clear();
+            if (!ClipboardHelper.TryClear())
+            {
+                ClipboardHelper.ShowBusyMessage(this);
+                return;
+            }
             if (statusPanelClipboardProgressBar.Visible)
             {
                 statusPanelClipboardProgressBar.Visible = false;
@@ -2087,7 +2098,11 @@ namespace Crypto_Notepad
         string clipboardLastText = "";
         private void PasteBoardTimer_Tick(object sender, EventArgs e)
         {
-            string clipboardText = Clipboard.GetText();
+            // If the clipboard is busy, the next tick tries again
+            if (ClipboardHelper.IsBusy(this) || !ClipboardHelper.TryGetText(out string clipboardText))
+            {
+                return;
+            }
             if (!string.IsNullOrEmpty(clipboardText) && clipboardLastText != clipboardText)
             {
                 clipboardLastText = clipboardText;
@@ -2112,7 +2127,13 @@ namespace Crypto_Notepad
         {
             if (pasteBoardMainMenu.Checked)
             {
-                Clipboard.Clear();
+                // The text copied before turning on the mode must not be added
+                if (!ClipboardHelper.TryClear())
+                {
+                    pasteBoardMainMenu.Checked = false;
+                    ClipboardHelper.ShowBusyMessage(this);
+                    return;
+                }
                 pasteBoardTimer.Start();
                 statusPanelPasteboardLabel.Text = "Paste Board: " + pasteBoardMainMenu.Checked.ToString();
             }
@@ -2454,12 +2475,16 @@ namespace Crypto_Notepad
 
         private void SearchFindNextButton_MouseEnter(object sender, EventArgs e)
         {
-            currentClipboardText = Clipboard.GetText();
+            currentClipboardText = "";
+            if (!ClipboardHelper.IsBusy(this))
+            {
+                ClipboardHelper.TryGetText(out currentClipboardText);
+            }
         }
 
         private void SearchFindNextButton_MouseDoubleClick(object sender, MouseEventArgs e)
         {
-            Clipboard.SetText(currentClipboardText);
+            ClipboardHelper.TrySetText(currentClipboardText);
         }
         #endregion
 

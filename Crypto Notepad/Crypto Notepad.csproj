@@ -138,6 +138,7 @@
     <Compile Include="Forms\ChangePasswordForm.Designer.cs">
       <DependentUpon>ChangePasswordForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="External Libraries\ClipboardHelper.cs" />
     <Compile Include="External Libraries\EncryptedString.cs" />
     <Compile Include="External Libraries\HideCaretRichTextBox.cs">
       <SubType>Component</SubType>
