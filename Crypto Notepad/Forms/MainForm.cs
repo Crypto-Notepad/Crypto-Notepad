@@ -1205,7 +1205,8 @@ namespace Crypto_Notepad
                 {
                     PublicVar.openFileName = "Unnamed.cnp";
                 }
-                if (!string.IsNullOrEmpty(richTextBox.Text))
+                // An empty text matters if it replaces the text of an open file
+                if (!string.IsNullOrEmpty(richTextBox.Text) || !string.IsNullOrEmpty(filePath))
                 {
                     string messageBoxText;
                     if (!PublicVar.passwordChanged)
@@ -2221,33 +2222,23 @@ namespace Crypto_Notepad
 
         private void RightToLeftContextMenu_Click(object sender, EventArgs e)
         {
+            bool modified = richTextBox.Modified;
+            string title = Text;
             if (rightToLeftContextMenu.Checked)
             {
-                if (!richTextBox.WordWrap)
-                {
-                    string rtbTxt = richTextBox.Text;
-                    richTextBox.Clear();
-                    richTextBox.RightToLeft = RightToLeft.Yes;
-                    Application.DoEvents();
-                    richTextBox.Text = rtbTxt;
-                }
-                else
-                {
-                    string rtbTxt = richTextBox.Text;
-                    richTextBox.Clear();
-                    richTextBox.RightToLeft = RightToLeft.Yes;
-                    Application.DoEvents();
-                    richTextBox.Text = rtbTxt;
-                }
-                settings.editorRightToLeft = true;
-                richTextBox.Modified = false;
+                string rtbTxt = richTextBox.Text;
+                richTextBox.Clear();
+                richTextBox.RightToLeft = RightToLeft.Yes;
+                Application.DoEvents();
+                richTextBox.Text = rtbTxt;
             }
             else
             {
                 richTextBox.RightToLeft = RightToLeft.No;
-                settings.editorRightToLeft = false;
-                richTextBox.Modified = false;
             }
+            settings.editorRightToLeft = rightToLeftContextMenu.Checked;
+            richTextBox.Modified = modified;
+            Text = title;
             settings.Save();
         }
 
@@ -2534,6 +2525,7 @@ namespace Crypto_Notepad
                 toolbarPanel.Enabled = false;
                 mainMenu.Enabled = false;
                 richTextBox.Clear();
+                richTextBox.Modified = false;
                 StatusPanelTextInfo();
                 statusPanelModifiedLabel.Text = "Modified";
                 statusPanelModifiedLabel.ToolTipText = null;
