@@ -30,15 +30,21 @@ namespace Crypto_Notepad
         // The new password can be left empty to change only the key file
         private void UpdateAcceptButton()
         {
-            acceptButton.Enabled = oldKeyTextBox.Text.Length > 0 && (newKeyTextBox.Text.Length > 0 || keyFile != PublicVar.keyFile);
+            bool newPassword = newKeyTextBox.Text.Length > 0 && confirmKeyTextBox.Text.Length > 0;
+            bool onlyKeyFile = newKeyTextBox.Text.Length == 0 && confirmKeyTextBox.Text.Length == 0 && keyFile != PublicVar.keyFile;
+            acceptButton.Enabled = oldKeyTextBox.Text.Length > 0 && (newPassword || onlyKeyFile);
         }
 
-        private async void ChangePasswordStatus(string message, Color color)
+        private async void ChangePasswordStatus(string message, Color color, bool clearPasswords = true)
         {
             statusLabel.ForeColor = color;
             statusLabel.Text = message;
-            oldKeyTextBox.Text = "";
-            newKeyTextBox.Text = "";
+            if (clearPasswords)
+            {
+                oldKeyTextBox.Text = "";
+                newKeyTextBox.Text = "";
+            }
+            confirmKeyTextBox.Text = "";
             await Task.Delay(2500);
             statusLabel.Text = "";
         }
@@ -53,6 +59,12 @@ namespace Crypto_Notepad
             {
                 SystemSounds.Hand.Play();
                 ChangePasswordStatus("Invalid old password", Color.Red);
+            }
+            else if (newKeyTextBox.Text != confirmKeyTextBox.Text)
+            {
+                SystemSounds.Hand.Play();
+                ChangePasswordStatus("Passwords do not match", Color.Red, false);
+                confirmKeyTextBox.Focus();
             }
             else if (keyFile == PublicVar.keyFile && oldKeyTextBox.Text == newKeyTextBox.Text)
             {
@@ -111,11 +123,13 @@ namespace Crypto_Notepad
             if (newKeyTextBox.UseSystemPasswordChar)
             {
                 newKeyTextBox.UseSystemPasswordChar = false;
+                confirmKeyTextBox.UseSystemPasswordChar = false;
                 showNewKeyPictureBox.Image = Properties.Resources.eye;
             }
             else
             {
                 newKeyTextBox.UseSystemPasswordChar = true;
+                confirmKeyTextBox.UseSystemPasswordChar = true;
                 showNewKeyPictureBox.Image = Properties.Resources.eye_half;
             }
         }
@@ -148,6 +162,10 @@ namespace Crypto_Notepad
             if (e.KeyCode == Keys.Enter & acceptButton.Enabled)
             {
                 AcceptButton_Click(sender, e);
+            }
+            else if (e.KeyCode == Keys.Enter & newKeyTextBox.Text.Length > 0)
+            {
+                confirmKeyTextBox.Focus();
             }
         }
 
