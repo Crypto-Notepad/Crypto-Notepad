@@ -39,7 +39,7 @@ choco install crypto-notepad
 
 ## System requirements
 * Windows 7 SP1 and higher
-* .NET Framework 4.6.1 and higher
+* .NET Framework 4.8
 
 ## Build
 App was created in Visual Studio Community, you can run the *.sln file and simply build a project
