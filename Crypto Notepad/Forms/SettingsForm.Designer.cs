@@ -47,6 +47,7 @@
             this.applicationGroupBox = new System.Windows.Forms.GroupBox();
             this.trayMenuCheckBox = new System.Windows.Forms.CheckBox();
             this.openTxtUnencryptedCheckBox = new System.Windows.Forms.CheckBox();
+            this.saveUnencryptedCheckBox = new System.Windows.Forms.CheckBox();
             this.clearClipboardCheckBox = new System.Windows.Forms.CheckBox();
             this.autoCheckUpdatesCheckBox = new System.Windows.Forms.CheckBox();
             this.singleInstanceCheckBox = new System.Windows.Forms.CheckBox();
@@ -155,7 +156,7 @@
             this.settingsTabControl.Multiline = true;
             this.settingsTabControl.Name = "settingsTabControl";
             this.settingsTabControl.SelectedIndex = 0;
-            this.settingsTabControl.Size = new System.Drawing.Size(334, 344);
+            this.settingsTabControl.Size = new System.Drawing.Size(334, 369);
             this.settingsTabControl.TabIndex = 4;
             this.settingsTabControl.SelectedIndexChanged += new System.EventHandler(this.SettingsTabControl_SelectedIndexChanged);
             // 
@@ -169,7 +170,7 @@
             this.generalTabPage.Location = new System.Drawing.Point(4, 24);
             this.generalTabPage.Name = "generalTabPage";
             this.generalTabPage.Padding = new System.Windows.Forms.Padding(6, 6, 6, 3);
-            this.generalTabPage.Size = new System.Drawing.Size(326, 316);
+            this.generalTabPage.Size = new System.Drawing.Size(326, 341);
             this.generalTabPage.TabIndex = 2;
             this.generalTabPage.Text = "gen";
             // 
@@ -180,7 +181,7 @@
             this.autoLockGroupBox.Controls.Add(this.lockTimeoutTextBox);
             this.autoLockGroupBox.Controls.Add(this.lockTimeoutLabel);
             this.autoLockGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
-            this.autoLockGroupBox.Location = new System.Drawing.Point(6, 255);
+            this.autoLockGroupBox.Location = new System.Drawing.Point(6, 280);
             this.autoLockGroupBox.Name = "autoLockGroupBox";
             this.autoLockGroupBox.Size = new System.Drawing.Size(312, 75);
             this.autoLockGroupBox.TabIndex = 3;
@@ -235,7 +236,7 @@
             this.integrationGroupBox.Controls.Add(this.associateCheckBox);
             this.integrationGroupBox.Controls.Add(this.sendToCheckBox);
             this.integrationGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
-            this.integrationGroupBox.Location = new System.Drawing.Point(6, 153);
+            this.integrationGroupBox.Location = new System.Drawing.Point(6, 178);
             this.integrationGroupBox.Name = "integrationGroupBox";
             this.integrationGroupBox.Size = new System.Drawing.Size(312, 102);
             this.integrationGroupBox.TabIndex = 2;
@@ -279,6 +280,7 @@
             // 
             this.applicationGroupBox.Controls.Add(this.openFromAppFolderCheckBox);
             this.applicationGroupBox.Controls.Add(this.trayMenuCheckBox);
+            this.applicationGroupBox.Controls.Add(this.saveUnencryptedCheckBox);
             this.applicationGroupBox.Controls.Add(this.openTxtUnencryptedCheckBox);
             this.applicationGroupBox.Controls.Add(this.clearClipboardCheckBox);
             this.applicationGroupBox.Controls.Add(this.autoCheckUpdatesCheckBox);
@@ -288,7 +290,7 @@
             this.applicationGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.applicationGroupBox.Location = new System.Drawing.Point(6, 6);
             this.applicationGroupBox.Name = "applicationGroupBox";
-            this.applicationGroupBox.Size = new System.Drawing.Size(312, 147);
+            this.applicationGroupBox.Size = new System.Drawing.Size(312, 172);
             this.applicationGroupBox.TabIndex = 1;
             this.applicationGroupBox.TabStop = false;
             this.applicationGroupBox.Text = "Application";
@@ -296,7 +298,7 @@
             // openFromAppFolderCheckBox
             // 
             this.openFromAppFolderCheckBox.AutoSize = true;
-            this.openFromAppFolderCheckBox.Location = new System.Drawing.Point(6, 122);
+            this.openFromAppFolderCheckBox.Location = new System.Drawing.Point(6, 147);
             this.openFromAppFolderCheckBox.Name = "openFromAppFolderCheckBox";
             this.openFromAppFolderCheckBox.Size = new System.Drawing.Size(270, 19);
             this.openFromAppFolderCheckBox.TabIndex = 11;
@@ -325,6 +327,17 @@
             this.openTxtUnencryptedCheckBox.Text = "Open all files except *.cnp like unencrypted";
             this.openTxtUnencryptedCheckBox.UseVisualStyleBackColor = true;
             this.openTxtUnencryptedCheckBox.Click += new System.EventHandler(this.OpenTxtUnencryptedCheckBox_Click);
+            // 
+            // saveUnencryptedCheckBox
+            // 
+            this.saveUnencryptedCheckBox.AutoSize = true;
+            this.saveUnencryptedCheckBox.Location = new System.Drawing.Point(6, 122);
+            this.saveUnencryptedCheckBox.Name = "saveUnencryptedCheckBox";
+            this.saveUnencryptedCheckBox.Size = new System.Drawing.Size(270, 19);
+            this.saveUnencryptedCheckBox.TabIndex = 10;
+            this.saveUnencryptedCheckBox.Text = "Save all files except *.cnp without encryption";
+            this.saveUnencryptedCheckBox.UseVisualStyleBackColor = true;
+            this.saveUnencryptedCheckBox.Click += new System.EventHandler(this.SaveUnencryptedCheckBox_Click);
             // 
             // clearClipboardCheckBox
             // 
@@ -393,7 +406,7 @@
             this.interfaceTabPage.Location = new System.Drawing.Point(4, 24);
             this.interfaceTabPage.Name = "interfaceTabPage";
             this.interfaceTabPage.Padding = new System.Windows.Forms.Padding(6, 6, 6, 3);
-            this.interfaceTabPage.Size = new System.Drawing.Size(326, 316);
+            this.interfaceTabPage.Size = new System.Drawing.Size(326, 341);
             this.interfaceTabPage.TabIndex = 5;
             this.interfaceTabPage.Text = "intf";
             // 
@@ -799,7 +812,7 @@
             this.editorTabPage.Location = new System.Drawing.Point(4, 24);
             this.editorTabPage.Name = "editorTabPage";
             this.editorTabPage.Padding = new System.Windows.Forms.Padding(3);
-            this.editorTabPage.Size = new System.Drawing.Size(326, 316);
+            this.editorTabPage.Size = new System.Drawing.Size(326, 341);
             this.editorTabPage.TabIndex = 0;
             this.editorTabPage.Text = "edt";
             // 
@@ -1004,7 +1017,7 @@
             this.encryptionTabPage.Location = new System.Drawing.Point(4, 24);
             this.encryptionTabPage.Name = "encryptionTabPage";
             this.encryptionTabPage.Padding = new System.Windows.Forms.Padding(3);
-            this.encryptionTabPage.Size = new System.Drawing.Size(326, 316);
+            this.encryptionTabPage.Size = new System.Drawing.Size(326, 341);
             this.encryptionTabPage.TabIndex = 1;
             this.encryptionTabPage.Text = "enc";
             // 
@@ -1101,7 +1114,7 @@
             "Encryption"});
             this.settingsNavigation.Location = new System.Drawing.Point(3, 3);
             this.settingsNavigation.Name = "settingsNavigation";
-            this.settingsNavigation.Size = new System.Drawing.Size(106, 335);
+            this.settingsNavigation.Size = new System.Drawing.Size(106, 360);
             this.settingsNavigation.TabIndex = 6;
             this.settingsNavigation.TabStop = false;
             this.settingsNavigation.Click += new System.EventHandler(this.SettingsNavigation_Click);
@@ -1124,7 +1137,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(444, 342);
+            this.ClientSize = new System.Drawing.Size(444, 367);
             this.Controls.Add(this.settingsTabControl);
             this.Controls.Add(this.settingsNavigation);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
@@ -1249,6 +1262,7 @@
         private System.Windows.Forms.CheckBox clearClipboardCheckBox;
         private System.Windows.Forms.CheckBox shortcutKeysCheckBox;
         private System.Windows.Forms.CheckBox openTxtUnencryptedCheckBox;
+        private System.Windows.Forms.CheckBox saveUnencryptedCheckBox;
         private System.Windows.Forms.CheckBox trayMenuCheckBox;
         private System.Windows.Forms.CheckBox statusPanelPasteboardCheckBox;
     }
