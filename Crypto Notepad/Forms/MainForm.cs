@@ -1,6 +1,7 @@
 ﻿using Crypto_Notepad.Properties;
 using Microsoft.Win32;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
@@ -21,6 +22,7 @@ namespace Crypto_Notepad
         string currentClipboardText;
         string filePath = "";
         string argsPath = "";
+        const int maxRecentFiles = 10;
         bool cancelPressed = false;
         int findPos = 0;
         int caretPos;
@@ -131,6 +133,7 @@ namespace Crypto_Notepad
                 }
                 Text = Path.GetFileName(openFileDialog.FileName) + " – " + PublicVar.appName;
                 filePath = openFileDialog.FileName;
+                AddRecentFile(filePath);
                 PublicVar.openFileName = Path.GetFileName(openFileDialog.FileName);
                 PublicVar.password.Set(TypedPassword.Value);
                 TypedPassword.Value = null;
@@ -194,6 +197,7 @@ namespace Crypto_Notepad
                     richTextBox.Text = File.ReadAllText(openedFilePath);
                     Text = Path.GetFileName(openedFilePath) + " – " + PublicVar.appName;
                     filePath = openedFilePath;
+                    AddRecentFile(filePath);
                     StatusPanelFileInfo();
                 }
                 else
@@ -207,6 +211,7 @@ namespace Crypto_Notepad
                             richTextBox.Text = File.ReadAllText(openedFilePath);
                             Text = Path.GetFileName(openedFilePath) + " – " + PublicVar.appName;
                             filePath = openedFilePath;
+                            AddRecentFile(filePath);
                             StatusPanelFileInfo();
                         }
                         else
@@ -247,7 +252,7 @@ namespace Crypto_Notepad
             richTextBox.Text = File.ReadAllText(args[1]);
             PublicVar.openFileName = Path.GetFileName(args[1]);
             string newFileName = Path.GetDirectoryName(args[1]) + @"\" + Path.GetFileNameWithoutExtension(args[1]) + ".cnp";
-            EnterPasswordForm enterPasswordForm = new EnterPasswordForm
+            EnterPasswordForm enterPasswordForm = new EnterPasswordForm(true)
             {
                 Owner = this
             };
@@ -264,11 +269,57 @@ namespace Crypto_Notepad
             PublicVar.password.Set(TypedPassword.Value);
             TypedPassword.Value = null;
             filePath = newFileName;
+            AddRecentFile(filePath);
             PublicVar.openFileName = Path.GetFileName(newFileName);
             Text = PublicVar.appName + " – " + PublicVar.openFileName;
             richTextBox.Text = unencryptedText;
             StatusPanelFileInfo();
             richTextBox.Modified = false;
+        }
+
+        private List<string> GetRecentFiles()
+        {
+            return settings.recentFiles.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+        }
+
+        private void AddRecentFile(string path)
+        {
+            path = Path.GetFullPath(path);
+            List<string> files = GetRecentFiles();
+            files.RemoveAll(file => file.Equals(path, StringComparison.OrdinalIgnoreCase));
+            files.Insert(0, path);
+            settings.recentFiles = string.Join("|", files.Take(maxRecentFiles));
+        }
+
+        private void RemoveRecentFile(string path)
+        {
+            List<string> files = GetRecentFiles();
+            files.RemoveAll(file => file.Equals(Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase));
+            settings.recentFiles = string.Join("|", files);
+        }
+
+        private void UpdateRecentFilesMenu()
+        {
+            const int maxLength = 60;
+            List<string> files = GetRecentFiles();
+            recentFilesMainMenu.DropDownItems.Clear();
+            recentFilesMainMenu.Enabled = files.Count > 0;
+            if (files.Count == 0)
+            {
+                return;
+            }
+            foreach (string file in files)
+            {
+                string text = file.Length > maxLength ? file.Substring(0, 15) + "..." + file.Substring(file.Length - maxLength + 18) : file;
+                ToolStripMenuItem item = new ToolStripMenuItem(text.Replace("&", "&&"), null, RecentFile_Click)
+                {
+                    Tag = file,
+                    ToolTipText = file
+                };
+                recentFilesMainMenu.DropDownItems.Add(item);
+            }
+            recentFilesMainMenu.DropDownItems.Add(new ToolStripSeparator());
+            recentFilesMainMenu.DropDownItems.Add("Clear List", null, ClearRecentFiles_Click);
         }
 
         private void SaveConfirm()
@@ -938,7 +989,7 @@ namespace Crypto_Notepad
                                     e.Cancel = true;
                                     return;
                                 }
-                                EnterPasswordForm enterKeyForm = new EnterPasswordForm
+                                EnterPasswordForm enterKeyForm = new EnterPasswordForm(true)
                                 {
                                     Owner = this
                                 };
@@ -951,6 +1002,8 @@ namespace Crypto_Notepad
                                 }
                                 PublicVar.password.Set(TypedPassword.Value);
                                 filePath = saveFileDialog.FileName;
+                                AddRecentFile(filePath);
+                                settings.Save();
                             }
                             Hide();
                             trayIcon.Visible = false;
@@ -1213,7 +1266,7 @@ namespace Crypto_Notepad
                 return;
             }
             PublicVar.openFileName = "Unnamed.cnp";
-            EnterPasswordForm enterKeyForm = new EnterPasswordForm
+            EnterPasswordForm enterKeyForm = new EnterPasswordForm(true)
             {
                 Owner = this
             };
@@ -1242,6 +1295,7 @@ namespace Crypto_Notepad
                 StreamWriter sw = new StreamWriter(saveFileDialog.FileName);
                 Text = Path.GetFileName(saveFileDialog.FileName) + " – " + PublicVar.appName;
                 filePath = saveFileDialog.FileName;
+                AddRecentFile(filePath);
                 PublicVar.openFileName = Path.GetFileName(saveFileDialog.FileName);
                 sw.Close();
             }
@@ -1264,6 +1318,40 @@ namespace Crypto_Notepad
                 TryToDecryptMessage(openFileDialog.FileName);
                 richTextBox.Modified = false;
             }
+        }
+
+        private void RecentFile_Click(object sender, EventArgs e)
+        {
+            string path = (string)((ToolStripMenuItem)sender).Tag;
+            if (!File.Exists(path))
+            {
+                PublicVar.messageBoxCenterParent = true;
+                using (new CenterWinDialog(this))
+                {
+                    if (MessageBox.Show(this, "File not found: " + "\"" + path + "\"" + "\nRemove it from the list?", PublicVar.appName,
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+                    {
+                        RemoveRecentFile(path);
+                    }
+                }
+                return;
+            }
+            SaveConfirm();
+            if (cancelPressed)
+            {
+                cancelPressed = false;
+                return;
+            }
+            openFileDialog.FileName = path;
+            PublicVar.openFileName = Path.GetFileName(path);
+            TryToDecryptMessage(path);
+            richTextBox.Modified = false;
+        }
+
+        private void ClearRecentFiles_Click(object sender, EventArgs e)
+        {
+            settings.recentFiles = "";
+            settings.Save();
         }
 
         private async void SaveMainMenu_Click(object sender, EventArgs e)
@@ -1314,7 +1402,7 @@ namespace Crypto_Notepad
                 return;
             }
             PublicVar.openFileName = Path.GetFileName(saveFileDialog.FileName);
-            EnterPasswordForm enterKeyForm = new EnterPasswordForm
+            EnterPasswordForm enterKeyForm = new EnterPasswordForm(true)
             {
                 Owner = this
             };
@@ -1333,6 +1421,7 @@ namespace Crypto_Notepad
             }
             PublicVar.password.Set(TypedPassword.Value);
             filePath = saveFileDialog.FileName;
+            AddRecentFile(filePath);
             mainMenu.Enabled = false;
             settingsToolStripMenuItem.Enabled = false;
             toolbarPanel.Enabled = false;
@@ -1407,6 +1496,7 @@ namespace Crypto_Notepad
                         MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                     {
                         File.Delete(filePath);
+                        RemoveRecentFile(filePath);
                         richTextBox.Clear();
                         PublicVar.password.Set(null);
                         fileLocationToolbarButton.Enabled = false;
@@ -1447,6 +1537,8 @@ namespace Crypto_Notepad
 
         private void FileMainMenu_DropDownOpening(object sender, EventArgs e)
         {
+            UpdateRecentFilesMenu();
+
             if (!string.IsNullOrEmpty(filePath))
             {
                 deleteFileMainMenu.Enabled = true;
