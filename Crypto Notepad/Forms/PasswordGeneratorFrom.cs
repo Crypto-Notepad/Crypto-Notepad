@@ -1,7 +1,6 @@
 ﻿using Crypto_Notepad.Properties;
-using PasswordGenerator;
 using System;
-using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -9,239 +8,211 @@ namespace Crypto_Notepad
 {
     public partial class PasswordGeneratorFrom : PrivateForm
     {
-        Settings settings = Settings.Default;
-        public PasswordGeneratorFrom()
+        readonly Settings settings = Settings.Default;
+        readonly bool loaded;
+
+        /// <param name="canUse">The window was opened to choose a new password</param>
+        public PasswordGeneratorFrom(bool canUse = false)
         {
             InitializeComponent();
+            useButton.Visible = canUse;
+            if (canUse)
+            {
+                AcceptButton = useButton;
+            }
+            uppercaseCheckBox.Checked = settings.passwordGeneratorUppercase;
+            // Only the characters that are not used anymore could be selected in the previous versions
+            lowercaseCheckBox.Checked = settings.passwordGeneratorLowercase
+                || !settings.passwordGeneratorUppercase && !settings.passwordGeneratorNumeric && !settings.passwordGeneratorSpecial;
+            numericCheckBox.Checked = settings.passwordGeneratorNumeric;
+            specialCheckBox.Checked = settings.passwordGeneratorSpecial;
+            ambiguousCheckBox.Checked = settings.passwordGeneratorAvoidAmbiguous;
+            SetNumber(lengthUpDown, settings.passwordGeneratorLength);
+            SetNumber(minNumericUpDown, settings.passwordGeneratorMinNumeric);
+            SetNumber(minSpecialUpDown, settings.passwordGeneratorMinSpecial);
+            SetNumber(wordsUpDown, settings.passwordGeneratorWords);
+            SetNumber(numberOfStringsUpDown, settings.passwordGeneratorNumberOfStrings);
+            separatorTextBox.Text = settings.passwordGeneratorSeparator;
+            capitalizeCheckBox.Checked = settings.passwordGeneratorCapitalize;
+            addDigitCheckBox.Checked = settings.passwordGeneratorAddDigit;
+            passphraseRadioButton.Checked = settings.passwordGeneratorPassphrase;
+            passwordRadioButton.Checked = !settings.passwordGeneratorPassphrase;
+            loaded = true;
+            Generate();
         }
 
         #region Methods
-        private IEnumerable<string> GeneratePasswordGroup()
+        /// <summary>
+        /// Returns null if the user has not chosen a password
+        /// </summary>
+        public static string ChoosePassword(Form owner)
         {
-            IPassword pwd;
-            bool includeSpecial = true;
-            string main = @"/\!?@#&$%№";
-            string additional = "\";_-.=*+:^,|'";
-            string brackets = "(){}[]<>";
+            using (PasswordGeneratorFrom passwordGeneratorFrom = new PasswordGeneratorFrom(true))
+            {
+                return passwordGeneratorFrom.ShowDialog(owner) == DialogResult.OK ? (string)passwordGeneratorFrom.passwordsListBox.SelectedItem : null;
+            }
+        }
 
-            if (!specialCheckBox.Checked)
+        private static void SetNumber(NumericUpDown upDown, string value)
+        {
+            if (int.TryParse(value, out int number))
             {
-                main = "";
+                upDown.Value = Math.Max(upDown.Minimum, Math.Min(upDown.Maximum, number));
             }
-            if (!additionalCheckBox.Checked)
-            {
-                additional = "";
-            }
-            if (!bracketsCheckBox.Checked)
-            {
-                brackets = "";
-            }
+        }
 
-            if (!specialCheckBox.Checked & !additionalCheckBox.Checked & !bracketsCheckBox.Checked)
+        private IPasswordRules GetRules()
+        {
+            if (passphraseRadioButton.Checked)
             {
-                includeSpecial = false;
+                return new PassphraseRules
+                {
+                    WordCount = (int)wordsUpDown.Value,
+                    Separator = separatorTextBox.Text,
+                    CapitalLetters = capitalizeCheckBox.Checked,
+                    AddDigit = addDigitCheckBox.Checked
+                };
             }
+            return new PasswordRules
+            {
+                Length = (int)lengthUpDown.Value,
+                Uppercase = uppercaseCheckBox.Checked,
+                Lowercase = lowercaseCheckBox.Checked,
+                Digits = numericCheckBox.Checked,
+                Special = specialCheckBox.Checked,
+                MinDigits = (int)minNumericUpDown.Value,
+                MinSpecial = (int)minSpecialUpDown.Value,
+                AvoidAmbiguous = ambiguousCheckBox.Checked
+            };
+        }
 
-            if (includeSpecial)
+        private void Generate()
+        {
+            if (!loaded)
             {
-                pwd = new Password(
-                includeLowercase: lowercaseCheckBox.Checked,
-                includeUppercase: uppercaseCheckBox.Checked,
-                includeNumeric: numericCheckBox.Checked,
-                includeSpecial: false,
-                passwordLength: int.Parse(passwordLengthTextBox.Text)).IncludeSpecial(main + additional + brackets);
+                return;
             }
-            else
+            IPasswordRules rules = GetRules();
+            bool valid = rules.Error == null;
+            passwordsListBox.BeginUpdate();
+            passwordsListBox.Items.Clear();
+            if (valid)
             {
-                pwd = new Password(
-                includeLowercase: lowercaseCheckBox.Checked,
-                includeUppercase: uppercaseCheckBox.Checked,
-                includeNumeric: numericCheckBox.Checked,
-                includeSpecial: false,
-                passwordLength: int.Parse(passwordLengthTextBox.Text));
+                passwordsListBox.Items.AddRange(Enumerable.Range(0, (int)numberOfStringsUpDown.Value).Select(i => (object)rules.Generate()).ToArray());
+                passwordsListBox.SelectedIndex = 0;
             }
-            return pwd.NextGroup(Convert.ToInt32(numberOfStringsTextBox.Text));
+            passwordsListBox.EndUpdate();
+            generateButton.Enabled = copyButton.Enabled = copyAllButton.Enabled = useButton.Enabled = valid;
+            ShowStrength(rules);
+        }
+
+        private void ShowStrength(IPasswordRules rules)
+        {
+            if (rules.Error != null)
+            {
+                strengthLabel.ForeColor = Color.Red;
+                strengthLabel.Text = rules.Error;
+                return;
+            }
+            double strength = rules.Strength;
+            strengthLabel.ForeColor = strength < 50 ? Color.Red : strength < 75 ? Color.Chocolate : Color.Green;
+            strengthLabel.Text = "Strength: " + (strength < 50 ? "weak" : strength < 75 ? "medium" : strength < 110 ? "strong" : "very strong")
+                + " (" + Math.Floor(strength) + " bits)";
+        }
+
+        private void Copy(string text, Control button)
+        {
+            if (!ClipboardHelper.TrySetText(text))
+            {
+                ClipboardHelper.ShowBusyMessage(this);
+                return;
+            }
+            MainForm.StartClipboardTimer();
+            passwordGeneratorToolTip.Show("Copied", button, 0, -button.Height, 1000);
         }
         #endregion
 
 
         #region Event Handlers
+        private void Rules_Changed(object sender, EventArgs e)
+        {
+            passwordPanel.Visible = passwordRadioButton.Checked;
+            passphrasePanel.Visible = passphraseRadioButton.Checked;
+            minNumericUpDown.Enabled = numericCheckBox.Checked;
+            minSpecialUpDown.Enabled = specialCheckBox.Checked;
+            Generate();
+        }
+
+        // The value is changed only when the typing is finished, so a right number is applied at once
+        private void UpDown_TextChanged(object sender, EventArgs e)
+        {
+            NumericUpDown upDown = (NumericUpDown)sender;
+            if (loaded && int.TryParse(upDown.Text, out int number) && number >= upDown.Minimum && number <= upDown.Maximum)
+            {
+                upDown.Value = number;
+            }
+        }
+
+        // Both buttons change when one of them is pressed
+        private void RadioButton_CheckedChanged(object sender, EventArgs e)
+        {
+            if (((RadioButton)sender).Checked)
+            {
+                Rules_Changed(sender, e);
+            }
+        }
+
         private void GenerateButton_Click(object sender, EventArgs e)
         {
-            passwordsListTextBox.AppendLine(string.Join(Environment.NewLine, GeneratePasswordGroup().ToArray()));
+            Generate();
         }
 
-        private void ClearPasswordsListButton_Click(object sender, EventArgs e)
+        private void CopyButton_Click(object sender, EventArgs e)
         {
-            passwordsListTextBox.Clear();
-        }
-
-        private void PasswordLengthTextBox_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            if (!char.IsControl(e.KeyChar) & !char.IsDigit(e.KeyChar))
-            {
-                e.Handled = true;
-            }
-        }
-
-        private void PasswordGeneratorFrom_Load(object sender, EventArgs e)
-        {
-            CenterToParent();
-            lowercaseCheckBox.Checked = settings.passwordGeneratorLowercase;
-            uppercaseCheckBox.Checked = settings.passwordGeneratorUppercase;
-            numericCheckBox.Checked = settings.passwordGeneratorNumeric;
-            specialCheckBox.Checked = settings.passwordGeneratorSpecial;
-            bracketsCheckBox.Checked = settings.passwordGeneratorBrackets;
-            additionalCheckBox.Checked = settings.passwordGeneratorAdditional;
-            passwordLengthTextBox.Text = settings.passwordGeneratorLength;
-            numberOfStringsTextBox.Text = settings.passwordGeneratorNumberOfStrings;
-            passwordsListTextBox.Text = string.Join(Environment.NewLine, GeneratePasswordGroup().ToArray());
-        }
-
-        private void LowercaseCheckBox_Click(object sender, EventArgs e)
-        {
-            settings.passwordGeneratorLowercase = lowercaseCheckBox.Checked;
-            settings.Save();
-        }
-
-        private void UppercaseCheckBox_Click(object sender, EventArgs e)
-        {
-            settings.passwordGeneratorUppercase = uppercaseCheckBox.Checked;
-            settings.Save();
-        }
-
-        private void NumericCheckBox_Click(object sender, EventArgs e)
-        {
-            settings.passwordGeneratorNumeric = numericCheckBox.Checked;
-            settings.Save();
-        }
-
-        private void SpecialCheckBox_Click(object sender, EventArgs e)
-        {
-            settings.passwordGeneratorSpecial = specialCheckBox.Checked;
-            settings.Save();
-        }
-
-        private void PasswordGeneratorFrom_FormClosing(object sender, FormClosingEventArgs e)
-        {
-            if (!settings.passwordGeneratorLowercase & !settings.passwordGeneratorUppercase
-                & !settings.passwordGeneratorNumeric & !settings.passwordGeneratorSpecial)
-            {
-                settings.passwordGeneratorLowercase = true;
-            }
-            try
-            {
-                if (Enumerable.Range(4, 256).Contains(int.Parse(passwordLengthTextBox.Text)))
-                {
-                    settings.passwordGeneratorLength = passwordLengthTextBox.Text;
-                }
-                if (Enumerable.Range(1, 1000).Contains(int.Parse(numberOfStringsTextBox.Text)))
-                {
-                    settings.passwordGeneratorNumberOfStrings = numberOfStringsTextBox.Text;
-                }
-            }
-            catch
-            {
-            }
-            settings.Save();
-        }
-
-        private void PasswordValidation(object sender, EventArgs e)
-        {
-            try
-            {
-                if (!Enumerable.Range(1, 1000).Contains(int.Parse(numberOfStringsTextBox.Text)) |
-                    !Enumerable.Range(4, 256).Contains(int.Parse(passwordLengthTextBox.Text)) |
-                    !lowercaseCheckBox.Checked &
-                    !uppercaseCheckBox.Checked &
-                    !numericCheckBox.Checked &
-                    !specialCheckBox.Checked &
-                    !additionalCheckBox.Checked &
-                    !bracketsCheckBox.Checked |
-                    string.IsNullOrWhiteSpace(numberOfStringsTextBox.Text.Trim('0')))
-                {
-                    generateButton.Enabled = false;
-                }
-                else
-                {
-                    generateButton.Enabled = true;
-                }
-
-            }
-            catch
-            {
-                generateButton.Enabled = false;
-            }
+            Copy((string)passwordsListBox.SelectedItem, copyButton);
         }
 
         private void CopyAllButton_Click(object sender, EventArgs e)
         {
-            if (!ClipboardHelper.TrySetText(passwordsListTextBox.Text))
-            {
-                ClipboardHelper.ShowBusyMessage(this);
-                return;
-            }
-            passwordGeneratorToolTip.SetToolTip(copyAllButton, "Copied");
+            Copy(string.Join(Environment.NewLine, passwordsListBox.Items.Cast<string>()), copyAllButton);
         }
 
-        private void CopyLastButton_Click(object sender, EventArgs e)
+        private void PasswordsListBox_KeyDown(object sender, KeyEventArgs e)
         {
-            if (!ClipboardHelper.TrySetText(passwordsListTextBox.Lines[passwordsListTextBox.Lines.Length - 1]))
+            if ((e.KeyData == (Keys.Control | Keys.C) || e.KeyData == (Keys.Control | Keys.Insert)) && copyButton.Enabled)
             {
-                ClipboardHelper.ShowBusyMessage(this);
-                return;
-            }
-            passwordGeneratorToolTip.SetToolTip(copyLastButton, "Copied");
-        }
-
-        private void PasswordsListTextBox_TextChanged(object sender, EventArgs e)
-        {
-            if (string.IsNullOrEmpty(passwordsListTextBox.Text))
-            {
-                copyLastButton.Enabled = false;
-                copyAllButton.Enabled = false;
-            }
-            else
-            {
-                copyLastButton.Enabled = true;
-                copyAllButton.Enabled = true;
+                CopyButton_Click(sender, e);
             }
         }
 
-        private void CopyLastButton_MouseEnter(object sender, EventArgs e)
+        protected override bool ProcessDialogKey(Keys keyData)
         {
-            passwordGeneratorToolTip.AutoPopDelay = 1000;
-            passwordGeneratorToolTip.SetToolTip(copyLastButton, null);
+            if (keyData == Keys.Escape)
+            {
+                Close();
+                return true;
+            }
+            return base.ProcessDialogKey(keyData);
         }
 
-        private void CopyAllButton_MouseEnter(object sender, EventArgs e)
+        private void PasswordGeneratorFrom_FormClosing(object sender, FormClosingEventArgs e)
         {
-            passwordGeneratorToolTip.AutoPopDelay = 1000;
-            passwordGeneratorToolTip.SetToolTip(copyAllButton, null);
+            settings.passwordGeneratorPassphrase = passphraseRadioButton.Checked;
+            settings.passwordGeneratorLength = lengthUpDown.Value.ToString();
+            settings.passwordGeneratorUppercase = uppercaseCheckBox.Checked;
+            settings.passwordGeneratorLowercase = lowercaseCheckBox.Checked;
+            settings.passwordGeneratorNumeric = numericCheckBox.Checked;
+            settings.passwordGeneratorSpecial = specialCheckBox.Checked;
+            settings.passwordGeneratorMinNumeric = minNumericUpDown.Value.ToString();
+            settings.passwordGeneratorMinSpecial = minSpecialUpDown.Value.ToString();
+            settings.passwordGeneratorAvoidAmbiguous = ambiguousCheckBox.Checked;
+            settings.passwordGeneratorWords = wordsUpDown.Value.ToString();
+            settings.passwordGeneratorSeparator = separatorTextBox.Text;
+            settings.passwordGeneratorCapitalize = capitalizeCheckBox.Checked;
+            settings.passwordGeneratorAddDigit = addDigitCheckBox.Checked;
+            settings.passwordGeneratorNumberOfStrings = numberOfStringsUpDown.Value.ToString();
+            settings.Save();
         }
-
-        private void PasswordGeneratorFrom_Deactivate(object sender, EventArgs e)
-        {
-            PasswordGeneratorFrom_FormClosing(null, null);
-        }
-
         #endregion
-
-        private void SpecialCheckBox_MouseEnter(object sender, EventArgs e)
-        {
-            passwordGeneratorToolTip.AutoPopDelay = 10000;
-        }
-
-        private void BracketsCheckBox_Click(object sender, EventArgs e)
-        {
-            settings.passwordGeneratorBrackets = bracketsCheckBox.Checked;
-            settings.Save();
-        }
-
-        private void additionalCheckBox_Click(object sender, EventArgs e)
-        {
-            settings.passwordGeneratorAdditional = additionalCheckBox.Checked;
-            settings.Save();
-        }
     }
 }

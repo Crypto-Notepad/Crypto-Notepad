@@ -35,16 +35,22 @@ namespace Crypto_Notepad
             acceptButton.Enabled = oldKeyTextBox.Text.Length > 0 && (newPassword || onlyKeyFile);
         }
 
-        private async void ChangePasswordStatus(string message, Color color, bool clearPasswords = true)
+        private async void ChangePasswordStatus(string message, Color color, bool clearPasswords = true, bool keepNewPassword = false)
         {
             statusLabel.ForeColor = color;
             statusLabel.Text = message;
             if (clearPasswords)
             {
                 oldKeyTextBox.Text = "";
+            }
+            if (clearPasswords && !keepNewPassword)
+            {
                 newKeyTextBox.Text = "";
             }
-            confirmKeyTextBox.Text = "";
+            if (!keepNewPassword)
+            {
+                confirmKeyTextBox.Text = "";
+            }
             await Task.Delay(2500);
             statusLabel.Text = "";
         }
@@ -58,7 +64,8 @@ namespace Crypto_Notepad
             if (oldKeyTextBox.Text != PublicVar.password.Get())
             {
                 SystemSounds.Hand.Play();
-                ChangePasswordStatus("Invalid old password", Color.Red);
+                // The generated password can already be saved somewhere
+                ChangePasswordStatus("Invalid old password", Color.Red, true, savePasswordPanel.Visible);
             }
             else if (newKeyTextBox.Text != confirmKeyTextBox.Text)
             {
@@ -96,12 +103,39 @@ namespace Crypto_Notepad
 
         private void PasswordGeneratorButton_Click(object sender, EventArgs e)
         {
-            ActiveControl = null;
-            PasswordGeneratorFrom passwordGeneratorFrom = new PasswordGeneratorFrom();
-            if ((Application.OpenForms["PasswordGeneratorFrom"] as PasswordGeneratorFrom) == null)
+            string password = PasswordGeneratorFrom.ChoosePassword(this);
+            if (password == null)
             {
-                passwordGeneratorFrom.Show(this);
+                return;
             }
+            newKeyTextBox.Text = password;
+            confirmKeyTextBox.Text = password;
+            if (newKeyTextBox.UseSystemPasswordChar)
+            {
+                ShowNewKeyPictureBox_Click(sender, e);
+            }
+            ShowSavePasswordPanel(true);
+            oldKeyTextBox.Focus(); // typing must not replace the new password
+        }
+
+        private void ShowSavePasswordPanel(bool show)
+        {
+            if (savePasswordPanel.Visible != show)
+            {
+                savePasswordPanel.Visible = show;
+                ClientSize = new Size(ClientSize.Width, ClientSize.Height + (show ? savePasswordPanel.Height : -savePasswordPanel.Height));
+            }
+        }
+
+        private void CopyPasswordButton_Click(object sender, EventArgs e)
+        {
+            if (!ClipboardHelper.TrySetText(newKeyTextBox.Text))
+            {
+                ClipboardHelper.ShowBusyMessage(this);
+                return;
+            }
+            MainForm.StartClipboardTimer();
+            changeKeyFormToolTip.Show("Copied", copyPasswordButton, 0, -copyPasswordButton.Height, 1000);
         }
 
         private void ShowOldKeyPictureBox_Click(object sender, EventArgs e)
@@ -142,6 +176,10 @@ namespace Crypto_Notepad
         private void NewKeyTextBox_TextChanged(object sender, EventArgs e)
         {
             UpdateAcceptButton();
+            if (newKeyTextBox.Text.Length == 0)
+            {
+                ShowSavePasswordPanel(false);
+            }
         }
 
         private void NewKeyPlaceholder_Click(object sender, EventArgs e)
