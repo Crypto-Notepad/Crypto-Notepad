@@ -181,8 +181,8 @@ namespace Crypto_Notepad
         /// Files saved by v1.1.2 and older have no metadata. The tests answer the question without a window
         /// </summary>
         internal static Func<bool> ConfirmMissingMetadata = () =>
-            MessageBox.Show("Unable to parse file metadata.\nAttempt to open anyway?\n(May result in a \'Incorrect Key\' error if the salt is wrong.)",
-                "Missing or Corrupted Metadata", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Asterisk, MessageBoxDefaultButton.Button1, MessageBoxOptions.DefaultDesktopOnly) == DialogResult.Yes;
+            MsgBox.Show("Unable to parse file metadata.\nAttempt to open anyway?\n(May result in a \'Incorrect Key\' error if the salt is wrong.)",
+                "Missing or Corrupted Metadata", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Asterisk) == DialogResult.Yes;
 
         /// <summary>
         /// Files saved by v1.8.0 and older don't store the encryption parameters

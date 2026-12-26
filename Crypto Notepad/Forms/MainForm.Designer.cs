@@ -146,7 +146,7 @@
             this.fileLockedKeyTextBox = new System.Windows.Forms.PlaceholderTextBox();
             this.fileLockedShowKey = new Crypto_Notepad.ScaledPictureBox();
             this.fileLockedLabel = new System.Windows.Forms.Label();
-            this.toolTip = new System.Windows.Forms.ToolTip(this.components);
+            this.toolTip = new Crypto_Notepad.ThemeToolTip(this.components);
             this.richTextBoxPanel = new System.Windows.Forms.Panel();
             this.richTextBox = new Crypto_Notepad.ExRichTextBox();
             this.statusPanelTimer = new System.Windows.Forms.Timer(this.components);
@@ -1499,7 +1499,6 @@
             this.richTextBox.Text = "";
             this.richTextBox.HideSelection = false;
             this.richTextBox.ReadOnlyChanged += new System.EventHandler(this.RichTextBox_ReadOnlyChanged);
-            this.richTextBox.BackColorChanged += new System.EventHandler(this.RichTextBox_BackColorChanged);
             this.richTextBox.LinkClicked += new System.Windows.Forms.LinkClickedEventHandler(this.RichTextBox_LinkClicked);
             this.richTextBox.SelectionChanged += new System.EventHandler(this.RichTextBox_SelectionChanged);
             this.richTextBox.ModifiedChanged += new System.EventHandler(this.RichTextBox_ModifiedChanged);

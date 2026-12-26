@@ -142,7 +142,7 @@ namespace Crypto_Notepad
 
         public static void ShowBusyMessage(IWin32Window owner)
         {
-            MessageBox.Show(owner, "The clipboard is being used by another program. Try again.", PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MsgBox.Show(owner, "The clipboard is being used by another program. Try again.", PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 }

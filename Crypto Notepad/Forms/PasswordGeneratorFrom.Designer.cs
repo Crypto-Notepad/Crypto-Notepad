@@ -59,7 +59,7 @@
             this.copyButton = new System.Windows.Forms.Button();
             this.copyAllButton = new System.Windows.Forms.Button();
             this.useButton = new System.Windows.Forms.Button();
-            this.passwordGeneratorToolTip = new System.Windows.Forms.ToolTip(this.components);
+            this.passwordGeneratorToolTip = new Crypto_Notepad.ThemeToolTip(this.components);
             this.passwordPanel.SuspendLayout();
             this.passphrasePanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.lengthUpDown)).BeginInit();

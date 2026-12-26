@@ -70,7 +70,7 @@ namespace Crypto_Notepad
         {
             InitializeComponent();
             defaultLinkColor = statusPanelLabel.LinkColor;
-            richTextBox.HandleCreated += (sender, e) => Theme.SetScrollBars(richTextBox, Theme.IsDark(settings.editorBackColor));
+            richTextBox.HandleCreated += (sender, e) => WindowTheme.SetDarkMode(richTextBox, Theme.IsDark(settings.editorBackColor));
             trayIcon.BalloonTipClicked += ShowWindowTrayMenu_Click;
             richTextBox.DragDrop += new DragEventHandler(RichTextBox_DragDrop);
             richTextBox.AllowDrop = true;
@@ -213,7 +213,7 @@ namespace Crypto_Notepad
                 PublicVar.messageBoxCenterParent = Visible;
                 using (new CenterWinDialog(this))
                 {
-                    dialogResult = MessageBox.Show(this, !invalidKey ? "Unable to open the file:\n" + error.Message : keyFile == null ? "Invalid key!" : "Invalid password or key file!",
+                    dialogResult = MsgBox.Show(this, !invalidKey ? "Unable to open the file:\n" + error.Message : keyFile == null ? "Invalid key!" : "Invalid password or key file!",
                         PublicVar.appName, invalidKey ? MessageBoxButtons.RetryCancel : MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 if (dialogResult == DialogResult.Retry)
@@ -240,7 +240,7 @@ namespace Crypto_Notepad
                 PublicVar.messageBoxCenterParent = Visible;
                 using (new CenterWinDialog(this))
                 {
-                    MessageBox.Show(this, "This file was saved by an older version of " + PublicVar.appName + ".\n\nWhen you save or lock it, it will be converted to the new format, " +
+                    MsgBox.Show(this, "This file was saved by an older version of " + PublicVar.appName + ".\n\nWhen you save or lock it, it will be converted to the new format, " +
                         "and versions older than 2.0.0 will not be able to open it. The same applies to your other files.\n\nThis message is shown only once.",
                         PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
@@ -282,7 +282,7 @@ namespace Crypto_Notepad
                 {
                     using (new CenterWinDialog(this))
                     {
-                        DialogResult res = MessageBox.Show(this, "Try to decrypt \"" + PublicVar.openFileName + "\" file?", PublicVar.appName,
+                        DialogResult res = MsgBox.Show(this, "Try to decrypt \"" + PublicVar.openFileName + "\" file?", PublicVar.appName,
                             MessageBoxButtons.YesNo, MessageBoxIcon.Information);
                         if (res == DialogResult.No)
                         {
@@ -313,7 +313,7 @@ namespace Crypto_Notepad
                 PublicVar.messageBoxCenterParent = Visible;
                 using (new CenterWinDialog(this))
                 {
-                    MessageBox.Show(this, "Unable to open the file:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MsgBox.Show(this, "Unable to open the file:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 CancelOpening();
                 return;
@@ -383,7 +383,7 @@ namespace Crypto_Notepad
             PublicVar.messageBoxCenterParent = Visible && WindowState != FormWindowState.Minimized;
             using (new CenterWinDialog(this))
             {
-                MessageBox.Show(this, message + "\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MsgBox.Show(this, message + "\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -405,7 +405,7 @@ namespace Crypto_Notepad
             PublicVar.messageBoxCenterParent = Visible;
             using (new CenterWinDialog(this))
             {
-                return MessageBox.Show(this, "Save \"" + Path.GetFileName(path) + "\" without encryption?\n" + warning,
+                return MsgBox.Show(this, "Save \"" + Path.GetFileName(path) + "\" without encryption?\n" + warning,
                     PublicVar.appName, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
             }
         }
@@ -450,12 +450,12 @@ namespace Crypto_Notepad
                 {
                     throw new InvalidDataException("\"" + PublicVar.openFileName + "\" is not a text file.");
                 }
-                if (MessageBox.Show(this, "This action will delete the source file and replace it with encrypted version.", PublicVar.appName,
+                if (MsgBox.Show(this, "This action will delete the source file and replace it with encrypted version.", PublicVar.appName,
                     MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.Cancel)
                 {
                     Environment.Exit(0);
                 }
-                if (File.Exists(newFileName) && MessageBox.Show(this, "\"" + Path.GetFileName(newFileName) + "\" already exists.\nDo you want to replace it?",
+                if (File.Exists(newFileName) && MsgBox.Show(this, "\"" + Path.GetFileName(newFileName) + "\" already exists.\nDo you want to replace it?",
                     PublicVar.appName, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.No)
                 {
                     Environment.Exit(0);
@@ -478,7 +478,7 @@ namespace Crypto_Notepad
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "The file is not encrypted:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MsgBox.Show(this, "The file is not encrypted:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 Environment.Exit(0);
             }
             try
@@ -487,7 +487,7 @@ namespace Crypto_Notepad
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "The file is encrypted, but the source file can't be deleted:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MsgBox.Show(this, "The file is encrypted, but the source file can't be deleted:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             PublicVar.SetPassword(TypedPassword.Value, TypedPassword.KeyFile);
             TypedPassword.Value = null;
@@ -568,7 +568,7 @@ namespace Crypto_Notepad
                 }
                 using (new CenterWinDialog(this))
                 {
-                    DialogResult res = MessageBox.Show(this, messageBoxText, PublicVar.appName, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                    DialogResult res = MsgBox.Show(this, messageBoxText, PublicVar.appName, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
                     if (res == DialogResult.Yes)
                     {
                         cancelPressed = !SaveFile();
@@ -621,7 +621,7 @@ namespace Crypto_Notepad
             PublicVar.messageBoxCenterParent = true;
             using (new CenterWinDialog(this))
             {
-                if (MessageBox.Show(this, "Version " + version + " is available. Install it now?", PublicVar.appName,
+                if (MsgBox.Show(this, "Version " + version + " is available. Install it now?", PublicVar.appName,
                     MessageBoxButtons.YesNo, MessageBoxIcon.Information) != DialogResult.Yes)
                 {
                     return;
@@ -664,7 +664,7 @@ namespace Crypto_Notepad
             PublicVar.messageBoxCenterParent = true;
             using (new CenterWinDialog(this))
             {
-                MessageBox.Show(this, text, PublicVar.appName, MessageBoxButtons.OK, icon);
+                MsgBox.Show(this, text, PublicVar.appName, MessageBoxButtons.OK, icon);
             }
         }
 
@@ -789,17 +789,21 @@ namespace Crypto_Notepad
             return int.TryParse(settings.lockTimeout, out int minutes) && minutes > 0 ? minutes : 0;
         }
 
-        // There are no separate settings for the menu and the title bar, they are next to the toolbar and have to match it
-        private bool IsMenuDark => Theme.IsDark(settings.toolbarBackColor) && !SystemInformation.HighContrast;
-
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            Theme.SetTitleBar(this, IsMenuDark);
+            SetTitleBar();
         }
 
-        protected internal void ApplyColors()
+        // The title bar is next to the menu and has to match it
+        private void SetTitleBar()
         {
+            WindowTheme.SetTitleBar(this, Theme.IsDark(settings.toolbarBackColor) && !SystemInformation.HighContrast);
+        }
+
+        internal override void ApplyTheme()
+        {
+            Theme theme = Theme.GetCurrent(settings);
             bool modified = richTextBox.Modified;
             richTextBox.ForeColor = settings.editorForeColor;
             richTextBox.BackColor = settings.editorBackColor;
@@ -809,32 +813,33 @@ namespace Crypto_Notepad
             statusPanel.ForeColor = settings.statusPanelFontColor;
             statusPanel.BackColor = settings.statusPanelBackColor;
             statusPanelLabel.LinkColor = Theme.IsDark(settings.statusPanelBackColor) ? Color.LightSkyBlue : defaultLinkColor;
-            if (Theme.IsDark(settings.statusPanelBackColor))
-            {
-                statusPanel.Renderer = new DarkStatusRenderer();
-            }
-            else
+            toolbarPanel.BackColor = settings.toolbarBackColor;
+            if (theme.HasSameColors(Theme.Light, ThemeColor.StatusBack, ThemeColor.StatusFore))
             {
                 statusPanel.RenderMode = ToolStripRenderMode.ManagerRenderMode;
             }
-            toolbarPanel.BackColor = settings.toolbarBackColor;
+            else
+            {
+                statusPanel.Renderer = new ThemeStatusRenderer(settings.statusPanelBackColor, settings.statusPanelFontColor);
+            }
 
-            bool isDark = IsMenuDark;
+            bool standardMenu = SystemInformation.HighContrast || theme.HasSameColors(Theme.Light, ThemeColor.MenuBack, ThemeColor.MenuFore);
             foreach (ToolStrip menu in new ToolStrip[] { mainMenu, contextMenu, trayMenu })
             {
-                if (isDark)
-                {
-                    menu.Renderer = new DarkMenuRenderer(settings.toolbarBackColor);
-                }
-                else
+                if (standardMenu)
                 {
                     menu.RenderMode = ToolStripRenderMode.ManagerRenderMode;
                 }
+                else
+                {
+                    menu.Renderer = new ThemeMenuRenderer(settings.toolbarBackColor, settings.menuForeColor);
+                }
             }
-            mainMenu.BackColor = isDark ? settings.toolbarBackColor : Color.FromArgb(240, 240, 240);
-            contextMenu.BackColor = trayMenu.BackColor = isDark ? settings.toolbarBackColor : SystemColors.Control;
-            Theme.SetTitleBar(this, isDark);
-            Theme.SetScrollBars(richTextBox, Theme.IsDark(settings.editorBackColor));
+            mainMenu.BackColor = standardMenu ? Color.FromArgb(240, 240, 240) : settings.toolbarBackColor;
+            contextMenu.BackColor = trayMenu.BackColor = standardMenu ? SystemColors.Control : settings.toolbarBackColor;
+            SetTitleBar();
+            WindowTheme.SetDarkMode(richTextBox, Theme.IsDark(settings.editorBackColor));
+            WindowTheme.Apply(fileLockedPanel);
         }
 
         protected internal void UpdateSearchPanelColors()
@@ -986,7 +991,7 @@ namespace Crypto_Notepad
                     PublicVar.messageBoxCenterParent = true;
                     using (new CenterWinDialog(this))
                     {
-                        DialogResult dialogResult = MessageBox.Show(this, keyFile == null ? "Invalid key!" : "Invalid password or key file!", PublicVar.appName,
+                        DialogResult dialogResult = MsgBox.Show(this, keyFile == null ? "Invalid key!" : "Invalid password or key file!", PublicVar.appName,
                             MessageBoxButtons.RetryCancel, MessageBoxIcon.Error);
                         if (dialogResult == DialogResult.Retry)
                         {
@@ -1016,7 +1021,7 @@ namespace Crypto_Notepad
                     PublicVar.messageBoxCenterParent = true;
                     using (new CenterWinDialog(this))
                     {
-                        MessageBox.Show(this, "Unable to unlock the file:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MsgBox.Show(this, "Unable to unlock the file:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                     EnableFileLockedPanel(true);
                     fileLockedKeyTextBox.Text = "";
@@ -1087,7 +1092,6 @@ namespace Crypto_Notepad
             UpdateEditorFont();
             int.TryParse(settings.editorTabWidth, out int tabWidth);
             richTextBox.TabWidth = tabWidth;
-            ApplyColors();
             searchPanel.CellBorderStyle = (TableLayoutPanelCellBorderStyle)Enum.Parse(typeof(TableLayoutPanelCellBorderStyle), settings.searchPanelBorder);
 
             RegistryKey explorerAssociate = Registry.CurrentUser.OpenSubKey(@"Software\Classes\.cnp\", true);
@@ -1613,7 +1617,7 @@ namespace Crypto_Notepad
                     }
                     using (new CenterWinDialog(this))
                     {
-                        DialogResult res = MessageBox.Show(this, messageBoxText, PublicVar.appName, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                        DialogResult res = MsgBox.Show(this, messageBoxText, PublicVar.appName, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
                         if (res == DialogResult.Yes)
                         {
                             if (!SaveFile())
@@ -1647,7 +1651,7 @@ namespace Crypto_Notepad
             SystemEvents.PowerModeChanged -= SystemEvents_PowerModeChanged;
             if (settings.clearClipboardAtClose && !ClipboardHelper.TryClear() && e.CloseReason != CloseReason.WindowsShutDown)
             {
-                MessageBox.Show("The clipboard is not cleared, because it is being used by another program.", PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MsgBox.Show("The clipboard is not cleared, because it is being used by another program.", PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -1665,7 +1669,7 @@ namespace Crypto_Notepad
                 }
                 using (new CenterWinDialog(this))
                 {
-                    DialogResult res = MessageBox.Show(this, "Enable automatic update check at startup?\nThis action can be undone in settings.", PublicVar.appName, MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+                    DialogResult res = MsgBox.Show(this, "Enable automatic update check at startup?\nThis action can be undone in settings.", PublicVar.appName, MessageBoxButtons.YesNo, MessageBoxIcon.Information);
                     if (res == DialogResult.Yes)
                     {
                         settings.autoCheckUpdate = true;
@@ -1968,7 +1972,7 @@ namespace Crypto_Notepad
                 PublicVar.messageBoxCenterParent = Visible;
                 using (new CenterWinDialog(this))
                 {
-                    if (MessageBox.Show(this, "File not found: " + "\"" + path + "\"" + "\nRemove it from the list?", PublicVar.appName,
+                    if (MsgBox.Show(this, "File not found: " + "\"" + path + "\"" + "\nRemove it from the list?", PublicVar.appName,
                         MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
                     {
                         RemoveRecentFile(path);
@@ -2040,7 +2044,7 @@ namespace Crypto_Notepad
                 PublicVar.messageBoxCenterParent = true;
                 using (new CenterWinDialog(this))
                 {
-                    if (MessageBox.Show(this, "Delete file: " + "\"" + filePath + "\"" + " ?", PublicVar.appName,
+                    if (MsgBox.Show(this, "Delete file: " + "\"" + filePath + "\"" + " ?", PublicVar.appName,
                         MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                     {
                         try
@@ -2049,7 +2053,7 @@ namespace Crypto_Notepad
                         }
                         catch (Exception ex)
                         {
-                            MessageBox.Show(this, "Unable to delete the file:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            MsgBox.Show(this, "Unable to delete the file:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
                             return;
                         }
                         RemoveRecentFile(filePath);
@@ -2897,17 +2901,6 @@ namespace Crypto_Notepad
             }
         }
 
-        private void RichTextBox_BackColorChanged(object sender, EventArgs e)
-        {
-            bool isDark = richTextBox.BackColor.GetBrightness() < 0.5;
-            Color backColor = isDark ? Color.FromArgb(55, 55, 55) : SystemColors.Control;
-            fileLockedPanel.BackColor = backColor;
-            fileLockedPanel.ForeColor = isDark ? Color.Azure : SystemColors.ControlText;
-            fileLockedCloseButton.FlatAppearance.BorderColor = backColor;
-            fileLockedCloseButton.FlatAppearance.MouseDownBackColor = backColor;
-            fileLockedCloseButton.FlatAppearance.MouseOverBackColor = backColor;
-        }
-
         private void FileLockedPanel_VisibleChanged(object sender, EventArgs e)
         {
             if (fileLockedPanel.Visible)
@@ -3012,7 +3005,7 @@ namespace Crypto_Notepad
 
         private void FileLockedCloseButton_MouseLeave(object sender, EventArgs e)
         {
-            fileLockedCloseButton.ForeColor = Color.DimGray;
+            fileLockedCloseButton.ForeColor = WindowTheme.GetReadable(Color.DimGray);
         }
         #endregion
 

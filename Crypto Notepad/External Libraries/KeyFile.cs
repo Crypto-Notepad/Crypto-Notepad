@@ -84,14 +84,14 @@ namespace Crypto_Notepad
                     KeyFile keyFile = new KeyFile(dialog.FileName);
                     if (newKeyFile)
                     {
-                        MessageBox.Show(owner, "Keep a copy of the key file in a safe place.\nIf it is lost or changed, the encrypted text can't be recovered.",
+                        MsgBox.Show(owner, "Keep a copy of the key file in a safe place.\nIf it is lost or changed, the encrypted text can't be recovered.",
                             PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                     return keyFile;
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(owner, "Unable to use the key file:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MsgBox.Show(owner, "Unable to use the key file:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return null;
                 }
             }

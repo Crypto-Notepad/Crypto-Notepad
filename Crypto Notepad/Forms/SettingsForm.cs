@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Reflection;
@@ -10,9 +11,12 @@ namespace Crypto_Notepad
     {
         Properties.Settings settings = Properties.Settings.Default;
         readonly string initialPasswordIterations = Properties.Settings.Default.PasswordIterations;
+        readonly List<ColorButton> colorButtons = new List<ColorButton>();
+
         public SettingsForm()
         {
             InitializeComponent();
+            CreateColorButtons();
         }
 
 
@@ -81,47 +85,90 @@ namespace Crypto_Notepad
             statusPanelPasteboardCheckBox.Checked = settings.statusPanelPasteboard;
             statusPanelClipboardCheckBox.Checked = settings.statusPanelClipboard;
             encryptionHintLabel.Visible = settings.encryptionHint;
-            ShowColors();
+            ShowTheme();
         }
 
-        private void ShowColors()
+        // Rows of the table: the background color and the font color
+        private void CreateColorButtons()
         {
-            editorFontColor.BackColor = settings.editorForeColor;
-            editorBackColor.BackColor = settings.editorBackColor;
-            searchBackColor.BackColor = settings.searchPanelBackColor;
-            searchFontColor.BackColor = settings.searchPanelForeColor;
-            toolbarBackColor.BackColor = settings.toolbarBackColor;
-            statusPanelBackColor.BackColor = settings.statusPanelBackColor;
-            statusPanelFontColor.BackColor = settings.statusPanelFontColor;
-            string[] themes = Theme.GetAll(settings).Select(theme => theme.Name).ToArray();
-            if (themes.Length != themeComboBox.Items.Count)
+            (string, ThemeColor?, ThemeColor?)[] rows =
+            {
+                ("Windows", ThemeColor.WindowBack, ThemeColor.WindowFore),
+                ("Text fields", ThemeColor.FieldBack, null),
+                ("Buttons", ThemeColor.ButtonBack, null),
+                ("Editor", ThemeColor.EditorBack, ThemeColor.EditorFore),
+                ("Menu and toolbar", ThemeColor.MenuBack, ThemeColor.MenuFore),
+                ("Search panel", ThemeColor.SearchBack, ThemeColor.SearchFore),
+                ("Status panel", ThemeColor.StatusBack, ThemeColor.StatusFore)
+            };
+            const int backLeft = 141, foreLeft = 225, width = 78;
+            AddLabel("Background", backLeft, 18, width, ContentAlignment.MiddleCenter);
+            AddLabel("Text", foreLeft, 18, width, ContentAlignment.MiddleCenter);
+            int top = 42;
+            foreach ((string text, ThemeColor? back, ThemeColor? fore) in rows)
+            {
+                AddLabel(text, 6, top, 130, ContentAlignment.MiddleLeft);
+                AddColorButton(back, text + ": background", backLeft, top, width);
+                AddColorButton(fore, text + ": text", foreLeft, top, width);
+                top += 28;
+            }
+        }
+
+        // The window is already scaled when these controls are added
+        private Rectangle GetScaledBounds(int left, int top, int width)
+        {
+            return new Rectangle(new Point(HighDpi.Scale(new Size(left, top), HighDpi.StandardDpi, DeviceDpi)), HighDpi.Scale(new Size(width, 23), HighDpi.StandardDpi, DeviceDpi));
+        }
+
+        private void AddLabel(string text, int left, int top, int width, ContentAlignment alignment)
+        {
+            themeColorsGroupBox.Controls.Add(new Label { Text = text, Bounds = GetScaledBounds(left, top, width), TextAlign = alignment });
+        }
+
+        private void AddColorButton(ThemeColor? color, string description, int left, int top, int width)
+        {
+            if (color == null)
+            {
+                return;
+            }
+            ColorButton button = new ColorButton
+            {
+                Name = color + "Button",
+                AccessibleName = description,
+                Tag = color,
+                Bounds = GetScaledBounds(left, top, width),
+                TabIndex = colorButtons.Count
+            };
+            button.Click += ColorButton_Click;
+            colorButtons.Add(button);
+            themeColorsGroupBox.Controls.Add(button);
+        }
+
+        private void ShowTheme()
+        {
+            Theme current = Theme.GetCurrent(settings);
+            foreach (ColorButton button in colorButtons)
+            {
+                button.BackColor = current[(ThemeColor)button.Tag];
+            }
+            string[] names = Theme.GetAll(settings).Select(theme => theme.Name).ToArray();
+            if (!names.SequenceEqual(themeComboBox.Items.Cast<string>()))
             {
                 themeComboBox.Items.Clear();
-                themeComboBox.Items.AddRange(themes);
+                themeComboBox.Items.AddRange(names);
             }
-            themeComboBox.Text = Theme.GetCurrent(settings).Name;
+            themeComboBox.SelectedItem = current.Name;
+            newThemeButton.Enabled = Theme.CanAdd(settings);
+            renameThemeButton.Enabled = deleteThemeButton.Enabled = current.IsCustom;
         }
 
-        private void ApplyColors()
+        private void UpdateTheme()
         {
-            MainForm main = Owner as MainForm;
-            main.ApplyColors();
-            main.UpdateEditorPadding();
-            ShowColors();
+            WindowTheme.UpdateOpenForms(settings);
+            (Owner as MainForm).UpdateEditorPadding();
+            ShowTheme();
         }
 
-        private void SelectColor(Color current, Action<Color> save)
-        {
-            colorDialog.Color = current;
-            using (new CenterWinDialog(this))
-            {
-                if (colorDialog.ShowDialog() == DialogResult.OK)
-                {
-                    save(colorDialog.Color);
-                    ApplyColors();
-                }
-            }
-        }
         #endregion
 
 
@@ -196,15 +243,6 @@ namespace Crypto_Notepad
                 settings.encryptionHint = false;
             }
         }
-        private void EditorFontColor_Click(object sender, EventArgs e)
-        {
-            SelectColor(settings.editorForeColor, color => settings.editorForeColor = color);
-        }
-        private void EditorBackColor_Click(object sender, EventArgs e)
-        {
-            SelectColor(settings.editorBackColor, color => settings.editorBackColor = color);
-        }
-
         // The tabs are in the same order as in the list
         private void SettingsNavigation_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -385,21 +423,6 @@ namespace Crypto_Notepad
             settings.statusPanelVisible = statusPanelVisibleCheckBox.Checked;
         }
 
-        private void StatusPanelBackColor_Click(object sender, EventArgs e)
-        {
-            SelectColor(settings.statusPanelBackColor, color => settings.statusPanelBackColor = color);
-        }
-
-        private void StatusPanelFontColor_Click(object sender, EventArgs e)
-        {
-            SelectColor(settings.statusPanelFontColor, color => settings.statusPanelFontColor = color);
-        }
-
-        private void ToolbarBackColor_Click(object sender, EventArgs e)
-        {
-            SelectColor(settings.toolbarBackColor, color => settings.toolbarBackColor = color);
-        }
-
         private void ToolbarBorderCheckBox_Click(object sender, EventArgs e)
         {
             MainForm main = Owner as MainForm;
@@ -412,16 +435,6 @@ namespace Crypto_Notepad
                 main.toolbarPanel.BorderStyle = BorderStyle.None;
             }
             settings.toolbarBorder = toolbarBorderCheckBox.Checked;
-        }
-
-        private void SearchBackColor_Click(object sender, EventArgs e)
-        {
-            SelectColor(settings.searchPanelBackColor, color => settings.searchPanelBackColor = color);
-        }
-
-        private void SearchFontColor_Click(object sender, EventArgs e)
-        {
-            SelectColor(settings.searchPanelForeColor, color => settings.searchPanelForeColor = color);
         }
 
         private void MainMenuCheckBox_Click(object sender, EventArgs e)
@@ -511,11 +524,64 @@ namespace Crypto_Notepad
 
         private void ThemeComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            Theme selected = Theme.GetAll(settings).FirstOrDefault(theme => theme.Name == themeComboBox.Text);
-            if (selected != null && selected.Name != Theme.GetCurrent(settings).Name)
+            string name = themeComboBox.SelectedItem as string;
+            if (name != null && name != settings.theme)
             {
-                selected.Select(settings);
-                ApplyColors();
+                Theme.Select(settings, name);
+                UpdateTheme();
+            }
+        }
+
+        private void NewThemeButton_Click(object sender, EventArgs e)
+        {
+            string name = ThemeNameForm.GetName(this, "New theme", Theme.GetFreeName(settings), null);
+            if (name != null)
+            {
+                Theme.Add(settings, name);
+                UpdateTheme();
+            }
+        }
+
+        private void RenameThemeButton_Click(object sender, EventArgs e)
+        {
+            string name = ThemeNameForm.GetName(this, "Rename theme", settings.theme, settings.theme);
+            if (name != null)
+            {
+                Theme.Rename(settings, name);
+                ShowTheme();
+            }
+        }
+
+        private void DeleteThemeButton_Click(object sender, EventArgs e)
+        {
+            using (new CenterWinDialog(this))
+            {
+                if (MsgBox.Show(this, "Delete the theme \"" + settings.theme + "\"?", PublicVar.appName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                {
+                    return;
+                }
+            }
+            Theme.Delete(settings);
+            UpdateTheme();
+        }
+
+        private void ColorButton_Click(object sender, EventArgs e)
+        {
+            using (new CenterWinDialog(this))
+            {
+                if (!Theme.GetCurrent(settings).IsCustom && !Theme.CanAdd(settings))
+                {
+                    MsgBox.Show(this, "The standard themes can't be changed, and you already have " + Theme.MaxCustomCount + " themes of your own.\n\nSelect one of them to change its colors, or delete one.",
+                        PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+                ColorButton button = (ColorButton)sender;
+                colorDialog.Color = button.BackColor;
+                if (colorDialog.ShowDialog() == DialogResult.OK)
+                {
+                    Theme.SetColor(settings, (ThemeColor)button.Tag, colorDialog.Color);
+                    UpdateTheme();
+                }
             }
         }
 
@@ -553,7 +619,7 @@ namespace Crypto_Notepad
                 PublicVar.messageBoxCenterParent = true;
                 using (new CenterWinDialog(this))
                 {
-                    MessageBox.Show(this, "The app can't be hidden from screenshots on this computer.", PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MsgBox.Show(this, "The app can't be hidden from screenshots on this computer.", PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }

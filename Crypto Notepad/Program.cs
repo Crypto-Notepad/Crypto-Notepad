@@ -23,6 +23,8 @@ namespace Crypto_Notepad
             Application.SetCompatibleTextRenderingDefault(false);
             Methods.WarnIfDotNetOutdated();
             Settings settings = Settings.Default;
+            Theme.Upgrade(settings);
+            WindowTheme.Load(settings);
             using (Mutex mutex = new Mutex(true, PublicVar.appName, out bool createdNew))
             {
                 if (!settings.singleInstance)

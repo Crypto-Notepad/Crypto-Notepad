@@ -133,11 +133,36 @@
     <Compile Include="External Libraries\AppUpdate.cs" />
     <Compile Include="External Libraries\RandomPassword.cs" />
     <Compile Include="External Libraries\Theme.cs" />
+    <Compile Include="External Libraries\ThemeRenderers.cs" />
+    <Compile Include="External Libraries\WindowTheme.cs" />
+    <Compile Include="External Libraries\ThemeToolTip.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="External Libraries\BorderPainter.cs" />
+    <Compile Include="External Libraries\MsgBox.cs" />
+    <Compile Include="External Libraries\ColorButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="External Libraries\ThemeComboBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Forms\UpdateForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Forms\UpdateForm.Designer.cs">
       <DependentUpon>UpdateForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\MessageForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\MessageForm.Designer.cs">
+      <DependentUpon>MessageForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ThemeNameForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ThemeNameForm.Designer.cs">
+      <DependentUpon>ThemeNameForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Forms\FileChangedForm.cs">
       <SubType>Form</SubType>

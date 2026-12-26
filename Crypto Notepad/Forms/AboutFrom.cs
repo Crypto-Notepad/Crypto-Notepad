@@ -91,13 +91,6 @@ namespace Crypto_Notepad
             }
         }
 
-        private void AboutToolTip_Draw(object sender, DrawToolTipEventArgs e)
-        {
-            e.DrawBackground();
-            e.DrawBorder();
-            e.DrawText();
-        }
-
         private void appVersionLabel_MouseEnter(object sender, EventArgs e)
         {
             aboutToolTip.AutoPopDelay = 5000;
