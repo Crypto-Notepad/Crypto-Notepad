@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -33,11 +34,39 @@ namespace Crypto_Notepad
         int findPos = 0;
         int caretPos;
         FormWindowState currentWindowState;
+        readonly int currentProcessId = Process.GetCurrentProcess().Id;
+        uint lastActivityTime = unchecked((uint)Environment.TickCount);
+        bool lockInProgress;
+        bool lockPending; // the file will be locked when the open window or operation is finished
+        string lockPendingFilePath;
+        bool textHidden;
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct LASTINPUTINFO
+        {
+            public uint cbSize;
+            public uint dwTime;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern bool GetLastInputInfo(ref LASTINPUTINFO info);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr window, out int processId);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsWindowEnabled(IntPtr window);
+
         public MainForm()
         {
             InitializeComponent();
             richTextBox.DragDrop += new DragEventHandler(RichTextBox_DragDrop);
             richTextBox.AllowDrop = true;
+            SystemEvents.SessionSwitch += SystemEvents_SessionSwitch;
+            SystemEvents.PowerModeChanged += SystemEvents_PowerModeChanged;
         }
 
         protected override void WndProc(ref Message m)
@@ -727,8 +756,91 @@ namespace Crypto_Notepad
 
         private void LockTimer_Tick(object sender, EventArgs e)
         {
-            lockTimer.Enabled = false;
-            LockMainMenu_Click(this, new EventArgs());
+            long timeout = GetLockTimeout() * 60000L;
+            // Checked first, because after sleep the last input is the one that woke up the computer
+            bool timeoutExpired = timeout > 0 && unchecked((uint)Environment.TickCount - lastActivityTime) >= timeout;
+            GetWindowThreadProcessId(GetForegroundWindow(), out int activeProcessId);
+            if (activeProcessId == currentProcessId)
+            {
+                LASTINPUTINFO info = new LASTINPUTINFO { cbSize = (uint)Marshal.SizeOf(typeof(LASTINPUTINFO)) };
+                if (GetLastInputInfo(ref info))
+                {
+                    lastActivityTime = info.dwTime;
+                }
+            }
+            if (timeoutExpired || lockPending)
+            {
+                LockAutomatically();
+            }
+        }
+
+        // 0 if the file must not be locked because of inactivity
+        private int GetLockTimeout()
+        {
+            return int.TryParse(settings.lockTimeout, out int minutes) && minutes > 0 ? minutes : 0;
+        }
+
+        private void SystemEvents_SessionSwitch(object sender, SessionSwitchEventArgs e)
+        {
+            if (e.Reason == SessionSwitchReason.SessionLock && (settings.autoLock || GetLockTimeout() > 0))
+            {
+                LockAutomatically();
+            }
+        }
+
+        private void SystemEvents_PowerModeChanged(object sender, PowerModeChangedEventArgs e)
+        {
+            if (e.Mode == PowerModes.Suspend && (settings.autoLock || GetLockTimeout() > 0))
+            {
+                LockAutomatically();
+            }
+        }
+
+        private void LockAutomatically()
+        {
+            if (lockInProgress)
+            {
+                return;
+            }
+            bool otherFileOpened = lockPending && lockPendingFilePath != filePath;
+            if (string.IsNullOrEmpty(PublicVar.password.Get()) || otherFileOpened)
+            {
+                lockPending = false;
+                ShowHiddenText();
+                return;
+            }
+            if (richTextBox.Visible)
+            {
+                richTextBox.Visible = false;
+                textHidden = true;
+            }
+            // The text must not disappear while a window that can use it is open, or while another file is being opened
+            lockPending = !IsWindowEnabled(Handle) || !mainMenu.Enabled;
+            lockPendingFilePath = filePath;
+            if (lockPending)
+            {
+                return;
+            }
+            lockInProgress = true;
+            if (LockFile())
+            {
+                textHidden = false;
+            }
+            else
+            {
+                lastActivityTime = unchecked((uint)Environment.TickCount);
+                ShowHiddenText();
+            }
+            lockInProgress = false;
+        }
+
+        private void ShowHiddenText()
+        {
+            if (textHidden)
+            {
+                textHidden = false;
+                richTextBox.Visible = true;
+            }
         }
 
         private async Task UnlockFile()
@@ -1146,16 +1258,6 @@ namespace Crypto_Notepad
             {
                 richTextBox.Modified = true;
             }
-            lockTimer.Enabled = false;
-        }
-
-        private void MainForm_Deactivate(object sender, EventArgs e)
-        {
-            if (!string.IsNullOrEmpty(settings.lockTimeout) & settings.lockTimeout != "0" & !string.IsNullOrEmpty(PublicVar.password.Get()))
-            {
-                lockTimer.Interval = int.Parse(settings.lockTimeout) * 60000;
-                lockTimer.Enabled = true;
-            }
         }
 
         private void MainWindow_FormClosing(object sender, FormClosingEventArgs e)
@@ -1195,7 +1297,12 @@ namespace Crypto_Notepad
             {
                 return true;
             }
-            if (richTextBox.Modified && !SaveBeforeLock())
+            return LockFile();
+        }
+
+        private bool LockFile()
+        {
+            if ((richTextBox.Modified || PublicVar.passwordChanged) && !SaveBeforeLock())
             {
                 return false;
             }
@@ -1375,6 +1482,8 @@ namespace Crypto_Notepad
 
         private void MainForm_FormClosed(object sender, FormClosedEventArgs e)
         {
+            SystemEvents.SessionSwitch -= SystemEvents_SessionSwitch;
+            SystemEvents.PowerModeChanged -= SystemEvents_PowerModeChanged;
             if (settings.clearClipboardAtClose && !ClipboardHelper.TryClear() && e.CloseReason != CloseReason.WindowsShutDown)
             {
                 MessageBox.Show("The clipboard is not cleared, because it is being used by another program.", PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Warning);

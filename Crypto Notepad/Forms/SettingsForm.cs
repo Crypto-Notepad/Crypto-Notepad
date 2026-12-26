@@ -257,12 +257,6 @@ namespace Crypto_Notepad
             {
                 settings.lockTimeout = lockTimeoutTextBox.Text;
             }
-
-            if (string.IsNullOrEmpty(lockTimeoutTextBox.Text) | lockTimeoutTextBox.Text == "0")
-            {
-                MainForm main = Owner as MainForm;
-                main.lockTimer.Enabled = false;
-            }
         }
 
         private void SendToCheckBox_Click(object sender, EventArgs e)
