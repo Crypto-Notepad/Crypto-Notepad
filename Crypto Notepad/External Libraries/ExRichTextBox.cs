@@ -98,22 +98,47 @@ namespace Crypto_Notepad
 
         private void SetTabStop(float points)
         {
+            // The standard tab width is kept if the system doesn't support changing it
+            if (TryUseTextDocument(document => document.DefaultTabStop = points))
+            {
+                Invalidate();
+            }
+        }
+
+        /// <summary>
+        /// The same as the number of Lines, but without copying the whole text. Doesn't depend on the word wrap
+        /// </summary>
+        public int GetLineCount()
+        {
+            int count = 0;
+            bool success = TryUseTextDocument(document =>
+            {
+                const int tomParagraph = 4;
+                dynamic end = document.Range(int.MaxValue - 1, int.MaxValue - 1);
+                count = end.GetIndex(tomParagraph);
+                Marshal.ReleaseComObject(end);
+            });
+            return success && count > 0 ? count : Math.Max(Lines.Length, 1);
+        }
+
+        // The interface ITextDocument of the control
+        private bool TryUseTextDocument(Action<dynamic> action)
+        {
             SendMessage(Handle, EM_GETOLEINTERFACE, IntPtr.Zero, out IntPtr pointer);
             if (pointer == IntPtr.Zero)
             {
-                return;
+                return false;
             }
             object document = Marshal.GetObjectForIUnknown(pointer);
             Marshal.Release(pointer);
             try
             {
-                // ITextDocument.DefaultTabStop
-                ((dynamic)document).DefaultTabStop = points;
-                Invalidate();
+                action(document);
+                return true;
             }
             catch (Exception)
             {
-                // Keep the standard tab width if the system doesn't support changing it
+                return false;
             }
             finally
             {

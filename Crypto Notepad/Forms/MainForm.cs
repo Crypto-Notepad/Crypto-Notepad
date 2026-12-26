@@ -713,12 +713,7 @@ namespace Crypto_Notepad
             {
                 if (statusPanelLinesLabel.Visible)
                 {
-                    int linesCount = richTextBox.Lines.Length;
-                    if (linesCount == 0)
-                    {
-                        linesCount = 1;
-                    }
-                    statusPanelLinesLabel.Text = "Lines: " + linesCount;
+                    statusPanelLinesLabel.Text = "Lines: " + richTextBox.GetLineCount();
                 }
                 if (statusPanelLengthLabel.Visible)
                 {
@@ -1670,7 +1665,11 @@ namespace Crypto_Notepad
 
         private void RichTextBox_TextChanged(object sender, EventArgs e)
         {
-           statusPanelTimer.Start();
+            // The lines of a big text are counted when the typing stops
+            const int bigTextLength = 200000;
+            statusPanelTimer.Stop();
+            statusPanelTimer.Interval = richTextBox.TextLength > bigTextLength ? 300 : 1;
+            statusPanelTimer.Start();
             if (richTextBox.Modified)
             {
                 if (!Text.Contains("*"))
