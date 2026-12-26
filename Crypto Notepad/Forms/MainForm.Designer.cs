@@ -93,7 +93,7 @@
             this.openFileDialog = new System.Windows.Forms.OpenFileDialog();
             this.saveFileDialog = new System.Windows.Forms.SaveFileDialog();
             this.searchPanel = new System.Windows.Forms.TableLayoutPanel();
-            this.searchTextBox = new System.Windows.Forms.TextBox();
+            this.searchTextBox = new Crypto_Notepad.PrivateTextBox();
             this.searchWholeWordCheckBox = new System.Windows.Forms.CheckBox();
             this.searchCaseSensitiveCheckBox = new System.Windows.Forms.CheckBox();
             this.searchCloseButton = new System.Windows.Forms.Label();
@@ -1518,7 +1518,7 @@
         protected internal System.Windows.Forms.ToolStripMenuItem insertMainMenu;
         protected internal System.Windows.Forms.StatusStrip statusPanel;
         protected internal System.Windows.Forms.ToolStripStatusLabel statusPanelLabel;
-        protected internal System.Windows.Forms.TextBox searchTextBox;
+        protected internal Crypto_Notepad.PrivateTextBox searchTextBox;
         protected internal System.Windows.Forms.CheckBox searchCaseSensitiveCheckBox;
         protected internal System.Windows.Forms.CheckBox searchWholeWordCheckBox;
         protected internal System.Windows.Forms.TableLayoutPanel searchPanel;

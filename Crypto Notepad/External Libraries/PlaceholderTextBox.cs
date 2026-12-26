@@ -3,7 +3,7 @@ using System.ComponentModel;
 
 namespace System.Windows.Forms
 {
-    public class PlaceholderTextBox : TextBox
+    public class PlaceholderTextBox : Crypto_Notepad.PrivateTextBox
     {
         #region Fields
 
