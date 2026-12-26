@@ -65,6 +65,37 @@ namespace Crypto_Notepad
             }
         }
 
+        // Changing the font is not a change of the text
+        public override Font Font
+        {
+            get
+            {
+                return base.Font;
+            }
+            set
+            {
+                const int tomSuspend = -9999995, tomResume = -9999994;
+                bool modified = IsHandleCreated && Modified;
+                bool undoSuspended = IsHandleCreated && TryUseTextDocument(document => document.Undo(tomSuspend));
+                base.Font = value;
+                if (undoSuspended)
+                {
+                    TryUseTextDocument(document => document.Undo(tomResume));
+                }
+                if (IsHandleCreated)
+                {
+                    Modified = modified;
+                }
+            }
+        }
+
+        protected override void OnDpiChangedAfterParent(EventArgs e)
+        {
+            base.OnDpiChangedAfterParent(e);
+            RestoreTabStop();
+            BeginInvoke(new Action(RestoreTabStop)); // the control may still use the old scaling now
+        }
+
         protected override void OnFontChanged(EventArgs e)
         {
             base.OnFontChanged(e);
@@ -91,20 +122,27 @@ namespace Crypto_Notepad
         private float GetTabStop()
         {
             const int count = 100;
-            // The control draws the font at a whole number of pixels
-            float fontSize = (float)Math.Round(Font.SizeInPoints * DeviceDpi / 72);
-            using (Font font = new Font(Font.FontFamily, fontSize, Font.Style, GraphicsUnit.Pixel, Font.GdiCharSet))
             using (Graphics graphics = CreateGraphics())
             {
-                int width = TextRenderer.MeasureText(graphics, new string('0', count), font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding).Width;
-                return tabWidth * width / (float)count * 72 / DeviceDpi;
+                // The control draws the font at a whole number of pixels
+                float fontSize = (float)Math.Round(Font.SizeInPoints * HighDpi.SystemDpi / 72);
+                using (Font font = new Font(Font.FontFamily, fontSize, Font.Style, GraphicsUnit.Pixel, Font.GdiCharSet))
+                {
+                    int width = TextRenderer.MeasureText(graphics, new string('0', count), font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding).Width;
+                    return tabWidth * width / (float)count * 72 / DeviceDpi;
+                }
             }
         }
 
         private void SetTabStop(float points)
         {
             // The standard tab width is kept if the system doesn't support changing it
-            if (TryUseTextDocument(document => document.DefaultTabStop = points))
+            if (TryUseTextDocument(document =>
+            {
+                // The same number of points is ignored even if the scaling of the display was changed
+                document.DefaultTabStop = points + 1;
+                document.DefaultTabStop = points;
+            }))
             {
                 Invalidate();
             }

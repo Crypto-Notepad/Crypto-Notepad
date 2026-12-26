@@ -32,17 +32,17 @@
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(EnterPasswordForm));
             this.okButton = new System.Windows.Forms.Button();
             this.mainPanel = new System.Windows.Forms.Panel();
-            this.lockPictureBox = new System.Windows.Forms.PictureBox();
+            this.lockPictureBox = new Crypto_Notepad.ScaledPictureBox();
             this.fileNameLabel = new System.Windows.Forms.Label();
             this.keyTextBox = new System.Windows.Forms.PlaceholderTextBox();
             this.confirmKeyTextBox = new System.Windows.Forms.PlaceholderTextBox();
-            this.showKeyPictureBox = new System.Windows.Forms.PictureBox();
+            this.showKeyPictureBox = new Crypto_Notepad.ScaledPictureBox();
             this.keyFileTextBox = new System.Windows.Forms.PlaceholderTextBox();
             this.selectKeyFileButton = new System.Windows.Forms.Button();
             this.clearKeyFileButton = new System.Windows.Forms.Button();
             this.statusLabel = new System.Windows.Forms.Label();
             this.enterKeyFormToolTip = new System.Windows.Forms.ToolTip(this.components);
-            this.passwordGeneratorButton = new System.Windows.Forms.Button();
+            this.passwordGeneratorButton = new Crypto_Notepad.ScaledButton();
             this.mainPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.lockPictureBox)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.showKeyPictureBox)).BeginInit();
@@ -95,7 +95,7 @@
             this.fileNameLabel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.fileNameLabel.Location = new System.Drawing.Point(61, 14);
             this.fileNameLabel.Name = "fileNameLabel";
-            this.fileNameLabel.Size = new System.Drawing.Size(221, 13);
+            this.fileNameLabel.Size = new System.Drawing.Size(221, 16);
             this.fileNameLabel.TabIndex = 6;
             this.fileNameLabel.Text = "File name";
             this.fileNameLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -203,8 +203,8 @@
             // 
             // EnterPasswordForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.ClientSize = new System.Drawing.Size(295, 160);
             this.Controls.Add(this.statusLabel);
             this.Controls.Add(this.passwordGeneratorButton);
@@ -231,10 +231,10 @@
 
         #endregion
         private System.Windows.Forms.Button okButton;
-        private System.Windows.Forms.PictureBox showKeyPictureBox;
+        private Crypto_Notepad.ScaledPictureBox showKeyPictureBox;
         private System.Windows.Forms.Panel mainPanel;
         private System.Windows.Forms.Label fileNameLabel;
-        private System.Windows.Forms.PictureBox lockPictureBox;
+        private Crypto_Notepad.ScaledPictureBox lockPictureBox;
         public System.Windows.Forms.PlaceholderTextBox keyTextBox;
         private System.Windows.Forms.PlaceholderTextBox confirmKeyTextBox;
         private System.Windows.Forms.PlaceholderTextBox keyFileTextBox;
@@ -242,6 +242,6 @@
         private System.Windows.Forms.Button clearKeyFileButton;
         private System.Windows.Forms.Label statusLabel;
         private System.Windows.Forms.ToolTip enterKeyFormToolTip;
-        private System.Windows.Forms.Button passwordGeneratorButton;
+        private Crypto_Notepad.ScaledButton passwordGeneratorButton;
     }
 }

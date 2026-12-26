@@ -109,19 +109,19 @@
             this.searchFindNextButton = new System.Windows.Forms.Label();
             this.toolbarPanel = new System.Windows.Forms.TableLayoutPanel();
             this.closeToolbarButton = new System.Windows.Forms.Label();
-            this.newToolbarButton = new System.Windows.Forms.PictureBox();
-            this.openToolbarButton = new System.Windows.Forms.PictureBox();
-            this.pasteToolbarButton = new System.Windows.Forms.PictureBox();
-            this.saveToolbarButton = new System.Windows.Forms.PictureBox();
-            this.copyToolbarButton = new System.Windows.Forms.PictureBox();
-            this.fileLocationToolbarButton = new System.Windows.Forms.PictureBox();
-            this.cutToolbarButton = new System.Windows.Forms.PictureBox();
-            this.deleteFileToolbarButton = new System.Windows.Forms.PictureBox();
-            this.tryToDecryptToolbarButton = new System.Windows.Forms.PictureBox();
-            this.changePasswordToolbarButton = new System.Windows.Forms.PictureBox();
-            this.lockToolbarButton = new System.Windows.Forms.PictureBox();
-            this.alwaysOnTopToolbarButton = new System.Windows.Forms.PictureBox();
-            this.settingsToolbarButton = new System.Windows.Forms.PictureBox();
+            this.newToolbarButton = new Crypto_Notepad.ScaledPictureBox();
+            this.openToolbarButton = new Crypto_Notepad.ScaledPictureBox();
+            this.pasteToolbarButton = new Crypto_Notepad.ScaledPictureBox();
+            this.saveToolbarButton = new Crypto_Notepad.ScaledPictureBox();
+            this.copyToolbarButton = new Crypto_Notepad.ScaledPictureBox();
+            this.fileLocationToolbarButton = new Crypto_Notepad.ScaledPictureBox();
+            this.cutToolbarButton = new Crypto_Notepad.ScaledPictureBox();
+            this.deleteFileToolbarButton = new Crypto_Notepad.ScaledPictureBox();
+            this.tryToDecryptToolbarButton = new Crypto_Notepad.ScaledPictureBox();
+            this.changePasswordToolbarButton = new Crypto_Notepad.ScaledPictureBox();
+            this.lockToolbarButton = new Crypto_Notepad.ScaledPictureBox();
+            this.alwaysOnTopToolbarButton = new Crypto_Notepad.ScaledPictureBox();
+            this.settingsToolbarButton = new Crypto_Notepad.ScaledPictureBox();
             this.statusPanel = new System.Windows.Forms.StatusStrip();
             this.statusPanelLabel = new System.Windows.Forms.ToolStripStatusLabel();
             this.statusPanelLengthLabel = new System.Windows.Forms.ToolStripStatusLabel();
@@ -144,7 +144,7 @@
             this.fileLockedCloseButton = new System.Windows.Forms.Button();
             this.fileLockedOkButton = new System.Windows.Forms.Button();
             this.fileLockedKeyTextBox = new System.Windows.Forms.PlaceholderTextBox();
-            this.fileLockedShowKey = new System.Windows.Forms.PictureBox();
+            this.fileLockedShowKey = new Crypto_Notepad.ScaledPictureBox();
             this.fileLockedLabel = new System.Windows.Forms.Label();
             this.toolTip = new System.Windows.Forms.ToolTip(this.components);
             this.richTextBoxPanel = new System.Windows.Forms.Panel();
@@ -759,8 +759,8 @@
             this.searchPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.searchPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 104F));
             this.searchPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 100F));
-            this.searchPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 66F));
-            this.searchPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 72F));
+            this.searchPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 68F));
+            this.searchPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 80F));
             this.searchPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 22F));
             this.searchPanel.Controls.Add(this.searchTextPanel, 0, 0);
             this.searchPanel.Controls.Add(this.searchCaseSensitiveCheckBox, 1, 0);
@@ -1009,7 +1009,7 @@
             this.newToolbarButton.Location = new System.Drawing.Point(3, 3);
             this.newToolbarButton.Name = "newToolbarButton";
             this.newToolbarButton.Size = new System.Drawing.Size(16, 16);
-            this.newToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
+            this.newToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.newToolbarButton.TabIndex = 15;
             this.newToolbarButton.TabStop = false;
             this.toolTip.SetToolTip(this.newToolbarButton, "New");
@@ -1023,7 +1023,7 @@
             this.openToolbarButton.Location = new System.Drawing.Point(27, 3);
             this.openToolbarButton.Name = "openToolbarButton";
             this.openToolbarButton.Size = new System.Drawing.Size(16, 16);
-            this.openToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
+            this.openToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.openToolbarButton.TabIndex = 15;
             this.openToolbarButton.TabStop = false;
             this.toolTip.SetToolTip(this.openToolbarButton, "Open");
@@ -1037,7 +1037,7 @@
             this.pasteToolbarButton.Location = new System.Drawing.Point(171, 3);
             this.pasteToolbarButton.Name = "pasteToolbarButton";
             this.pasteToolbarButton.Size = new System.Drawing.Size(16, 16);
-            this.pasteToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
+            this.pasteToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.pasteToolbarButton.TabIndex = 15;
             this.pasteToolbarButton.TabStop = false;
             this.toolTip.SetToolTip(this.pasteToolbarButton, "Paste");
@@ -1051,7 +1051,7 @@
             this.saveToolbarButton.Location = new System.Drawing.Point(51, 3);
             this.saveToolbarButton.Name = "saveToolbarButton";
             this.saveToolbarButton.Size = new System.Drawing.Size(16, 16);
-            this.saveToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
+            this.saveToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.saveToolbarButton.TabIndex = 15;
             this.saveToolbarButton.TabStop = false;
             this.toolTip.SetToolTip(this.saveToolbarButton, "Save");
@@ -1065,7 +1065,7 @@
             this.copyToolbarButton.Location = new System.Drawing.Point(147, 3);
             this.copyToolbarButton.Name = "copyToolbarButton";
             this.copyToolbarButton.Size = new System.Drawing.Size(16, 16);
-            this.copyToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
+            this.copyToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.copyToolbarButton.TabIndex = 15;
             this.copyToolbarButton.TabStop = false;
             this.toolTip.SetToolTip(this.copyToolbarButton, "Copy");
@@ -1079,7 +1079,7 @@
             this.fileLocationToolbarButton.Location = new System.Drawing.Point(75, 3);
             this.fileLocationToolbarButton.Name = "fileLocationToolbarButton";
             this.fileLocationToolbarButton.Size = new System.Drawing.Size(16, 16);
-            this.fileLocationToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
+            this.fileLocationToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.fileLocationToolbarButton.TabIndex = 15;
             this.fileLocationToolbarButton.TabStop = false;
             this.toolTip.SetToolTip(this.fileLocationToolbarButton, "Open file folder");
@@ -1093,7 +1093,7 @@
             this.cutToolbarButton.Location = new System.Drawing.Point(123, 3);
             this.cutToolbarButton.Name = "cutToolbarButton";
             this.cutToolbarButton.Size = new System.Drawing.Size(16, 16);
-            this.cutToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
+            this.cutToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.cutToolbarButton.TabIndex = 15;
             this.cutToolbarButton.TabStop = false;
             this.toolTip.SetToolTip(this.cutToolbarButton, "Cut");
@@ -1107,7 +1107,7 @@
             this.deleteFileToolbarButton.Location = new System.Drawing.Point(99, 3);
             this.deleteFileToolbarButton.Name = "deleteFileToolbarButton";
             this.deleteFileToolbarButton.Size = new System.Drawing.Size(16, 16);
-            this.deleteFileToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
+            this.deleteFileToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.deleteFileToolbarButton.TabIndex = 15;
             this.deleteFileToolbarButton.TabStop = false;
             this.toolTip.SetToolTip(this.deleteFileToolbarButton, "Delete file");
@@ -1120,7 +1120,7 @@
             this.tryToDecryptToolbarButton.Location = new System.Drawing.Point(195, 3);
             this.tryToDecryptToolbarButton.Name = "tryToDecryptToolbarButton";
             this.tryToDecryptToolbarButton.Size = new System.Drawing.Size(16, 16);
-            this.tryToDecryptToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
+            this.tryToDecryptToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.tryToDecryptToolbarButton.TabIndex = 18;
             this.tryToDecryptToolbarButton.TabStop = false;
             this.toolTip.SetToolTip(this.tryToDecryptToolbarButton, "Try to decrypt");
@@ -1134,7 +1134,7 @@
             this.changePasswordToolbarButton.Location = new System.Drawing.Point(219, 3);
             this.changePasswordToolbarButton.Name = "changePasswordToolbarButton";
             this.changePasswordToolbarButton.Size = new System.Drawing.Size(16, 16);
-            this.changePasswordToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
+            this.changePasswordToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.changePasswordToolbarButton.TabIndex = 15;
             this.changePasswordToolbarButton.TabStop = false;
             this.toolTip.SetToolTip(this.changePasswordToolbarButton, "Change password");
@@ -1148,7 +1148,7 @@
             this.lockToolbarButton.Location = new System.Drawing.Point(243, 3);
             this.lockToolbarButton.Name = "lockToolbarButton";
             this.lockToolbarButton.Size = new System.Drawing.Size(16, 16);
-            this.lockToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
+            this.lockToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.lockToolbarButton.TabIndex = 15;
             this.lockToolbarButton.TabStop = false;
             this.toolTip.SetToolTip(this.lockToolbarButton, "Lock");
@@ -1162,7 +1162,7 @@
             this.alwaysOnTopToolbarButton.Location = new System.Drawing.Point(267, 3);
             this.alwaysOnTopToolbarButton.Name = "alwaysOnTopToolbarButton";
             this.alwaysOnTopToolbarButton.Size = new System.Drawing.Size(16, 16);
-            this.alwaysOnTopToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
+            this.alwaysOnTopToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.alwaysOnTopToolbarButton.TabIndex = 15;
             this.alwaysOnTopToolbarButton.TabStop = false;
             this.toolTip.SetToolTip(this.alwaysOnTopToolbarButton, "Always on top");
@@ -1176,7 +1176,7 @@
             this.settingsToolbarButton.Location = new System.Drawing.Point(291, 3);
             this.settingsToolbarButton.Name = "settingsToolbarButton";
             this.settingsToolbarButton.Size = new System.Drawing.Size(16, 16);
-            this.settingsToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
+            this.settingsToolbarButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.settingsToolbarButton.TabIndex = 15;
             this.settingsToolbarButton.TabStop = false;
             this.toolTip.SetToolTip(this.settingsToolbarButton, "Settings");
@@ -1215,6 +1215,7 @@
             this.statusPanelLabel.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.statusPanelLabel.ImageTransparentColor = System.Drawing.SystemColors.Control;
             this.statusPanelLabel.LinkColor = System.Drawing.Color.SteelBlue;
+            this.statusPanelLabel.Margin = new System.Windows.Forms.Padding(0, 3, 0, 2);
             this.statusPanelLabel.Name = "statusPanelLabel";
             this.statusPanelLabel.Size = new System.Drawing.Size(43, 17);
             this.statusPanelLabel.Text = "Ready";
@@ -1272,6 +1273,7 @@
             this.statusPanelReadonlyLabel.BorderSides = System.Windows.Forms.ToolStripStatusLabelBorderSides.Right;
             this.statusPanelReadonlyLabel.BorderStyle = System.Windows.Forms.Border3DStyle.Etched;
             this.statusPanelReadonlyLabel.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            this.statusPanelReadonlyLabel.Margin = new System.Windows.Forms.Padding(0, 3, 0, 2);
             this.statusPanelReadonlyLabel.Name = "statusPanelReadonlyLabel";
             this.statusPanelReadonlyLabel.Padding = new System.Windows.Forms.Padding(5, 0, 0, 0);
             this.statusPanelReadonlyLabel.Size = new System.Drawing.Size(64, 17);
@@ -1282,6 +1284,7 @@
             this.statusPanelWordwrapLabel.BorderSides = System.Windows.Forms.ToolStripStatusLabelBorderSides.Right;
             this.statusPanelWordwrapLabel.BorderStyle = System.Windows.Forms.Border3DStyle.Etched;
             this.statusPanelWordwrapLabel.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            this.statusPanelWordwrapLabel.Margin = new System.Windows.Forms.Padding(0, 3, 0, 2);
             this.statusPanelWordwrapLabel.Name = "statusPanelWordwrapLabel";
             this.statusPanelWordwrapLabel.Padding = new System.Windows.Forms.Padding(5, 0, 0, 0);
             this.statusPanelWordwrapLabel.Size = new System.Drawing.Size(76, 17);
@@ -1292,6 +1295,7 @@
             this.statusPanelPasteboardLabel.BorderSides = System.Windows.Forms.ToolStripStatusLabelBorderSides.Right;
             this.statusPanelPasteboardLabel.BorderStyle = System.Windows.Forms.Border3DStyle.Etched;
             this.statusPanelPasteboardLabel.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            this.statusPanelPasteboardLabel.Margin = new System.Windows.Forms.Padding(0, 3, 0, 2);
             this.statusPanelPasteboardLabel.Name = "statusPanelPasteboardLabel";
             this.statusPanelPasteboardLabel.Padding = new System.Windows.Forms.Padding(5, 0, 0, 0);
             this.statusPanelPasteboardLabel.Size = new System.Drawing.Size(76, 17);
@@ -1523,8 +1527,8 @@
             // 
             // MainForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.Color.White;
             this.ClientSize = new System.Drawing.Size(593, 365);
             this.Controls.Add(this.richTextBoxPanel);
@@ -1628,16 +1632,16 @@
         protected internal System.Windows.Forms.ToolStripMenuItem findNextMainMenu;
         protected internal System.Windows.Forms.ToolStripMenuItem findPreviousMainMenu;
         protected internal System.Windows.Forms.ToolStripMenuItem replaceMainMenu;
-        protected internal System.Windows.Forms.PictureBox openToolbarButton;
-        protected internal System.Windows.Forms.PictureBox saveToolbarButton;
-        protected internal System.Windows.Forms.PictureBox fileLocationToolbarButton;
-        protected internal System.Windows.Forms.PictureBox deleteFileToolbarButton;
-        protected internal System.Windows.Forms.PictureBox cutToolbarButton;
-        protected internal System.Windows.Forms.PictureBox copyToolbarButton;
-        protected internal System.Windows.Forms.PictureBox pasteToolbarButton;
-        protected internal System.Windows.Forms.PictureBox changePasswordToolbarButton;
-        protected internal System.Windows.Forms.PictureBox settingsToolbarButton;
-        protected internal System.Windows.Forms.PictureBox lockToolbarButton;
+        protected internal Crypto_Notepad.ScaledPictureBox openToolbarButton;
+        protected internal Crypto_Notepad.ScaledPictureBox saveToolbarButton;
+        protected internal Crypto_Notepad.ScaledPictureBox fileLocationToolbarButton;
+        protected internal Crypto_Notepad.ScaledPictureBox deleteFileToolbarButton;
+        protected internal Crypto_Notepad.ScaledPictureBox cutToolbarButton;
+        protected internal Crypto_Notepad.ScaledPictureBox copyToolbarButton;
+        protected internal Crypto_Notepad.ScaledPictureBox pasteToolbarButton;
+        protected internal Crypto_Notepad.ScaledPictureBox changePasswordToolbarButton;
+        protected internal Crypto_Notepad.ScaledPictureBox settingsToolbarButton;
+        protected internal Crypto_Notepad.ScaledPictureBox lockToolbarButton;
         protected internal System.Windows.Forms.ToolStripMenuItem lockMainMenu;
         protected internal System.Windows.Forms.ToolStripSeparator mainMenuSeparator8;
         protected internal System.Windows.Forms.ToolStripMenuItem redoMainMenu;
@@ -1663,11 +1667,11 @@
         protected internal System.Windows.Forms.NotifyIcon trayIcon;
         protected internal System.Windows.Forms.Panel fileLockedPanel;
         protected internal System.Windows.Forms.Label fileLockedLabel;
-        protected internal System.Windows.Forms.PictureBox fileLockedShowKey;
+        protected internal Crypto_Notepad.ScaledPictureBox fileLockedShowKey;
         protected internal System.Windows.Forms.Button fileLockedOkButton;
         protected internal System.Windows.Forms.Button fileLockedCloseButton;
         protected internal System.Windows.Forms.ToolStripMenuItem alwaysOnTopMainMenu;
-        protected internal System.Windows.Forms.PictureBox alwaysOnTopToolbarButton;
+        protected internal Crypto_Notepad.ScaledPictureBox alwaysOnTopToolbarButton;
         protected internal System.Windows.Forms.ToolTip toolTip;
         protected internal System.Windows.Forms.ContextMenuStrip trayMenu;
         protected internal System.Windows.Forms.ToolStripMenuItem showWindowTrayMenu;
@@ -1684,7 +1688,7 @@
         protected internal System.Windows.Forms.ToolStripStatusLabel statusPanelModifiedLabel;
         protected internal System.Windows.Forms.ToolStripStatusLabel statusPanelSizeLabel;
         protected internal System.Windows.Forms.ToolStripMenuItem passwordGeneratorMainMenu;
-        protected internal System.Windows.Forms.PictureBox newToolbarButton;
+        protected internal Crypto_Notepad.ScaledPictureBox newToolbarButton;
         protected internal System.Windows.Forms.ToolStripMenuItem newMainMenu;
         protected internal System.Windows.Forms.ToolStripMenuItem fileMainMenu;
         protected internal System.Windows.Forms.Timer lockTimer;
@@ -1695,7 +1699,7 @@
         private System.Windows.Forms.Timer clipboardTimer;
         private System.Windows.Forms.ToolStripMenuItem clearClipboardMainMenu;
         private System.Windows.Forms.ToolStripMenuItem tryToDecryptMainMenu;
-        private System.Windows.Forms.PictureBox tryToDecryptToolbarButton;
+        private Crypto_Notepad.ScaledPictureBox tryToDecryptToolbarButton;
         private System.Windows.Forms.ToolStripMenuItem settingsToolStripMenuItem;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
         private System.Windows.Forms.ToolStripMenuItem resetWindowLocationTrayMenu;

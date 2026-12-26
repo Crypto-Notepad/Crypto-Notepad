@@ -18,6 +18,9 @@ namespace Crypto_Notepad
         [STAThread]
         static void Main()
         {
+            HighDpi.Enable();
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
             Methods.WarnIfDotNetOutdated();
             Settings settings = Settings.Default;
             using (Mutex mutex = new Mutex(true, PublicVar.appName, out bool createdNew))
@@ -28,8 +31,6 @@ namespace Crypto_Notepad
                 }
                 if (createdNew)
                 {
-                    Application.EnableVisualStyles();
-                    Application.SetCompatibleTextRenderingDefault(false);
                     Application.Run(new MainForm());
                 }
                 else
@@ -40,8 +41,6 @@ namespace Crypto_Notepad
                     MessageBoxDefaultButton.Button2, MessageBoxOptions.DefaultDesktopOnly);
                     if (dialogResult == DialogResult.Yes)
                     {
-                        Application.EnableVisualStyles();
-                        Application.SetCompatibleTextRenderingDefault(false);
                         Application.Run(new MainForm());
                     }
                     if (dialogResult == DialogResult.No)

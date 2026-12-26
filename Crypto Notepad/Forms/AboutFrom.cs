@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace Crypto_Notepad
 {
-    public partial class AboutFrom : Form
+    public partial class AboutFrom : ScaledForm
     {
         private Random rnd = new Random();
         public AboutFrom()

@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace Crypto_Notepad
 {
-    public partial class SettingsForm : Form
+    public partial class SettingsForm : ScaledForm
     {
         Properties.Settings settings = Properties.Settings.Default;
         readonly string initialPasswordIterations = Properties.Settings.Default.PasswordIterations;
@@ -330,9 +330,9 @@ namespace Crypto_Notepad
                 if (fontDialog.ShowDialog() == DialogResult.OK)
                 {
                     MainForm main = Owner as MainForm;
-                    main.richTextBox.Font = fontDialog.Font;
-                    main.UpdateEditorPadding();
                     settings.editorFont = fontDialog.Font;
+                    main.UpdateEditorPadding();
+                    main.UpdateEditorFont();
                     editorFontLabel.Text = settings.editorFont.Name.ToString() + " " + settings.editorFont.Size.ToString();
                 }
             }
@@ -365,9 +365,9 @@ namespace Crypto_Notepad
         private void FontDialog_Apply(object sender, EventArgs e)
         {
             MainForm main = Owner as MainForm;
-            main.richTextBox.Font = fontDialog.Font;
-            main.UpdateEditorPadding();
             settings.editorFont = fontDialog.Font;
+            main.UpdateEditorPadding();
+            main.UpdateEditorFont();
         }
 
         private void StatusPanelVisibleCheckBox_Click(object sender, EventArgs e)
