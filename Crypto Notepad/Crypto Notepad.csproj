@@ -132,6 +132,7 @@
     <Compile Include="External Libraries\AES.cs" />
     <Compile Include="External Libraries\AppUpdate.cs" />
     <Compile Include="External Libraries\RandomPassword.cs" />
+    <Compile Include="External Libraries\Theme.cs" />
     <Compile Include="Forms\UpdateForm.cs">
       <SubType>Form</SubType>
     </Compile>
