@@ -32,8 +32,6 @@ namespace Crypto_Notepad
 
         private void LoadSettings()
         {
-            editorFontColor.BackColor = settings.editorForeColor;
-            editorBackColor.BackColor = settings.editorBackColor;
             editorInsertKeyComboBox.Text = settings.insertKey;
             if (settings.clipboardClearTime != "")
             {
@@ -68,16 +66,11 @@ namespace Crypto_Notepad
             openLastFileCheckBox.Checked = settings.openLastFile;
             hideFromScreenshotsCheckBox.Checked = settings.hideFromScreenshots;
             rememberKeyFileCheckBox.Checked = settings.rememberKeyFile;
-            searchBackColor.BackColor = settings.searchPanelBackColor;
-            searchFontColor.BackColor = settings.searchPanelForeColor;
             searchBorderComboBox.Text = settings.searchPanelBorder;
-            toolbarBackColor.BackColor = settings.toolbarBackColor;
             toolbarBorderCheckBox.Checked = settings.toolbarBorder;
             toolbarVisibleCheckBox.Checked = settings.toolbarVisible;
             toolbarOldIconsCheckBox.Checked = settings.oldToolbarIcons;
             toolbarCloseButtonCheckBox.Checked = settings.toolbarCloseButton;
-            statusPanelBackColor.BackColor = settings.statusPanelBackColor;
-            statusPanelFontColor.BackColor = settings.statusPanelFontColor;
             statusPanelVisibleCheckBox.Checked = settings.statusPanelVisible;
             statusPanelLengthCheckBox.Checked = settings.statusPanelLength;
             statusPanelLinesCheckBox.Checked = settings.statusPanelLines;
@@ -88,6 +81,46 @@ namespace Crypto_Notepad
             statusPanelPasteboardCheckBox.Checked = settings.statusPanelPasteboard;
             statusPanelClipboardCheckBox.Checked = settings.statusPanelClipboard;
             encryptionHintLabel.Visible = settings.encryptionHint;
+            ShowColors();
+        }
+
+        private void ShowColors()
+        {
+            editorFontColor.BackColor = settings.editorForeColor;
+            editorBackColor.BackColor = settings.editorBackColor;
+            searchBackColor.BackColor = settings.searchPanelBackColor;
+            searchFontColor.BackColor = settings.searchPanelForeColor;
+            toolbarBackColor.BackColor = settings.toolbarBackColor;
+            statusPanelBackColor.BackColor = settings.statusPanelBackColor;
+            statusPanelFontColor.BackColor = settings.statusPanelFontColor;
+            string[] themes = Theme.GetAll(settings).Select(theme => theme.Name).ToArray();
+            if (themes.Length != themeComboBox.Items.Count)
+            {
+                themeComboBox.Items.Clear();
+                themeComboBox.Items.AddRange(themes);
+            }
+            themeComboBox.Text = Theme.GetCurrent(settings).Name;
+        }
+
+        private void ApplyColors()
+        {
+            MainForm main = Owner as MainForm;
+            main.ApplyColors();
+            main.UpdateEditorPadding();
+            ShowColors();
+        }
+
+        private void SelectColor(Color current, Action<Color> save)
+        {
+            colorDialog.Color = current;
+            using (new CenterWinDialog(this))
+            {
+                if (colorDialog.ShowDialog() == DialogResult.OK)
+                {
+                    save(colorDialog.Color);
+                    ApplyColors();
+                }
+            }
         }
         #endregion
 
@@ -165,33 +198,11 @@ namespace Crypto_Notepad
         }
         private void EditorFontColor_Click(object sender, EventArgs e)
         {
-            colorDialog.Color = editorFontColor.BackColor;
-            using (new CenterWinDialog(this))
-            {
-                if (colorDialog.ShowDialog() == DialogResult.OK)
-                {
-                    MainForm main = Owner as MainForm;
-                    main.richTextBox.ForeColor = colorDialog.Color;
-                    main.UpdateEditorPadding();
-                    settings.editorForeColor = colorDialog.Color;
-                    editorFontColor.BackColor = colorDialog.Color;
-                }
-            }
+            SelectColor(settings.editorForeColor, color => settings.editorForeColor = color);
         }
         private void EditorBackColor_Click(object sender, EventArgs e)
         {
-            colorDialog.Color = editorBackColor.BackColor;
-            using (new CenterWinDialog(this))
-            {
-                if (colorDialog.ShowDialog() == DialogResult.OK)
-                {
-                    MainForm main = Owner as MainForm;
-                    main.richTextBox.BackColor = colorDialog.Color;
-                    main.BackColor = colorDialog.Color;
-                    settings.editorBackColor = colorDialog.Color;
-                    editorBackColor.BackColor = colorDialog.Color;
-                }
-            }
+            SelectColor(settings.editorBackColor, color => settings.editorBackColor = color);
         }
 
         // The tabs are in the same order as in the list
@@ -376,48 +387,17 @@ namespace Crypto_Notepad
 
         private void StatusPanelBackColor_Click(object sender, EventArgs e)
         {
-            colorDialog.Color = statusPanelBackColor.BackColor;
-            using (new CenterWinDialog(this))
-            {
-                if (colorDialog.ShowDialog() == DialogResult.OK)
-                {
-                    MainForm main = Owner as MainForm;
-                    main.statusPanel.BackColor = colorDialog.Color;
-                    statusPanelBackColor.BackColor = colorDialog.Color;
-                    settings.statusPanelBackColor = colorDialog.Color;
-                }
-            }
+            SelectColor(settings.statusPanelBackColor, color => settings.statusPanelBackColor = color);
         }
 
         private void StatusPanelFontColor_Click(object sender, EventArgs e)
         {
-            colorDialog.Color = statusPanelFontColor.BackColor;
-            using (new CenterWinDialog(this))
-            {
-                if (colorDialog.ShowDialog() == DialogResult.OK)
-                {
-                    MainForm main = Owner as MainForm;
-                    main.statusPanel.ForeColor = colorDialog.Color;
-                    main.UpdateEditorPadding();
-                    statusPanelFontColor.BackColor = colorDialog.Color;
-                    settings.statusPanelFontColor = colorDialog.Color;
-                }
-            }
+            SelectColor(settings.statusPanelFontColor, color => settings.statusPanelFontColor = color);
         }
 
         private void ToolbarBackColor_Click(object sender, EventArgs e)
         {
-            colorDialog.Color = toolbarBackColor.BackColor;
-            using (new CenterWinDialog(this))
-            {
-                if (colorDialog.ShowDialog() == DialogResult.OK)
-                {
-                    MainForm main = Owner as MainForm;
-                    main.toolbarPanel.BackColor = colorDialog.Color;
-                    settings.toolbarBackColor = colorDialog.Color;
-                    toolbarBackColor.BackColor = colorDialog.Color;
-                }
-            }
+            SelectColor(settings.toolbarBackColor, color => settings.toolbarBackColor = color);
         }
 
         private void ToolbarBorderCheckBox_Click(object sender, EventArgs e)
@@ -436,32 +416,12 @@ namespace Crypto_Notepad
 
         private void SearchBackColor_Click(object sender, EventArgs e)
         {
-            colorDialog.Color = searchBackColor.BackColor;
-            using (new CenterWinDialog(this))
-            {
-                if (colorDialog.ShowDialog() == DialogResult.OK)
-                {
-                    MainForm main = Owner as MainForm;
-                    settings.searchPanelBackColor = colorDialog.Color;
-                    main.UpdateSearchPanelColors();
-                    searchBackColor.BackColor = colorDialog.Color;
-                }
-            }
+            SelectColor(settings.searchPanelBackColor, color => settings.searchPanelBackColor = color);
         }
 
         private void SearchFontColor_Click(object sender, EventArgs e)
         {
-            colorDialog.Color = searchFontColor.BackColor;
-            using (new CenterWinDialog(this))
-            {
-                if (colorDialog.ShowDialog() == DialogResult.OK)
-                {
-                    MainForm main = Owner as MainForm;
-                    settings.searchPanelForeColor = colorDialog.Color;
-                    main.UpdateSearchPanelColors();
-                    searchFontColor.BackColor = colorDialog.Color;
-                }
-            }
+            SelectColor(settings.searchPanelForeColor, color => settings.searchPanelForeColor = color);
         }
 
         private void MainMenuCheckBox_Click(object sender, EventArgs e)
@@ -547,6 +507,16 @@ namespace Crypto_Notepad
             MainForm main = Owner as MainForm;
             main.richTextBoxPanel.BorderStyle = (BorderStyle)Enum.Parse(typeof(BorderStyle), editorBorderComboBox.Text);
             settings.editorBorder = editorBorderComboBox.Text;
+        }
+
+        private void ThemeComboBox_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            Theme selected = Theme.GetAll(settings).FirstOrDefault(theme => theme.Name == themeComboBox.Text);
+            if (selected != null && selected.Name != Theme.GetCurrent(settings).Name)
+            {
+                selected.Select(settings);
+                ApplyColors();
+            }
         }
 
         private void SearchBorderComboBox_SelectedIndexChanged(object sender, EventArgs e)

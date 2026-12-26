@@ -81,6 +81,9 @@
             this.statusPanelBackColor = new System.Windows.Forms.Panel();
             this.statusPanelFontColor = new System.Windows.Forms.Panel();
             this.searchPanelGroupBox = new System.Windows.Forms.GroupBox();
+            this.themeGroupBox = new System.Windows.Forms.GroupBox();
+            this.themeLabel = new System.Windows.Forms.Label();
+            this.themeComboBox = new System.Windows.Forms.ComboBox();
             this.searchBorderComboBox = new System.Windows.Forms.ComboBox();
             this.searchBackColorLabel = new System.Windows.Forms.Label();
             this.searchBorderLabel = new System.Windows.Forms.Label();
@@ -148,6 +151,7 @@
             this.statusPanelGroupBox.SuspendLayout();
             this.statusPanelLabelsGroupBox.SuspendLayout();
             this.searchPanelGroupBox.SuspendLayout();
+            this.themeGroupBox.SuspendLayout();
             this.toolbarGroupBox.SuspendLayout();
             this.mainMenuGroupBox.SuspendLayout();
             this.editorTabPage.SuspendLayout();
@@ -469,6 +473,7 @@
             this.interfaceTabPage.Controls.Add(this.searchPanelGroupBox);
             this.interfaceTabPage.Controls.Add(this.toolbarGroupBox);
             this.interfaceTabPage.Controls.Add(this.mainMenuGroupBox);
+            this.interfaceTabPage.Controls.Add(this.themeGroupBox);
             this.interfaceTabPage.Location = new System.Drawing.Point(4, 24);
             this.interfaceTabPage.Name = "interfaceTabPage";
             this.interfaceTabPage.Padding = new System.Windows.Forms.Padding(6, 6, 6, 3);
@@ -661,6 +666,37 @@
             this.statusPanelFontColor.TabIndex = 3;
             this.statusPanelFontColor.Click += new System.EventHandler(this.StatusPanelFontColor_Click);
             // 
+            // themeGroupBox
+            // 
+            this.themeGroupBox.Controls.Add(this.themeLabel);
+            this.themeGroupBox.Controls.Add(this.themeComboBox);
+            this.themeGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
+            this.themeGroupBox.Location = new System.Drawing.Point(6, 6);
+            this.themeGroupBox.Name = "themeGroupBox";
+            this.themeGroupBox.Size = new System.Drawing.Size(312, 54);
+            this.themeGroupBox.TabIndex = 0;
+            this.themeGroupBox.TabStop = false;
+            this.themeGroupBox.Text = "Theme";
+            // 
+            // themeLabel
+            // 
+            this.themeLabel.Location = new System.Drawing.Point(6, 20);
+            this.themeLabel.Name = "themeLabel";
+            this.themeLabel.Size = new System.Drawing.Size(150, 23);
+            this.themeLabel.TabIndex = 0;
+            this.themeLabel.Text = "Colors of the main window";
+            this.themeLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // themeComboBox
+            // 
+            this.themeComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.themeComboBox.FormattingEnabled = true;
+            this.themeComboBox.Location = new System.Drawing.Point(162, 20);
+            this.themeComboBox.Name = "themeComboBox";
+            this.themeComboBox.Size = new System.Drawing.Size(141, 23);
+            this.themeComboBox.TabIndex = 1;
+            this.themeComboBox.SelectedIndexChanged += new System.EventHandler(this.ThemeComboBox_SelectedIndexChanged);
+            // 
             // searchPanelGroupBox
             // 
             this.searchPanelGroupBox.Controls.Add(this.searchBorderComboBox);
@@ -670,10 +706,10 @@
             this.searchPanelGroupBox.Controls.Add(this.searchFontColor);
             this.searchPanelGroupBox.Controls.Add(this.searchBackColor);
             this.searchPanelGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
-            this.searchPanelGroupBox.Location = new System.Drawing.Point(6, 163);
+            this.searchPanelGroupBox.Location = new System.Drawing.Point(6, 217);
             this.searchPanelGroupBox.Name = "searchPanelGroupBox";
             this.searchPanelGroupBox.Size = new System.Drawing.Size(312, 114);
-            this.searchPanelGroupBox.TabIndex = 2;
+            this.searchPanelGroupBox.TabIndex = 3;
             this.searchPanelGroupBox.TabStop = false;
             this.searchPanelGroupBox.Text = "Search Panel";
             // 
@@ -748,10 +784,10 @@
             this.toolbarGroupBox.Controls.Add(this.toolbarBackColor);
             this.toolbarGroupBox.Controls.Add(this.toolbarVisibleCheckBox);
             this.toolbarGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
-            this.toolbarGroupBox.Location = new System.Drawing.Point(6, 58);
+            this.toolbarGroupBox.Location = new System.Drawing.Point(6, 112);
             this.toolbarGroupBox.Name = "toolbarGroupBox";
             this.toolbarGroupBox.Size = new System.Drawing.Size(312, 105);
-            this.toolbarGroupBox.TabIndex = 1;
+            this.toolbarGroupBox.TabIndex = 2;
             this.toolbarGroupBox.TabStop = false;
             this.toolbarGroupBox.Text = "Toolbar";
             // 
@@ -825,10 +861,10 @@
             this.mainMenuGroupBox.Controls.Add(this.mainMenuCheckBox);
             this.mainMenuGroupBox.Controls.Add(this.menuIconsCheckBox);
             this.mainMenuGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
-            this.mainMenuGroupBox.Location = new System.Drawing.Point(6, 6);
+            this.mainMenuGroupBox.Location = new System.Drawing.Point(6, 60);
             this.mainMenuGroupBox.Name = "mainMenuGroupBox";
             this.mainMenuGroupBox.Size = new System.Drawing.Size(312, 52);
-            this.mainMenuGroupBox.TabIndex = 0;
+            this.mainMenuGroupBox.TabIndex = 1;
             this.mainMenuGroupBox.TabStop = false;
             this.mainMenuGroupBox.Text = "Main menu";
             // 
@@ -1348,6 +1384,7 @@
             this.statusPanelLabelsGroupBox.ResumeLayout(false);
             this.statusPanelLabelsGroupBox.PerformLayout();
             this.searchPanelGroupBox.ResumeLayout(false);
+            this.themeGroupBox.ResumeLayout(false);
             this.searchPanelGroupBox.PerformLayout();
             this.toolbarGroupBox.ResumeLayout(false);
             this.toolbarGroupBox.PerformLayout();
@@ -1415,6 +1452,9 @@
         private System.Windows.Forms.TabPage interfaceTabPage;
         private System.Windows.Forms.TabPage statusPanelTabPage;
         private System.Windows.Forms.Label searchFontColorLabel;
+        private System.Windows.Forms.GroupBox themeGroupBox;
+        private System.Windows.Forms.Label themeLabel;
+        private System.Windows.Forms.ComboBox themeComboBox;
         private System.Windows.Forms.Label searchBackColorLabel;
         private System.Windows.Forms.CheckBox statusPanelVisibleCheckBox;
         private System.Windows.Forms.Label statusPanelFontColorLabel;

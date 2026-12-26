@@ -36,6 +36,7 @@ namespace Crypto_Notepad
         internal bool OpeningLastFile { get; private set; }
         bool cancelPressed = false;
         bool exitConfirmed = false;
+        readonly Color defaultLinkColor;
         Version newVersion; // null if there is no new version or it was not checked
         int caretPos;
         FormWindowState currentWindowState;
@@ -68,6 +69,9 @@ namespace Crypto_Notepad
         public MainForm()
         {
             InitializeComponent();
+            defaultLinkColor = statusPanelLabel.LinkColor;
+            richTextBox.HandleCreated += (sender, e) => Theme.SetScrollBars(richTextBox, Theme.IsDark(settings.editorBackColor));
+            trayIcon.BalloonTipClicked += ShowWindowTrayMenu_Click;
             richTextBox.DragDrop += new DragEventHandler(RichTextBox_DragDrop);
             richTextBox.AllowDrop = true;
             SystemEvents.SessionSwitch += SystemEvents_SessionSwitch;
@@ -785,6 +789,54 @@ namespace Crypto_Notepad
             return int.TryParse(settings.lockTimeout, out int minutes) && minutes > 0 ? minutes : 0;
         }
 
+        // There are no separate settings for the menu and the title bar, they are next to the toolbar and have to match it
+        private bool IsMenuDark => Theme.IsDark(settings.toolbarBackColor) && !SystemInformation.HighContrast;
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            Theme.SetTitleBar(this, IsMenuDark);
+        }
+
+        protected internal void ApplyColors()
+        {
+            bool modified = richTextBox.Modified;
+            richTextBox.ForeColor = settings.editorForeColor;
+            richTextBox.BackColor = settings.editorBackColor;
+            richTextBox.Modified = modified;
+            BackColor = settings.editorBackColor;
+            UpdateSearchPanelColors();
+            statusPanel.ForeColor = settings.statusPanelFontColor;
+            statusPanel.BackColor = settings.statusPanelBackColor;
+            statusPanelLabel.LinkColor = Theme.IsDark(settings.statusPanelBackColor) ? Color.LightSkyBlue : defaultLinkColor;
+            if (Theme.IsDark(settings.statusPanelBackColor))
+            {
+                statusPanel.Renderer = new DarkStatusRenderer();
+            }
+            else
+            {
+                statusPanel.RenderMode = ToolStripRenderMode.ManagerRenderMode;
+            }
+            toolbarPanel.BackColor = settings.toolbarBackColor;
+
+            bool isDark = IsMenuDark;
+            foreach (ToolStrip menu in new ToolStrip[] { mainMenu, contextMenu, trayMenu })
+            {
+                if (isDark)
+                {
+                    menu.Renderer = new DarkMenuRenderer(settings.toolbarBackColor);
+                }
+                else
+                {
+                    menu.RenderMode = ToolStripRenderMode.ManagerRenderMode;
+                }
+            }
+            mainMenu.BackColor = isDark ? settings.toolbarBackColor : Color.FromArgb(240, 240, 240);
+            contextMenu.BackColor = trayMenu.BackColor = isDark ? settings.toolbarBackColor : SystemColors.Control;
+            Theme.SetTitleBar(this, isDark);
+            Theme.SetScrollBars(richTextBox, Theme.IsDark(settings.editorBackColor));
+        }
+
         protected internal void UpdateSearchPanelColors()
         {
             searchPanel.BackColor = searchTextBox.BackColor = replaceTextBox.BackColor = settings.searchPanelBackColor;
@@ -1019,13 +1071,10 @@ namespace Crypto_Notepad
             }
             richTextBoxPanel.BorderStyle = (BorderStyle)Enum.Parse(typeof(BorderStyle), settings.editorBorder);
             wordWrapMainMenu.Checked = settings.editorWrap;
-            toolbarPanel.BackColor = settings.toolbarBackColor;
             toolbarPanel.Visible = settings.toolbarVisible;
             closeToolbarButton.Visible = settings.toolbarCloseButton;
             mainMenu.Visible = settings.mainMenuVisible;
             rightToLeftContextMenu.Checked = settings.editorRightToLeft;
-            statusPanel.ForeColor = settings.statusPanelFontColor;
-            statusPanel.BackColor = settings.statusPanelBackColor;
             statusPanel.Visible = settings.statusPanelVisible;
             statusPanelLengthLabel.Visible = settings.statusPanelLength;
             statusPanelLinesLabel.Visible = settings.statusPanelLines;
@@ -1035,13 +1084,10 @@ namespace Crypto_Notepad
             statusPanelWordwrapLabel.Visible = settings.statusPanelWordWrap;
             statusPanelPasteboardLabel.Visible = settings.statusPanelPasteboard;
             richTextBox.WordWrap = settings.editorWrap;
-            richTextBox.ForeColor = settings.editorForeColor;
-            richTextBox.BackColor = settings.editorBackColor;
             UpdateEditorFont();
             int.TryParse(settings.editorTabWidth, out int tabWidth);
             richTextBox.TabWidth = tabWidth;
-            BackColor = settings.editorBackColor;
-            UpdateSearchPanelColors();
+            ApplyColors();
             searchPanel.CellBorderStyle = (TableLayoutPanelCellBorderStyle)Enum.Parse(typeof(TableLayoutPanelCellBorderStyle), settings.searchPanelBorder);
 
             RegistryKey explorerAssociate = Registry.CurrentUser.OpenSubKey(@"Software\Classes\.cnp\", true);
@@ -1201,7 +1247,6 @@ namespace Crypto_Notepad
                 pasteToolbarButton.Image = Resources.old_paste_plain;
                 changePasswordToolbarButton.Image = Resources.old_page_white_key;
                 lockToolbarButton.Image = Resources.old_lock;
-                insertDateTimeMainMenu.Image = Resources.old_clock_add;
                 tryToDecryptToolbarButton.Image = Resources.old_lock_edit;
                 settingsToolbarButton.Image = Resources.old_setting_tools;
                 alwaysOnTopToolbarButton.Image = Resources.old_application_double;
@@ -1218,7 +1263,6 @@ namespace Crypto_Notepad
                 pasteToolbarButton.Image = Resources.clipboard;
                 changePasswordToolbarButton.Image = Resources.key;
                 lockToolbarButton.Image = Resources.lock_warning;
-                insertDateTimeMainMenu.Image = Resources.clock_plus;
                 tryToDecryptToolbarButton.Image = Resources.lock_pencil;
                 settingsToolbarButton.Image = Resources.gear;
                 alwaysOnTopToolbarButton.Image = Resources.applications_blue;
@@ -1289,7 +1333,7 @@ namespace Crypto_Notepad
         {
             if (WindowState == FormWindowState.Minimized & settings.minimizeToTray)
             {
-                Hide();
+                HideToTray();
             }
             if (WindowState == FormWindowState.Minimized)
             {
@@ -1333,7 +1377,7 @@ namespace Crypto_Notepad
                     e.Cancel = true;
                     if (AutoLock())
                     {
-                        Hide();
+                        HideToTray();
                     }
                     return;
                 }
@@ -1341,6 +1385,19 @@ namespace Crypto_Notepad
             if (!exitConfirmed && !SaveBeforeExit())
             {
                 e.Cancel = true;
+            }
+        }
+
+        // The window disappears without a question about saving, so it looks like the app was closed
+        private void HideToTray()
+        {
+            Hide();
+            if (!settings.trayHintShown)
+            {
+                settings.trayHintShown = true;
+                settings.Save();
+                trayIcon.ShowBalloonTip(10000, PublicVar.appName + " is still running",
+                    "Click here or double-click the icon in the tray to open the window. To close the app, right-click the icon and select Exit.", ToolTipIcon.Info);
             }
         }
 
@@ -2540,7 +2597,18 @@ namespace Crypto_Notepad
 
         private void CloseToolbarButton_MouseEnter(object sender, EventArgs e)
         {
-            closeToolbarButton.ForeColor = Color.DimGray;
+            closeToolbarButton.ForeColor = Theme.IsDark(closeToolbarButton.BackColor) ? Color.White : Color.DimGray;
+        }
+
+        // The standard color of the disabled text is black on a dark background
+        private void CloseToolbarButton_Paint(object sender, PaintEventArgs e)
+        {
+            if (!closeToolbarButton.Enabled && Theme.IsDark(closeToolbarButton.BackColor))
+            {
+                e.Graphics.Clear(closeToolbarButton.BackColor);
+                TextRenderer.DrawText(e.Graphics, closeToolbarButton.Text, closeToolbarButton.Font, closeToolbarButton.ClientRectangle, Color.FromArgb(110, 110, 110),
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            }
         }
 
         private void CloseToolbarButton_MouseLeave(object sender, EventArgs e)

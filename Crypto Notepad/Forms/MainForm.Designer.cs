@@ -998,6 +998,7 @@
             this.closeToolbarButton.Text = "X";
             this.closeToolbarButton.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.closeToolbarButton.Click += new System.EventHandler(this.CloseToolbarButton_Click);
+            this.closeToolbarButton.Paint += new System.Windows.Forms.PaintEventHandler(this.CloseToolbarButton_Paint);
             this.closeToolbarButton.MouseEnter += new System.EventHandler(this.CloseToolbarButton_MouseEnter);
             this.closeToolbarButton.MouseLeave += new System.EventHandler(this.CloseToolbarButton_MouseLeave);
             // 
