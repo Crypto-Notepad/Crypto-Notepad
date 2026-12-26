@@ -32,7 +32,7 @@
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(AboutFrom));
             this.appVersionLabel = new System.Windows.Forms.Label();
             this.randomColorTimer = new System.Windows.Forms.Timer(this.components);
-            this.aboutToolTip = new System.Windows.Forms.ToolTip(this.components);
+            this.aboutToolTip = new Crypto_Notepad.ThemeToolTip(this.components);
             this.appInfoRichTextBox = new Crypto_Notepad.HideCaretRichTextBox();
             this.SuspendLayout();
             // 
@@ -59,12 +59,8 @@
             // aboutToolTip
             // 
             this.aboutToolTip.AutoPopDelay = 5000;
-            this.aboutToolTip.BackColor = System.Drawing.Color.White;
-            this.aboutToolTip.ForeColor = System.Drawing.Color.Black;
             this.aboutToolTip.InitialDelay = 100;
-            this.aboutToolTip.OwnerDraw = true;
             this.aboutToolTip.ReshowDelay = 100;
-            this.aboutToolTip.Draw += new System.Windows.Forms.DrawToolTipEventHandler(this.AboutToolTip_Draw);
             // 
             // appInfoRichTextBox
             // 

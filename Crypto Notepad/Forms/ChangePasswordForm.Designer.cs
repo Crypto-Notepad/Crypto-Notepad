@@ -39,7 +39,7 @@
             this.selectKeyFileButton = new System.Windows.Forms.Button();
             this.clearKeyFileButton = new System.Windows.Forms.Button();
             this.statusLabel = new System.Windows.Forms.Label();
-            this.changeKeyFormToolTip = new System.Windows.Forms.ToolTip(this.components);
+            this.changeKeyFormToolTip = new Crypto_Notepad.ThemeToolTip(this.components);
             this.passwordGeneratorButton = new Crypto_Notepad.ScaledButton();
             this.oldKeyTextBox = new System.Windows.Forms.PlaceholderTextBox();
             this.newKeyTextBox = new System.Windows.Forms.PlaceholderTextBox();

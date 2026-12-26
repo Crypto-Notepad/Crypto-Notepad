@@ -41,7 +41,7 @@
             this.selectKeyFileButton = new System.Windows.Forms.Button();
             this.clearKeyFileButton = new System.Windows.Forms.Button();
             this.statusLabel = new System.Windows.Forms.Label();
-            this.enterKeyFormToolTip = new System.Windows.Forms.ToolTip(this.components);
+            this.enterKeyFormToolTip = new Crypto_Notepad.ThemeToolTip(this.components);
             this.passwordGeneratorButton = new Crypto_Notepad.ScaledButton();
             this.savePasswordPanel = new System.Windows.Forms.Panel();
             this.savePasswordLabel = new System.Windows.Forms.Label();
