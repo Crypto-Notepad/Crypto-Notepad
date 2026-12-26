@@ -90,7 +90,11 @@ namespace Crypto_Notepad
             settings.theme = theme.Name;
             for (int i = 0; i < settingNames.Length; i++)
             {
-                settings[settingNames[i]] = theme.colors[i];
+                // The same color can be saved with its name
+                if (((Color)settings[settingNames[i]]).ToArgb() != theme.colors[i].ToArgb())
+                {
+                    settings[settingNames[i]] = theme.colors[i];
+                }
             }
         }
 
