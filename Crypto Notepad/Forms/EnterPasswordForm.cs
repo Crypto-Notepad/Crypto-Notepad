@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace Crypto_Notepad
 {
-    public partial class EnterPasswordForm : Form
+    public partial class EnterPasswordForm : PrivateForm
     {
         private readonly bool confirmPassword;
         private readonly bool keyFileRequired;

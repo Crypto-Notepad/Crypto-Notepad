@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace Crypto_Notepad
 {
-    public partial class PasswordGeneratorFrom : Form
+    public partial class PasswordGeneratorFrom : PrivateForm
     {
         Settings settings = Settings.Default;
         public PasswordGeneratorFrom()

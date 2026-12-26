@@ -165,6 +165,9 @@
     <Compile Include="External Libraries\KeyFile.cs" />
     <Compile Include="External Libraries\MsgBoxCenterParent.cs" />
     <Compile Include="External Libraries\PlainText.cs" />
+    <Compile Include="External Libraries\PrivateForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="External Libraries\PrivateTextBox.cs">
       <SubType>Component</SubType>
     </Compile>
