@@ -23,6 +23,7 @@ namespace Crypto_Notepad
         readonly string[] args = Environment.GetCommandLineArgs();
         string currentClipboardText;
         string filePath = "";
+        FileSnapshot fileSnapshot; // content of the current file when it was opened or saved
         string argsPath = "";
         string lockedKeyFilePath;
         Encoding plainTextEncoding; // null if the current file is not a plain text one
@@ -134,6 +135,16 @@ namespace Crypto_Notepad
             }
         }
 
+        private static string ReadEncryptedText(string path, out FileSnapshot snapshot)
+        {
+            byte[] bytes = File.ReadAllBytes(path);
+            snapshot = new FileSnapshot(path, bytes);
+            using (StreamReader reader = new StreamReader(new MemoryStream(bytes)))
+            {
+                return reader.ReadToEnd();
+            }
+        }
+
         private async Task DecryptAES(KeyFile previousKeyFile = null)
         {
             string path = openFileDialog.FileName;
@@ -155,6 +166,7 @@ namespace Crypto_Notepad
             KeyFile keyFile = TypedPassword.KeyFile;
             string decryptedText = null;
             bool oldFormat = false;
+            FileSnapshot snapshot = null;
             Exception error = null;
             TypedPassword.Value = null;
             TypedPassword.KeyFile = null;
@@ -166,12 +178,9 @@ namespace Crypto_Notepad
             richTextBox.ReadOnly = true;
             try
             {
-                using (StreamReader reader = File.OpenText(path))
-                {
-                    string encryptedText = await reader.ReadToEndAsync();
-                    oldFormat = AES.IsOldFormat(encryptedText);
-                    decryptedText = await DecryptText(encryptedText, password, keyFile);
-                }
+                string encryptedText = ReadEncryptedText(path, out snapshot);
+                oldFormat = AES.IsOldFormat(encryptedText);
+                decryptedText = await DecryptText(encryptedText, password, keyFile);
             }
             catch (Exception ex)
             {
@@ -215,6 +224,7 @@ namespace Crypto_Notepad
             PublicVar.SetPassword(password, keyFile);
             plainTextEncoding = null;
             unreadableFilePath = null;
+            fileSnapshot = snapshot;
             FileOpened(path);
             if (oldFormat && !settings.oldFormatMessageShown)
             {
@@ -306,6 +316,7 @@ namespace Crypto_Notepad
             plainTextEncoding = lossless ? encoding : null;
             unreadableFilePath = lossless ? null : path;
             PublicVar.SetPassword(null, null);
+            fileSnapshot = new FileSnapshot(path, bytes);
             FileOpened(path);
         }
 
@@ -339,7 +350,7 @@ namespace Crypto_Notepad
             }
             try
             {
-                SafeFile.WriteAllText(path, text, encoding);
+                fileSnapshot = new FileSnapshot(path, SafeFile.WriteAllText(path, text, encoding));
             }
             catch (Exception ex)
             {
@@ -455,7 +466,7 @@ namespace Crypto_Notepad
                     throw new InvalidDataException("The source file can't be the key file, because it will be deleted.");
                 }
                 string encryptedText = await AES.Encrypt(richTextBox.Text, TypedPassword.Value, TypedPassword.KeyFile);
-                SafeFile.WriteAllText(newFileName, encryptedText, new UTF8Encoding(false));
+                fileSnapshot = new FileSnapshot(newFileName, SafeFile.WriteAllText(newFileName, encryptedText, new UTF8Encoding(false)));
             }
             catch (Exception ex)
             {
@@ -837,22 +848,20 @@ namespace Crypto_Notepad
                 mainMenu.Enabled = false;
                 settingsToolStripMenuItem.Enabled = false;
                 toolbarPanel.Enabled = false;
-                using (StreamReader reader = File.OpenText(filePath))
+                string openedFileText = ReadEncryptedText(filePath, out FileSnapshot snapshot);
+                if (AES.UsesKeyFile(openedFileText))
                 {
-                    string openedFileText = await reader.ReadToEndAsync();
-                    if (AES.UsesKeyFile(openedFileText))
-                    {
-                        // A file on a removable disk may be not available any more
-                        keyFile = KeyFile.TryLoad(lockedKeyFilePath) ?? KeyFile.Select(this, false);
-                    }
-                    string decryptedText = await DecryptText(openedFileText, TypedPassword.Value, keyFile);
-                    if (PublicVar.metadataCorrupt)
-                    {
-                        PublicVar.metadataCorrupt = false;
-                        throw new InvalidDataException("The file is damaged.");
-                    }
-                    richTextBox.Text = decryptedText;
+                    // A file on a removable disk may be not available any more
+                    keyFile = KeyFile.TryLoad(lockedKeyFilePath) ?? KeyFile.Select(this, false);
                 }
+                string decryptedText = await DecryptText(openedFileText, TypedPassword.Value, keyFile);
+                if (PublicVar.metadataCorrupt)
+                {
+                    PublicVar.metadataCorrupt = false;
+                    throw new InvalidDataException("The file is damaged.");
+                }
+                richTextBox.Text = decryptedText;
+                fileSnapshot = snapshot;
                 richTextBox.Modified = false;
                 fileLockedPanel.Visible = false;
                 richTextBox.SelectionStart = caretPos;
@@ -1282,9 +1291,13 @@ namespace Crypto_Notepad
             return LockFile();
         }
 
-        private bool LockFile()
+        private bool LockFile(bool saveUnchanged = false)
         {
-            if ((richTextBox.Modified || PublicVar.passwordChanged) && !SaveBeforeLock())
+            // If only the file was changed, its new content is shown after unlocking. If it was deleted, the text exists only in the editor
+            FileChange fileChange = GetFileChange();
+            bool save = richTextBox.Modified || PublicVar.passwordChanged || fileChange == FileChange.Deleted
+                || saveUnchanged && fileChange == FileChange.None;
+            if (save && !SaveBeforeLock())
             {
                 return false;
             }
@@ -1296,7 +1309,39 @@ namespace Crypto_Notepad
         // Locking clears the editor, so the text has to be saved first
         private bool SaveBeforeLock()
         {
+            switch (ConfirmReplacing())
+            {
+                case DialogResult.Cancel:
+                    return false;
+                case DialogResult.No:
+                    // A file saved without encryption can't be locked
+                    return SaveFileAs() && !string.IsNullOrEmpty(PublicVar.password.Get());
+            }
             return SaveEncryptedFile(filePath, PublicVar.password.Get(), PublicVar.keyFile, "The file is not locked because the changes can't be saved:");
+        }
+
+        private FileChange GetFileChange()
+        {
+            return fileSnapshot != null && !string.IsNullOrEmpty(filePath) && fileSnapshot.IsSameFile(filePath) ? fileSnapshot.GetChange() : FileChange.None;
+        }
+
+        // Yes: save the current file, No: save the text to another one. Changes made by another program must not be replaced silently
+        private DialogResult ConfirmReplacing()
+        {
+            FileChange change = GetFileChange();
+            if (change == FileChange.None)
+            {
+                return DialogResult.Yes;
+            }
+            using (FileChangedForm form = new FileChangedForm(Path.GetFileName(filePath), change == FileChange.Deleted))
+            {
+                if (!Visible || WindowState == FormWindowState.Minimized)
+                {
+                    form.StartPosition = FormStartPosition.CenterScreen;
+                    form.ShowInTaskbar = true;
+                }
+                return form.ShowDialog(this);
+            }
         }
 
         private void WriteEncryptedFile(string path, string text, string password, KeyFile keyFile)
@@ -1312,7 +1357,7 @@ namespace Crypto_Notepad
                     "Restore it, or select a key file again in the Change Password window.");
             }
             string encryptedText = Task.Run(() => AES.Encrypt(text, password, keyFile)).GetAwaiter().GetResult();
-            SafeFile.WriteAllText(path, encryptedText, new UTF8Encoding(false));
+            fileSnapshot = new FileSnapshot(path, SafeFile.WriteAllText(path, encryptedText, new UTF8Encoding(false)));
         }
 
         private bool SaveEncryptedFile(string path, string password, KeyFile keyFile, string errorMessage = "Unable to save the file:")
@@ -1334,13 +1379,20 @@ namespace Crypto_Notepad
 
         private bool SaveFile()
         {
+            if (!IsPlainTextFile() && (string.IsNullOrEmpty(filePath) || string.IsNullOrEmpty(PublicVar.password.Get())))
+            {
+                return SaveFileAs();
+            }
+            switch (ConfirmReplacing())
+            {
+                case DialogResult.Cancel:
+                    return false;
+                case DialogResult.No:
+                    return SaveFileAs();
+            }
             if (IsPlainTextFile())
             {
                 return SavePlainTextFile(filePath, richTextBox.Text);
-            }
-            if (string.IsNullOrEmpty(filePath) || string.IsNullOrEmpty(PublicVar.password.Get()))
-            {
-                return SaveFileAs();
             }
             if (!SaveEncryptedFile(filePath, PublicVar.password.Get(), PublicVar.keyFile))
             {
@@ -1839,24 +1891,14 @@ namespace Crypto_Notepad
 
         private void SaveCloseFileMainMenu_Click(object sender, EventArgs e)
         {
-            if (IsPlainTextFile())
+            // The shortcut works even if the menu item has not been disabled yet
+            if (!IsPlainTextFile() && (string.IsNullOrEmpty(PublicVar.password.Get()) || string.IsNullOrEmpty(filePath)))
             {
-                if (!SavePlainTextFile(filePath, richTextBox.Text))
-                {
-                    return;
-                }
+                return;
             }
-            else
+            if (!SaveFile())
             {
-                // The shortcut works even if the menu item has not been disabled yet
-                if (string.IsNullOrEmpty(PublicVar.password.Get()) || string.IsNullOrEmpty(filePath))
-                {
-                    return;
-                }
-                if (!SaveEncryptedFile(filePath, PublicVar.password.Get(), PublicVar.keyFile))
-                {
-                    return;
-                }
+                return;
             }
             plainTextEncoding = null;
             PublicVar.SetPassword(null, null);
@@ -2178,11 +2220,10 @@ namespace Crypto_Notepad
 
         private void LockMainMenu_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrEmpty(PublicVar.password.Get()) || !SaveBeforeLock())
+            if (!string.IsNullOrEmpty(PublicVar.password.Get()))
             {
-                return;
+                LockFile(true);
             }
-            fileLockedPanel.Visible = true;
         }
 
         private void SettingsMainMenu_Click(object sender, EventArgs e)
