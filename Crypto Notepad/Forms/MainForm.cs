@@ -1230,13 +1230,26 @@ namespace Crypto_Notepad
         {
             if (richTextBox.SelectionLength != 0)
             {
-                if (int.TryParse(settings.clipboardClearTime, out int interval) && interval > 0)
-                {
-                    statusPanelClipboardProgressBar.Value = 100;
-                    clipboardTimer.Interval = interval;
-                    clipboardTimer.Start();
-                }
+                ClearClipboardLater();
             }
+        }
+
+        private void ClearClipboardLater()
+        {
+            if (int.TryParse(settings.clipboardClearTime, out int interval) && interval > 0)
+            {
+                statusPanelClipboardProgressBar.Value = 100;
+                clipboardTimer.Interval = interval;
+                clipboardTimer.Start();
+            }
+        }
+
+        /// <summary>
+        /// For passwords copied in other windows
+        /// </summary>
+        public static void StartClipboardTimer()
+        {
+            Application.OpenForms.OfType<MainForm>().FirstOrDefault()?.ClearClipboardLater();
         }
         #endregion
 
@@ -2269,8 +2282,10 @@ namespace Crypto_Notepad
 
         private void PasswordGeneratorMainMenu_Click(object sender, EventArgs e)
         {
-            PasswordGeneratorFrom passwordGeneratorFrom = new PasswordGeneratorFrom();
-            passwordGeneratorFrom.ShowDialog(this);
+            using (PasswordGeneratorFrom passwordGeneratorFrom = new PasswordGeneratorFrom())
+            {
+                passwordGeneratorFrom.ShowDialog(this);
+            }
         }
 
         private void ChangePasswordMainMenu_Click(object sender, EventArgs e)

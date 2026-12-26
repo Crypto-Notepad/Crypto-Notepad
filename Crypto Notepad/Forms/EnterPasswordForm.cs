@@ -33,6 +33,9 @@ namespace Crypto_Notepad
             int rowHeight = confirmKeyTextBox.Top - keyTextBox.Top;
             if (!confirmPassword)
             {
+                // There is nothing to generate for an existing file
+                passwordGeneratorButton.Visible = false;
+                okButton.Left = passwordGeneratorButton.Right - okButton.Width;
                 confirmKeyTextBox.Visible = false;
                 keyFileTextBox.Top -= rowHeight;
                 selectKeyFileButton.Top -= rowHeight;
@@ -119,6 +122,10 @@ namespace Crypto_Notepad
         {
             statusLabel.Text = "";
             UpdateOkButton();
+            if (keyTextBox.Text.Length == 0)
+            {
+                ShowSavePasswordPanel(false);
+            }
         }
 
         private void KeyTextBox_KeyDown(object sender, KeyEventArgs e)
@@ -195,12 +202,39 @@ namespace Crypto_Notepad
 
         private void PasswordGeneratorButton_Click(object sender, EventArgs e)
         {
-            ActiveControl = null;
-            PasswordGeneratorFrom passwordGeneratorFrom = new PasswordGeneratorFrom();
-            if ((Application.OpenForms["PasswordGeneratorFrom"] as PasswordGeneratorFrom) == null)
+            string password = PasswordGeneratorFrom.ChoosePassword(this);
+            if (password == null)
             {
-                passwordGeneratorFrom.Show(this);
+                return;
             }
+            keyTextBox.Text = password;
+            confirmKeyTextBox.Text = password;
+            if (keyTextBox.UseSystemPasswordChar)
+            {
+                ShowKeyPictureBox_Click(sender, e);
+            }
+            ShowSavePasswordPanel(true);
+            okButton.Focus(); // typing must not replace the password
+        }
+
+        private void ShowSavePasswordPanel(bool show)
+        {
+            if (savePasswordPanel.Visible != show)
+            {
+                savePasswordPanel.Visible = show;
+                ClientSize = new Size(ClientSize.Width, ClientSize.Height + (show ? savePasswordPanel.Height : -savePasswordPanel.Height));
+            }
+        }
+
+        private void CopyPasswordButton_Click(object sender, EventArgs e)
+        {
+            if (!ClipboardHelper.TrySetText(keyTextBox.Text))
+            {
+                ClipboardHelper.ShowBusyMessage(this);
+                return;
+            }
+            MainForm.StartClipboardTimer();
+            enterKeyFormToolTip.Show("Copied", copyPasswordButton, 0, -copyPasswordButton.Height, 1000);
         }
         /*Buttons*/
 

@@ -43,7 +43,11 @@
             this.statusLabel = new System.Windows.Forms.Label();
             this.enterKeyFormToolTip = new System.Windows.Forms.ToolTip(this.components);
             this.passwordGeneratorButton = new Crypto_Notepad.ScaledButton();
+            this.savePasswordPanel = new System.Windows.Forms.Panel();
+            this.savePasswordLabel = new System.Windows.Forms.Label();
+            this.copyPasswordButton = new System.Windows.Forms.Button();
             this.mainPanel.SuspendLayout();
+            this.savePasswordPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.lockPictureBox)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.showKeyPictureBox)).BeginInit();
             this.SuspendLayout();
@@ -201,6 +205,37 @@
             this.passwordGeneratorButton.UseVisualStyleBackColor = true;
             this.passwordGeneratorButton.Click += new System.EventHandler(this.PasswordGeneratorButton_Click);
             // 
+            // savePasswordPanel
+            // 
+            this.savePasswordPanel.BackColor = System.Drawing.SystemColors.Info;
+            this.savePasswordPanel.Controls.Add(this.savePasswordLabel);
+            this.savePasswordPanel.Controls.Add(this.copyPasswordButton);
+            this.savePasswordPanel.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.savePasswordPanel.Location = new System.Drawing.Point(0, 160);
+            this.savePasswordPanel.Name = "savePasswordPanel";
+            this.savePasswordPanel.Size = new System.Drawing.Size(295, 40);
+            this.savePasswordPanel.TabIndex = 20;
+            this.savePasswordPanel.Visible = false;
+            // 
+            // savePasswordLabel
+            // 
+            this.savePasswordLabel.ForeColor = System.Drawing.SystemColors.InfoText;
+            this.savePasswordLabel.Location = new System.Drawing.Point(5, 5);
+            this.savePasswordLabel.Name = "savePasswordLabel";
+            this.savePasswordLabel.Size = new System.Drawing.Size(222, 30);
+            this.savePasswordLabel.TabIndex = 0;
+            this.savePasswordLabel.Text = "Save the new password in a safe place,\r\nit can't be recovered.";
+            // 
+            // copyPasswordButton
+            // 
+            this.copyPasswordButton.Location = new System.Drawing.Point(232, 8);
+            this.copyPasswordButton.Name = "copyPasswordButton";
+            this.copyPasswordButton.Size = new System.Drawing.Size(56, 24);
+            this.copyPasswordButton.TabIndex = 1;
+            this.copyPasswordButton.Text = "Copy";
+            this.copyPasswordButton.UseVisualStyleBackColor = true;
+            this.copyPasswordButton.Click += new System.EventHandler(this.CopyPasswordButton_Click);
+            // 
             // EnterPasswordForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
@@ -209,6 +244,7 @@
             this.Controls.Add(this.statusLabel);
             this.Controls.Add(this.passwordGeneratorButton);
             this.Controls.Add(this.mainPanel);
+            this.Controls.Add(this.savePasswordPanel);
             this.Controls.Add(this.okButton);
             this.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
@@ -220,6 +256,7 @@
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.EnterPasswordForm_FormClosed);
             this.Load += new System.EventHandler(this.EnterPasswordForm_Load);
             this.Shown += new System.EventHandler(this.EnterPasswordForm_Shown);
+            this.savePasswordPanel.ResumeLayout(false);
             this.mainPanel.ResumeLayout(false);
             this.mainPanel.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.lockPictureBox)).EndInit();
@@ -233,6 +270,9 @@
         private System.Windows.Forms.Button okButton;
         private Crypto_Notepad.ScaledPictureBox showKeyPictureBox;
         private System.Windows.Forms.Panel mainPanel;
+        private System.Windows.Forms.Panel savePasswordPanel;
+        private System.Windows.Forms.Label savePasswordLabel;
+        private System.Windows.Forms.Button copyPasswordButton;
         private System.Windows.Forms.Label fileNameLabel;
         private Crypto_Notepad.ScaledPictureBox lockPictureBox;
         public System.Windows.Forms.PlaceholderTextBox keyTextBox;

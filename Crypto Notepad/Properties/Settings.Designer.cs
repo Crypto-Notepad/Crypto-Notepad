@@ -704,12 +704,77 @@ namespace Crypto_Notepad.Properties {
         [global::System.Configuration.SettingsProviderAttribute(typeof(PortableSettingsProvider))]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
-        public bool passwordGeneratorBrackets {
+        public bool passwordGeneratorPassphrase {
             get {
-                return ((bool)(this["passwordGeneratorBrackets"]));
+                return ((bool)(this["passwordGeneratorPassphrase"]));
             }
             set {
-                this["passwordGeneratorBrackets"] = value;
+                this["passwordGeneratorPassphrase"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Configuration.SettingsProviderAttribute(typeof(PortableSettingsProvider))]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("1")]
+        public string passwordGeneratorMinNumeric {
+            get {
+                return ((string)(this["passwordGeneratorMinNumeric"]));
+            }
+            set {
+                this["passwordGeneratorMinNumeric"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Configuration.SettingsProviderAttribute(typeof(PortableSettingsProvider))]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("1")]
+        public string passwordGeneratorMinSpecial {
+            get {
+                return ((string)(this["passwordGeneratorMinSpecial"]));
+            }
+            set {
+                this["passwordGeneratorMinSpecial"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Configuration.SettingsProviderAttribute(typeof(PortableSettingsProvider))]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool passwordGeneratorAvoidAmbiguous {
+            get {
+                return ((bool)(this["passwordGeneratorAvoidAmbiguous"]));
+            }
+            set {
+                this["passwordGeneratorAvoidAmbiguous"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Configuration.SettingsProviderAttribute(typeof(PortableSettingsProvider))]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("6")]
+        public string passwordGeneratorWords {
+            get {
+                return ((string)(this["passwordGeneratorWords"]));
+            }
+            set {
+                this["passwordGeneratorWords"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Configuration.SettingsProviderAttribute(typeof(PortableSettingsProvider))]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("-")]
+        public string passwordGeneratorSeparator {
+            get {
+                return ((string)(this["passwordGeneratorSeparator"]));
+            }
+            set {
+                this["passwordGeneratorSeparator"] = value;
             }
         }
         
@@ -717,12 +782,25 @@ namespace Crypto_Notepad.Properties {
         [global::System.Configuration.SettingsProviderAttribute(typeof(PortableSettingsProvider))]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
-        public bool passwordGeneratorAdditional {
+        public bool passwordGeneratorCapitalize {
             get {
-                return ((bool)(this["passwordGeneratorAdditional"]));
+                return ((bool)(this["passwordGeneratorCapitalize"]));
             }
             set {
-                this["passwordGeneratorAdditional"] = value;
+                this["passwordGeneratorCapitalize"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Configuration.SettingsProviderAttribute(typeof(PortableSettingsProvider))]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool passwordGeneratorAddDigit {
+            get {
+                return ((bool)(this["passwordGeneratorAddDigit"]));
+            }
+            set {
+                this["passwordGeneratorAddDigit"] = value;
             }
         }
         
