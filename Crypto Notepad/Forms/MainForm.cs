@@ -1585,7 +1585,7 @@ namespace Crypto_Notepad
                 e.Handled = e.SuppressKeyPress = true;
             }
 
-            if (e.Control && e.KeyCode == Keys.C || e.Control && e.KeyCode == Keys.X)
+            if (e.Control && (e.KeyCode == Keys.C || e.KeyCode == Keys.X || e.KeyCode == Keys.Insert) || e.Shift && e.KeyCode == Keys.Delete)
             {
                 ClipboardProgressbar();
             }
@@ -2025,8 +2025,11 @@ namespace Crypto_Notepad
 
         private void CutMainMenu_Click(object sender, EventArgs e)
         {
-            richTextBox.Cut();
-            ClipboardProgressbar();
+            if (!richTextBox.ReadOnly)
+            {
+                ClipboardProgressbar(); // needs the selected text, which is deleted by cutting
+                richTextBox.Cut();
+            }
         }
 
         private void CopyMainMenu_Click(object sender, EventArgs e)

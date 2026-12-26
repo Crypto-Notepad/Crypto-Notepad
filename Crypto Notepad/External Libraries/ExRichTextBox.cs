@@ -15,6 +15,9 @@ namespace Crypto_Notepad
         private static extern IntPtr LoadLibraryW(string s_File);
 
         private const int WM_VSCROLL = 0x115;
+        private const int WM_CUT = 0x300;
+        private const int WM_COPY = 0x301;
+        private const int WM_CLEAR = 0x303;
         private const int WM_MOUSEWHEEL = 0x20A;
         private const int EM_GETOLEINTERFACE = 0x43C;
         private const float standardTabStop = 36;
@@ -118,8 +121,38 @@ namespace Crypto_Notepad
             }
         }
 
+        // The control handles these keys without sending WM_COPY and WM_CUT
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            bool copy = e.KeyData == (Keys.Control | Keys.C) || e.KeyData == (Keys.Control | Keys.Insert);
+            bool cut = e.KeyData == (Keys.Control | Keys.X) || e.KeyData == (Keys.Shift | Keys.Delete);
+            if (!e.Handled && (copy || cut))
+            {
+                if (copy)
+                {
+                    Copy();
+                }
+                else
+                {
+                    Cut();
+                }
+                e.Handled = e.SuppressKeyPress = true;
+            }
+        }
+
         protected override void WndProc(ref Message m)
         {
+            if (m.Msg == WM_COPY || m.Msg == WM_CUT)
+            {
+                // The control itself would add the text to the clipboard history of Windows
+                if (SelectionLength > 0 && !(m.Msg == WM_CUT && ReadOnly)
+                    && ClipboardHelper.TrySetText(SelectedText.Replace("\r\n", "\n").Replace("\n", "\r\n"), SelectedRtf) && m.Msg == WM_CUT)
+                {
+                    SendMessage(Handle, WM_CLEAR, IntPtr.Zero, IntPtr.Zero);
+                }
+                return;
+            }
             if (m.Msg == WM_MOUSEWHEEL)
             {
                 int scrollLines = SystemInformation.MouseWheelScrollLines;

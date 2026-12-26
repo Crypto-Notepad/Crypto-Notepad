@@ -31,7 +31,7 @@
             this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(PasswordGeneratorFrom));
             this.generateButton = new System.Windows.Forms.Button();
-            this.passwordsListTextBox = new System.Windows.Forms.TextBox();
+            this.passwordsListTextBox = new Crypto_Notepad.PrivateTextBox();
             this.clearPasswordsListButton = new System.Windows.Forms.Button();
             this.lowercaseCheckBox = new System.Windows.Forms.CheckBox();
             this.uppercaseCheckBox = new System.Windows.Forms.CheckBox();
@@ -287,7 +287,7 @@
         #endregion
 
         private System.Windows.Forms.Button generateButton;
-        private System.Windows.Forms.TextBox passwordsListTextBox;
+        private Crypto_Notepad.PrivateTextBox passwordsListTextBox;
         private System.Windows.Forms.Button clearPasswordsListButton;
         private System.Windows.Forms.CheckBox lowercaseCheckBox;
         private System.Windows.Forms.CheckBox uppercaseCheckBox;
