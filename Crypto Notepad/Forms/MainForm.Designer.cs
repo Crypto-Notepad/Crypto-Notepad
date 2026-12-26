@@ -1250,7 +1250,7 @@
             // fileLockedPanel
             // 
             this.fileLockedPanel.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.fileLockedPanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(55)))), ((int)(((byte)(55)))), ((int)(((byte)(55)))));
+            this.fileLockedPanel.BackColor = System.Drawing.SystemColors.Control;
             this.fileLockedPanel.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.fileLockedPanel.Controls.Add(this.fileLockedCloseButton);
             this.fileLockedPanel.Controls.Add(this.fileLockedOkButton);
@@ -1258,7 +1258,7 @@
             this.fileLockedPanel.Controls.Add(this.fileLockedShowKey);
             this.fileLockedPanel.Controls.Add(this.fileLockedLabel);
             this.fileLockedPanel.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.fileLockedPanel.ForeColor = System.Drawing.Color.Azure;
+            this.fileLockedPanel.ForeColor = System.Drawing.SystemColors.ControlText;
             this.fileLockedPanel.Location = new System.Drawing.Point(160, 71);
             this.fileLockedPanel.Name = "fileLockedPanel";
             this.fileLockedPanel.Size = new System.Drawing.Size(261, 91);
@@ -1269,9 +1269,9 @@
             // fileLockedCloseButton
             // 
             this.fileLockedCloseButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.fileLockedCloseButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(55)))), ((int)(((byte)(55)))), ((int)(((byte)(55)))));
-            this.fileLockedCloseButton.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(55)))), ((int)(((byte)(55)))), ((int)(((byte)(55)))));
-            this.fileLockedCloseButton.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(55)))), ((int)(((byte)(55)))), ((int)(((byte)(55)))));
+            this.fileLockedCloseButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
+            this.fileLockedCloseButton.FlatAppearance.MouseDownBackColor = System.Drawing.SystemColors.Control;
+            this.fileLockedCloseButton.FlatAppearance.MouseOverBackColor = System.Drawing.SystemColors.Control;
             this.fileLockedCloseButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.fileLockedCloseButton.Font = new System.Drawing.Font("Segoe UI Black", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.fileLockedCloseButton.ForeColor = System.Drawing.Color.DimGray;
@@ -1369,6 +1369,7 @@
             this.richTextBox.Size = new System.Drawing.Size(591, 268);
             this.richTextBox.TabIndex = 16;
             this.richTextBox.Text = "";
+            this.richTextBox.BackColorChanged += new System.EventHandler(this.RichTextBox_BackColorChanged);
             this.richTextBox.LinkClicked += new System.Windows.Forms.LinkClickedEventHandler(this.RichTextBox_LinkClicked);
             this.richTextBox.SelectionChanged += new System.EventHandler(this.RichTextBox_SelectionChanged);
             this.richTextBox.ModifiedChanged += new System.EventHandler(this.RichTextBox_ModifiedChanged);

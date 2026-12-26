@@ -849,6 +849,14 @@ namespace Crypto_Notepad
             }
         }
 
+        // The title and the close button stay enabled, because they are almost invisible on the dark background when disabled
+        private void EnableFileLockedPanel(bool enable)
+        {
+            fileLockedOkButton.Enabled = enable && fileLockedKeyTextBox.Text.Length > 0;
+            fileLockedShowKey.Enabled = enable;
+            fileLockedKeyTextBox.Enabled = enable;
+        }
+
         private async Task UnlockFile()
         {
             KeyFile keyFile = null;
@@ -856,7 +864,7 @@ namespace Crypto_Notepad
             {
                 richTextBox.SuspendDrawing();
                 UseWaitCursor = true;
-                fileLockedPanel.Enabled = false;
+                EnableFileLockedPanel(false);
                 TypedPassword.Value = fileLockedKeyTextBox.Text;
                 mainMenu.Enabled = false;
                 settingsToolStripMenuItem.Enabled = false;
@@ -886,7 +894,7 @@ namespace Crypto_Notepad
                 StatusPanelFileInfo();
                 richTextBox.ResumeDrawing();
                 UseWaitCursor = false;
-                fileLockedPanel.Enabled = true;
+                EnableFileLockedPanel(true);
                 mainMenu.Enabled = true;
                 settingsToolStripMenuItem.Enabled = true;
                 toolbarPanel.Enabled = true;
@@ -905,7 +913,7 @@ namespace Crypto_Notepad
                         {
                             UseWaitCursor = false;
                             richTextBox.ResumeDrawing();
-                            fileLockedPanel.Enabled = true;
+                            EnableFileLockedPanel(true);
                             fileLockedKeyTextBox.Text = "";
                             fileLockedKeyTextBox.Focus();
                         }
@@ -917,7 +925,7 @@ namespace Crypto_Notepad
                             PublicVar.openFileName = "";
                             UseWaitCursor = false;
                             richTextBox.ResumeDrawing();
-                            fileLockedPanel.Enabled = true;
+                            EnableFileLockedPanel(true);
                         }
                     }
                 }
@@ -931,7 +939,7 @@ namespace Crypto_Notepad
                     {
                         MessageBox.Show(this, "Unable to unlock the file:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
-                    fileLockedPanel.Enabled = true;
+                    EnableFileLockedPanel(true);
                     fileLockedKeyTextBox.Text = "";
                     fileLockedKeyTextBox.Focus();
                 }
@@ -2627,6 +2635,17 @@ namespace Crypto_Notepad
             }
         }
 
+        private void RichTextBox_BackColorChanged(object sender, EventArgs e)
+        {
+            bool isDark = richTextBox.BackColor.GetBrightness() < 0.5;
+            Color backColor = isDark ? Color.FromArgb(55, 55, 55) : SystemColors.Control;
+            fileLockedPanel.BackColor = backColor;
+            fileLockedPanel.ForeColor = isDark ? Color.Azure : SystemColors.ControlText;
+            fileLockedCloseButton.FlatAppearance.BorderColor = backColor;
+            fileLockedCloseButton.FlatAppearance.MouseDownBackColor = backColor;
+            fileLockedCloseButton.FlatAppearance.MouseOverBackColor = backColor;
+        }
+
         private void FileLockedPanel_VisibleChanged(object sender, EventArgs e)
         {
             if (fileLockedPanel.Visible)
@@ -2686,6 +2705,10 @@ namespace Crypto_Notepad
 
         private void FileLockedCloseButton_MouseClick(object sender, MouseEventArgs e)
         {
+            if (!fileLockedKeyTextBox.Enabled)
+            {
+                return; // the password is being checked
+            }
             settingsToolStripMenuItem.Enabled = true;
             fileLockedPanel.Visible = false;
             Text = PublicVar.appName;
@@ -2721,7 +2744,7 @@ namespace Crypto_Notepad
 
         private void FileLockedCloseButton_MouseEnter(object sender, EventArgs e)
         {
-            fileLockedCloseButton.ForeColor = Color.Silver;
+            fileLockedCloseButton.ForeColor = fileLockedPanel.ForeColor;
         }
 
         private void FileLockedCloseButton_MouseLeave(object sender, EventArgs e)
