@@ -89,21 +89,6 @@ namespace Crypto_Notepad
             }
         }
 
-        public static void DeleteUpdateFiles()
-        {
-            string exePath = Path.GetDirectoryName(Assembly.GetEntryAssembly().Location) + @"\";
-            string UpdaterExe = exePath + "Updater.exe";
-            string UpdateZip = exePath + "Crypto-Notepad-Update.zip";
-            if (File.Exists(UpdaterExe))
-            {
-                File.Delete(UpdaterExe);
-            }
-            if (File.Exists(UpdateZip))
-            {
-                File.Delete(UpdateZip);
-            }
-        }
-
         public static string SizeSuffix(long value)
         {
             if (value < 0) { return "-" + SizeSuffix(-value); }

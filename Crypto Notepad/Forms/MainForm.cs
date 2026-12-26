@@ -7,7 +7,6 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Net;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -37,6 +36,7 @@ namespace Crypto_Notepad
         internal bool OpeningLastFile { get; private set; }
         bool cancelPressed = false;
         bool exitConfirmed = false;
+        Version newVersion; // null if there is no new version or it was not checked
         int caretPos;
         FormWindowState currentWindowState;
         readonly int currentProcessId = Process.GetCurrentProcess().Id;
@@ -579,61 +579,88 @@ namespace Crypto_Notepad
 
         private async Task CheckForUpdates(bool manualCheck)
         {
+            Version version;
             try
             {
-                PublicVar.messageBoxCenterParent = true;
-                WebClient client = new WebClient();
-                Uri updateUrl = new Uri("https://raw.githubusercontent.com/Crypto-Notepad/Crypto-Notepad/master/version.txt", UriKind.Absolute);
-                Stream stream = await client.OpenReadTaskAsync(updateUrl);
-                StreamReader reader = new StreamReader(stream);
-                string content = await reader.ReadToEndAsync();
-                string version = Application.ProductVersion;
-                string exePath = Path.GetDirectoryName(Assembly.GetEntryAssembly().Location) + @"\";
-                Version appVersion = new Version(version), serverVersion = new Version(content.Trim());
-                if (serverVersion > appVersion)
-                {
-                    PublicVar.messageBoxCenterParent = true;
-                    if (statusPanel.Visible)
-                    {
-                        StatusPanelMessage("update-needed");
-                    }
-                    if (manualCheck || !statusPanel.Visible)
-                    {
-                        using (new CenterWinDialog(this))
-                        {
-                            DialogResult res = MessageBox.Show(this, "New version is available. Install it now?", PublicVar.appName,
-                                MessageBoxButtons.YesNo, MessageBoxIcon.Information);
-                            if (res == DialogResult.Yes)
-                            {
-                                File.WriteAllBytes(exePath + "Updater.exe", Resources.Updater);
-                                var pr = new Process();
-                                pr.StartInfo.FileName = exePath + "Updater.exe";
-                                pr.StartInfo.Arguments = "/u";
-                                pr.Start();
-                                ExitApp();
-                            }
-                        }
-                    }
-                }
-
-                if (serverVersion <= appVersion && manualCheck)
-                {
-                    using (new CenterWinDialog(this))
-                    {
-                        MessageBox.Show(this, "Crypto Notepad is up to date.", PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
-                }
+                version = await AppUpdate.GetLatestVersion();
             }
             catch
             {
                 if (manualCheck)
                 {
-                    using (new CenterWinDialog(this))
-                    {
-                        MessageBox.Show(this, "Checking for updates failed:\nConnection lost or the server is busy.", PublicVar.appName,
-                            MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
+                    ShowUpdateMessage("Checking for updates failed:\nConnection lost or the server is busy.", MessageBoxIcon.Error);
                 }
+                return;
+            }
+            if (version <= new Version(Application.ProductVersion))
+            {
+                if (manualCheck)
+                {
+                    ShowUpdateMessage("Crypto Notepad is up to date.", MessageBoxIcon.Information);
+                }
+                return;
+            }
+            newVersion = version;
+            if (statusPanel.Visible)
+            {
+                StatusPanelMessage("update-needed");
+            }
+            if (manualCheck || !statusPanel.Visible)
+            {
+                InstallUpdate();
+            }
+        }
+
+        private void InstallUpdate()
+        {
+            string version = newVersion.ToString(3);
+            PublicVar.messageBoxCenterParent = true;
+            using (new CenterWinDialog(this))
+            {
+                if (MessageBox.Show(this, "Version " + version + " is available. Install it now?", PublicVar.appName,
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Information) != DialogResult.Yes)
+                {
+                    return;
+                }
+            }
+            string appPath = Application.ExecutablePath;
+            using (UpdateForm updateForm = new UpdateForm(version))
+            {
+                if (updateForm.ShowDialog(this) != DialogResult.OK)
+                {
+                    if (updateForm.Error != null)
+                    {
+                        ShowUpdateMessage(AppUpdate.GetErrorMessage(updateForm.Error, appPath), MessageBoxIcon.Error);
+                    }
+                    return;
+                }
+            }
+            // The window stays open, because the new version may fail to be installed
+            if (!SaveBeforeExit(false))
+            {
+                AppUpdate.Cancel(appPath);
+                return;
+            }
+            try
+            {
+                AppUpdate.Install(appPath);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                AppUpdate.Cancel(appPath);
+                ShowUpdateMessage(AppUpdate.GetErrorMessage(ex, appPath), MessageBoxIcon.Error);
+                return;
+            }
+            AppUpdate.RestartNeeded = true;
+            ExitWithoutSaving();
+        }
+
+        private void ShowUpdateMessage(string text, MessageBoxIcon icon)
+        {
+            PublicVar.messageBoxCenterParent = true;
+            using (new CenterWinDialog(this))
+            {
+                MessageBox.Show(this, text, PublicVar.appName, MessageBoxButtons.OK, icon);
             }
         }
 
@@ -1475,13 +1502,18 @@ namespace Crypto_Notepad
             // Application.Exit() throws if a form is opened while it is closing the others, so offer to save before calling it
             if (SaveBeforeExit())
             {
-                exitConfirmed = true;
-                Application.Exit();
-                exitConfirmed = false;
+                ExitWithoutSaving();
             }
         }
 
-        private bool SaveBeforeExit()
+        private void ExitWithoutSaving()
+        {
+            exitConfirmed = true;
+            Application.Exit();
+            exitConfirmed = false;
+        }
+
+        private bool SaveBeforeExit(bool hide = true)
         {
             if (richTextBox.Modified)
             {
@@ -1518,12 +1550,15 @@ namespace Crypto_Notepad
                             {
                                 return false;
                             }
-                            settings.Save();
-                            Hide();
-                            trayIcon.Visible = false;
-                            if (settings.clearClipboardAtClose)
+                            if (hide)
                             {
-                                ClipboardHelper.TryClear();
+                                settings.Save();
+                                Hide();
+                                trayIcon.Visible = false;
+                                if (settings.clearClipboardAtClose)
+                                {
+                                    ClipboardHelper.TryClear();
+                                }
                             }
                         }
                         if (res == DialogResult.Cancel)
@@ -1574,7 +1609,7 @@ namespace Crypto_Notepad
         {
             Visible = false;
             LoadSettings();
-            Methods.DeleteUpdateFiles();
+            _ = AppUpdate.DeletePreviousVersion(Application.ExecutablePath);
             MenuIcons(settings.menuIcons);
             ToolbarIcons(settings.oldToolbarIcons);
             ShortcutKeys(settings.shortcutKeys);
@@ -1720,21 +1755,7 @@ namespace Crypto_Notepad
         {
             if (statusPanelLabel.Text == "New version is available")
             {
-                string exePath = Path.GetDirectoryName(Assembly.GetEntryAssembly().Location) + @"\";
-                using (new CenterWinDialog(this))
-                {
-                    DialogResult res = MessageBox.Show(this, "New version is available. Install it now?", PublicVar.appName,
-                        MessageBoxButtons.YesNo, MessageBoxIcon.Information);
-                    if (res == DialogResult.Yes)
-                    {
-                        File.WriteAllBytes(exePath + "Updater.exe", Resources.Updater);
-                        var pr = new Process();
-                        pr.StartInfo.FileName = exePath + "Updater.exe";
-                        pr.StartInfo.Arguments = "/u";
-                        pr.Start();
-                        ExitApp();
-                    }
-                }
+                InstallUpdate();
             }
         }
 
