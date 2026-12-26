@@ -1382,6 +1382,8 @@
             // 
             // lockTimer
             // 
+            this.lockTimer.Enabled = true;
+            this.lockTimer.Interval = 1000;
             this.lockTimer.Tick += new System.EventHandler(this.LockTimer_Tick);
             // 
             // clipboardTimer
@@ -1413,7 +1415,6 @@
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Crypto Notepad";
             this.Activated += new System.EventHandler(this.MainWindow_Activated);
-            this.Deactivate += new System.EventHandler(this.MainForm_Deactivate);
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.MainWindow_FormClosing);
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.MainForm_FormClosed);
             this.Load += new System.EventHandler(this.MainWindow_Load);
