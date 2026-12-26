@@ -14,9 +14,14 @@ namespace Crypto_Notepad
         const int maxPathLength = 259;
         const int maxNameLength = 255;
 
-        public static void WriteAllText(string path, string text, Encoding encoding)
+        /// <summary>
+        /// Returns the written content
+        /// </summary>
+        public static byte[] WriteAllText(string path, string text, Encoding encoding)
         {
-            WriteAllBytes(path, encoding.GetPreamble().Concat(encoding.GetBytes(text)).ToArray());
+            byte[] bytes = encoding.GetPreamble().Concat(encoding.GetBytes(text)).ToArray();
+            WriteAllBytes(path, bytes);
+            return bytes;
         }
 
         private static void WriteAllBytes(string path, byte[] bytes)

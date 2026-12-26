@@ -132,6 +132,12 @@
       <DependentUpon>AboutFrom.cs</DependentUpon>
     </Compile>
     <Compile Include="External Libraries\AES.cs" />
+    <Compile Include="Forms\FileChangedForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FileChangedForm.Designer.cs">
+      <DependentUpon>FileChangedForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\ChangePasswordForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -155,6 +161,7 @@
     <Compile Include="Forms\EnterPasswordForm.Designer.cs">
       <DependentUpon>EnterPasswordForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="External Libraries\FileSnapshot.cs" />
     <Compile Include="External Libraries\KeyFile.cs" />
     <Compile Include="External Libraries\MsgBoxCenterParent.cs" />
     <Compile Include="External Libraries\PlainText.cs" />
