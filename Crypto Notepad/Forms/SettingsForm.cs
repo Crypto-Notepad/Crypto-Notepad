@@ -194,28 +194,24 @@ namespace Crypto_Notepad
             }
         }
 
-        private void SettingsNavigation_Click(object sender, EventArgs e)
+        // The tabs are in the same order as in the list
+        private void SettingsNavigation_SelectedIndexChanged(object sender, EventArgs e)
         {
-            switch (settingsNavigation.SelectedIndex)
+            if (settingsNavigation.SelectedIndex < 0)
             {
-                case 0:
-                    settingsTabControl.SelectedTab = generalTabPage;
-                    break;
-                case 1:
-                    settingsTabControl.SelectedTab = interfaceTabPage;
-                    break;
-                case 2:
-                    settingsTabControl.SelectedTab = editorTabPage;
-                    break;
-                case 3:
-                    settingsTabControl.SelectedTab = encryptionTabPage;
-                    break;
+                return;
+            }
+            bool focused = settingsNavigation.Focused;
+            settingsTabControl.SelectedIndex = settingsNavigation.SelectedIndex;
+            if (focused)
+            {
+                settingsNavigation.Focus(); // the tab control moves the focus to the opened page
             }
         }
 
         private void SettingsTabControl_SelectedIndexChanged(object sender, EventArgs e)
         {
-            settingsTabControl.Focus();
+            settingsNavigation.SelectedIndex = settingsTabControl.SelectedIndex;
         }
 
         private void ToolbarVisibleCheckBox_Click(object sender, EventArgs e)
@@ -299,7 +295,7 @@ namespace Crypto_Notepad
             settings.explorerSendTo = sendToCheckBox.Checked;
         }
 
-        private void EditorInsertKeyComboBox_DropDownClosed(object sender, EventArgs e)
+        private void EditorInsertKeyComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             MainForm main = Owner as MainForm;
             if (settings.insertKey != editorInsertKeyComboBox.Text)
@@ -346,7 +342,7 @@ namespace Crypto_Notepad
             main.richTextBox.TabWidth = tabWidth;
         }
 
-        private void KeySizeComboBox_DropDownClosed(object sender, EventArgs e)
+        private void KeySizeComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (keySizeComboBox.Text != settings.KeySize)
             {
@@ -354,7 +350,7 @@ namespace Crypto_Notepad
             }
         }
 
-        private void HashAlgorithmComboBox_DropDownClosed(object sender, EventArgs e)
+        private void HashAlgorithmComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (hashAlgorithmComboBox.Text != settings.HashAlgorithm)
             {
@@ -489,7 +485,7 @@ namespace Crypto_Notepad
             main.ToolbarIcons(settings.oldToolbarIcons);
         }
 
-        private void EditorOpenLinksWithComboBox_DropDownClosed(object sender, EventArgs e)
+        private void EditorOpenLinksWithComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (settings.openLinks != editorOpenLinksWithComboBox.Text)
             {
@@ -546,14 +542,14 @@ namespace Crypto_Notepad
             settings.closeToTray = closeToTrayCheckBox.Checked;
         }
 
-        private void EditorBorderComboBox_DropDownClosed(object sender, EventArgs e)
+        private void EditorBorderComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             MainForm main = Owner as MainForm;
             main.richTextBoxPanel.BorderStyle = (BorderStyle)Enum.Parse(typeof(BorderStyle), editorBorderComboBox.Text);
             settings.editorBorder = editorBorderComboBox.Text;
         }
 
-        private void SearchBorderComboBox_DropDownClosed(object sender, EventArgs e)
+        private void SearchBorderComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             MainForm main = Owner as MainForm;
             main.searchPanel.CellBorderStyle = (TableLayoutPanelCellBorderStyle)Enum.Parse(typeof(TableLayoutPanelCellBorderStyle), searchBorderComboBox.Text);
