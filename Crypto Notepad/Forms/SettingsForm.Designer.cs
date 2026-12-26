@@ -120,6 +120,7 @@
             this.hashAlgorithmLabel = new System.Windows.Forms.Label();
             this.keySizeComboBox = new Crypto_Notepad.ThemeComboBox();
             this.settingsNavigation = new System.Windows.Forms.ListBox();
+            this.autoSaveLabel = new System.Windows.Forms.Label();
             this.fontDialog = new System.Windows.Forms.FontDialog();
             this.settingsToolTip = new Crypto_Notepad.ThemeToolTip(this.components);
             this.settingsTabControl.SuspendLayout();
@@ -1204,9 +1205,19 @@
             "Encryption"});
             this.settingsNavigation.Location = new System.Drawing.Point(3, 3);
             this.settingsNavigation.Name = "settingsNavigation";
-            this.settingsNavigation.Size = new System.Drawing.Size(106, 410);
+            this.settingsNavigation.Size = new System.Drawing.Size(106, 361);
             this.settingsNavigation.TabIndex = 0;
             this.settingsNavigation.SelectedIndexChanged += new System.EventHandler(this.SettingsNavigation_SelectedIndexChanged);
+            // 
+            // autoSaveLabel
+            // 
+            this.autoSaveLabel.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.autoSaveLabel.ForeColor = System.Drawing.Color.DimGray;
+            this.autoSaveLabel.Location = new System.Drawing.Point(3, 369);
+            this.autoSaveLabel.Name = "autoSaveLabel";
+            this.autoSaveLabel.Size = new System.Drawing.Size(106, 44);
+            this.autoSaveLabel.TabIndex = 2;
+            this.autoSaveLabel.Text = "Changes are saved automatically";
             // 
             // fontDialog
             // 
@@ -1229,6 +1240,7 @@
             this.ClientSize = new System.Drawing.Size(444, 417);
             this.Controls.Add(this.settingsTabControl);
             this.Controls.Add(this.settingsNavigation);
+            this.Controls.Add(this.autoSaveLabel);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
@@ -1313,6 +1325,7 @@
         private System.Windows.Forms.Label editorTabWidthLabel;
         private Crypto_Notepad.ThemeComboBox editorTabWidthComboBox;
         private System.Windows.Forms.ListBox settingsNavigation;
+        private System.Windows.Forms.Label autoSaveLabel;
         private System.Windows.Forms.FontDialog fontDialog;
         private System.Windows.Forms.TabPage interfaceTabPage;
         private System.Windows.Forms.TabPage themesTabPage;

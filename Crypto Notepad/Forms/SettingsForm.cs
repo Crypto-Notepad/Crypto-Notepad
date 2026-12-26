@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
 using System.Reflection;
@@ -12,6 +13,7 @@ namespace Crypto_Notepad
         Properties.Settings settings = Properties.Settings.Default;
         readonly string initialPasswordIterations = Properties.Settings.Default.PasswordIterations;
         readonly List<ColorButton> colorButtons = new List<ColorButton>();
+        bool isSaving;
 
         public SettingsForm()
         {
@@ -169,6 +171,14 @@ namespace Crypto_Notepad
             ShowTheme();
         }
 
+        private void SaveSettings()
+        {
+            isSaving = false;
+            settings.Save();
+            autoSaveLabel.Text = PortableSettingsProvider.IsSaved ? "Changes are saved automatically" : "Changes can't be saved to the file";
+            autoSaveLabel.ForeColor = WindowTheme.GetReadable(PortableSettingsProvider.IsSaved ? Color.DimGray : Color.Firebrick);
+        }
+
         #endregion
 
 
@@ -185,6 +195,17 @@ namespace Crypto_Notepad
             TopMost = settings.alwaysOnTop;
             settingsTabControl.TabStop = false;
             LoadSettings();
+            settings.PropertyChanged += Settings_PropertyChanged;
+        }
+
+        // One action can change several settings, they are saved together after it
+        private void Settings_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (!isSaving)
+            {
+                isSaving = true;
+                BeginInvoke(new Action(SaveSettings));
+            }
         }
 
         private void EditorPaddingLeftTextBox_Click(object sender, EventArgs e)
@@ -194,6 +215,7 @@ namespace Crypto_Notepad
 
         private void SettingsForm_FormClosed(object sender, FormClosedEventArgs e)
         {
+            settings.PropertyChanged -= Settings_PropertyChanged;
             MainForm main = Owner as MainForm;
             string customColor = string.Join(";", colorDialog.CustomColors);
             settings.customColor = customColor;
