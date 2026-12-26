@@ -106,6 +106,7 @@
     <Reference Include="System.configuration" />
     <Reference Include="System.Core" />
     <Reference Include="System.Diagnostics.Contracts" />
+    <Reference Include="System.IO.Compression" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -132,6 +133,13 @@
       <DependentUpon>AboutFrom.cs</DependentUpon>
     </Compile>
     <Compile Include="External Libraries\AES.cs" />
+    <Compile Include="External Libraries\AppUpdate.cs" />
+    <Compile Include="Forms\UpdateForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\UpdateForm.Designer.cs">
+      <DependentUpon>UpdateForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\FileChangedForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -251,7 +259,6 @@
     <None Include="Resources\clock--plus.png" />
     <None Include="Resources\clock_add.png" />
     <None Include="Resources\clipboard-text.png" />
-    <None Include="Resources\Updater.exe" />
     <None Include="Resources\application.png" />
     <None Include="Resources\application-dock-180.png" />
     <Content Include="Notepad_Lock.ico" />

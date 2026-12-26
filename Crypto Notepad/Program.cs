@@ -57,6 +57,11 @@ namespace Crypto_Notepad
                     }
                 }
             }
+            // Only now, otherwise the new version would say that the app is already running
+            if (AppUpdate.RestartNeeded)
+            {
+                Process.Start(Application.ExecutablePath);
+            }
         }
     }
 
