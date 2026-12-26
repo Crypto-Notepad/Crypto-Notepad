@@ -213,6 +213,7 @@
             // lockTimeoutTextBox
             // 
             this.lockTimeoutTextBox.Location = new System.Drawing.Point(134, 45);
+            this.lockTimeoutTextBox.MaxLength = 4;
             this.lockTimeoutTextBox.Name = "lockTimeoutTextBox";
             this.lockTimeoutTextBox.Placeholder = "";
             this.lockTimeoutTextBox.PlaceholderActiveForeColor = System.Drawing.Color.DarkGray;
@@ -986,6 +987,7 @@
             // 
             this.editorPaddingLeftTextBox.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.editorPaddingLeftTextBox.Location = new System.Drawing.Point(178, 123);
+            this.editorPaddingLeftTextBox.MaxLength = 4;
             this.editorPaddingLeftTextBox.Name = "editorPaddingLeftTextBox";
             this.editorPaddingLeftTextBox.Size = new System.Drawing.Size(140, 20);
             this.editorPaddingLeftTextBox.TabIndex = 3;

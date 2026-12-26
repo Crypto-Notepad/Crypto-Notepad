@@ -17,6 +17,19 @@ namespace Crypto_Notepad
 
 
         #region Methods
+        // Something else can be pasted or saved by an older version. Returns true if the text was changed, and TextChanged was raised again
+        private static bool RemoveNonDigits(TextBox textBox)
+        {
+            string digits = new string(textBox.Text.Where(c => c >= '0' && c <= '9').ToArray());
+            if (digits == textBox.Text)
+            {
+                return false;
+            }
+            textBox.Text = digits;
+            textBox.SelectionStart = digits.Length;
+            return true;
+        }
+
         private void LoadSettings()
         {
             editorFontColor.BackColor = settings.editorForeColor;
@@ -109,7 +122,7 @@ namespace Crypto_Notepad
             if (string.IsNullOrWhiteSpace(editorPaddingLeftTextBox.Text))
             {
                 settings.editorPaddingLeft = "0";
-                main.richTextBox.SetInnerMargins(Convert.ToInt32(settings.editorPaddingLeft), 0, 0, 0);
+                main.UpdateEditorPadding();
             }
             settings.Save();
         }
@@ -157,7 +170,7 @@ namespace Crypto_Notepad
                 {
                     MainForm main = Owner as MainForm;
                     main.richTextBox.ForeColor = colorDialog.Color;
-                    main.richTextBox.SetInnerMargins(Convert.ToInt32(settings.editorPaddingLeft), 0, 0, 0);
+                    main.UpdateEditorPadding();
                     settings.editorForeColor = colorDialog.Color;
                     editorFontColor.BackColor = colorDialog.Color;
                 }
@@ -207,7 +220,7 @@ namespace Crypto_Notepad
         {
             MainForm main = Owner as MainForm;
             main.toolbarPanel.Visible = toolbarVisibleCheckBox.Checked;
-            main.richTextBox.SetInnerMargins(Convert.ToInt32(settings.editorPaddingLeft), 0, 0, 0);
+            main.UpdateEditorPadding();
             settings.toolbarVisible = toolbarVisibleCheckBox.Checked;
         }
 
@@ -240,19 +253,27 @@ namespace Crypto_Notepad
         private void EditorPaddingLeftTextBox_TextChanged(object sender, EventArgs e)
         {
             MainForm main = Owner as MainForm;
+            if (RemoveNonDigits(editorPaddingLeftTextBox))
+            {
+                return;
+            }
             if (editorPaddingLeftTextBox.Text.Length >= 1)
             {
                 if (settings.editorPaddingLeft != editorPaddingLeftTextBox.Text)
                 {
-                    main.richTextBox.SetInnerMargins(Convert.ToInt32(editorPaddingLeftTextBox.Text), 0, 0, 0);
-                    main.richTextBox.Refresh();
                     settings.editorPaddingLeft = editorPaddingLeftTextBox.Text;
+                    main.UpdateEditorPadding();
+                    main.richTextBox.Refresh();
                 }
             }
         }
 
         private void LockTimeoutTextBox_TextChanged(object sender, EventArgs e)
         {
+            if (RemoveNonDigits(lockTimeoutTextBox))
+            {
+                return;
+            }
             if (lockTimeoutTextBox.Text != settings.lockTimeout)
             {
                 settings.lockTimeout = lockTimeoutTextBox.Text;
@@ -308,7 +329,7 @@ namespace Crypto_Notepad
                 {
                     MainForm main = Owner as MainForm;
                     main.richTextBox.Font = fontDialog.Font;
-                    main.richTextBox.SetInnerMargins(Convert.ToInt32(settings.editorPaddingLeft), 0, 0, 0);
+                    main.UpdateEditorPadding();
                     settings.editorFont = fontDialog.Font;
                     editorFontLabel.Text = settings.editorFont.Name.ToString() + " " + settings.editorFont.Size.ToString();
                 }
@@ -343,7 +364,7 @@ namespace Crypto_Notepad
         {
             MainForm main = Owner as MainForm;
             main.richTextBox.Font = fontDialog.Font;
-            main.richTextBox.SetInnerMargins(Convert.ToInt32(settings.editorPaddingLeft), 0, 0, 0);
+            main.UpdateEditorPadding();
             settings.editorFont = fontDialog.Font;
         }
 
@@ -379,7 +400,7 @@ namespace Crypto_Notepad
                 {
                     MainForm main = Owner as MainForm;
                     main.statusPanel.ForeColor = colorDialog.Color;
-                    main.richTextBox.SetInnerMargins(Convert.ToInt32(settings.editorPaddingLeft), 0, 0, 0);
+                    main.UpdateEditorPadding();
                     statusPanelFontColor.BackColor = colorDialog.Color;
                     settings.statusPanelFontColor = colorDialog.Color;
                 }
@@ -630,14 +651,11 @@ namespace Crypto_Notepad
 
         private void ClearClipboardTextBox_TextChanged(object sender, EventArgs e)
         {
-            string digits = new string(clearClipboardTextBox.Text.Where(c => c >= '0' && c <= '9').ToArray());
-            if (digits != clearClipboardTextBox.Text)
+            if (RemoveNonDigits(clearClipboardTextBox))
             {
-                // Something else was pasted or saved by an older version
-                clearClipboardTextBox.Text = digits;
                 return;
             }
-            settings.clipboardClearTime = int.TryParse(digits + "0", out int interval) && interval > 0 ? interval.ToString() : "";
+            settings.clipboardClearTime = int.TryParse(clearClipboardTextBox.Text + "0", out int interval) && interval > 0 ? interval.ToString() : "";
         }
 
         private void ClearClipboardTextBox_KeyPress(object sender, KeyPressEventArgs e)
