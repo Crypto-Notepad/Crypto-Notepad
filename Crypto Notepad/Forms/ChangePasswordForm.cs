@@ -37,7 +37,7 @@ namespace Crypto_Notepad
 
         private async void ChangePasswordStatus(string message, Color color, bool clearPasswords = true, bool keepNewPassword = false)
         {
-            statusLabel.ForeColor = color;
+            statusLabel.ForeColor = WindowTheme.GetReadable(color);
             statusLabel.Text = message;
             if (clearPasswords)
             {

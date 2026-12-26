@@ -31,12 +31,19 @@ namespace Crypto_Notepad
         protected override void OnLoad(EventArgs e)
         {
             CreateHandles(this);
+            ApplyTheme();
             ScaleNewWindow();
             if (DeviceDpi != HighDpi.StandardDpi)
             {
                 UpdateCheckBoxes(this);
             }
             base.OnLoad(e);
+        }
+
+        internal virtual void ApplyTheme()
+        {
+            WindowTheme.Apply(this);
+            WindowTheme.SetTitleBar(this, WindowTheme.IsDark);
         }
 
         // Windows Forms scales a window when it's moved to a display with another scaling, but not when it's opened there

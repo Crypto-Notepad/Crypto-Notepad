@@ -2,73 +2,59 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Imaging;
+using System.Globalization;
 using System.Linq;
-using System.Runtime.InteropServices;
-using System.Windows.Forms;
 
 namespace Crypto_Notepad
 {
     /// <summary>
-    /// A set of colors of the main window. The colors are saved as separate settings, because each of them can be changed
+    /// The order is the same as in the saved themes
+    /// </summary>
+    enum ThemeColor
+    {
+        WindowBack,
+        WindowFore,
+        FieldBack,
+        ButtonBack,
+        EditorBack,
+        EditorFore,
+        MenuBack,
+        MenuFore,
+        SearchBack,
+        SearchFore,
+        StatusBack,
+        StatusFore
+    }
+
+    /// <summary>
+    /// A set of colors. The colors of the selected theme are saved as separate settings, the themes of the user are saved in one setting
     /// </summary>
     sealed class Theme
     {
-        public const string CustomName = "Custom";
-        private static readonly Color lightPanel = Color.FromArgb(240, 240, 240);
-        private static readonly Color darkPanel = Color.FromArgb(45, 45, 45);
-        private static readonly Color darkFont = Color.FromArgb(220, 220, 220);
+        public const int MaxCustomCount = 3;
+        public const int MaxNameLength = 30;
 
-        // Editor: background and font, search panel: background and font, status panel: background and font, toolbar: background
-        private static readonly Theme light = new Theme("Light", Color.White, Color.Black, lightPanel, Color.Black, lightPanel, Color.Black, lightPanel);
-        private static readonly Theme dark = new Theme("Dark", Color.FromArgb(30, 30, 30), darkFont, darkPanel, darkFont, darkPanel, darkFont, darkPanel);
+        private static readonly string[] settingNames =
+        {
+            "windowBackColor", "windowForeColor", "fieldBackColor", "buttonBackColor", "editorBackColor", "editorForeColor",
+            "toolbarBackColor", "menuForeColor", "searchPanelBackColor", "searchPanelForeColor", "statusPanelBackColor", "statusPanelFontColor"
+        };
+
+        public static readonly Theme Light = Parse("Light:FFFFFF,000000,FFFFFF,F0F0F0,FFFFFF,000000,F0F0F0,000000,F0F0F0,000000,F0F0F0,000000");
+        public static readonly Theme Dark = Parse("Dark:2B2B2B,DCDCDC,1E1E1E,464646,1E1E1E,DCDCDC,2D2D2D,DCDCDC,2D2D2D,DCDCDC,2D2D2D,DCDCDC");
 
         private readonly Color[] colors;
 
-        public string Name { get; }
+        public string Name { get; private set; }
 
-        private Theme(string name, params Color[] colors)
+        public bool IsCustom => Name != Light.Name && Name != Dark.Name;
+
+        public Color this[ThemeColor color] => colors[(int)color];
+
+        private Theme(string name, IEnumerable<Color> colors)
         {
             Name = name;
-            this.colors = colors;
-        }
-
-        public static Theme GetCurrent(Settings settings)
-        {
-            Theme current = new Theme(CustomName, settings.editorBackColor, settings.editorForeColor, settings.searchPanelBackColor, settings.searchPanelForeColor,
-                settings.statusPanelBackColor, settings.statusPanelFontColor, settings.toolbarBackColor);
-            return new[] { light, dark }.FirstOrDefault(theme => theme.GetCodes().SequenceEqual(current.GetCodes())) ?? current;
-        }
-
-        /// <summary>
-        /// The colors selected by the user are in the list too, if there are any
-        /// </summary>
-        public static List<Theme> GetAll(Settings settings)
-        {
-            List<Theme> themes = new List<Theme> { light, dark };
-            Theme current = GetCurrent(settings);
-            Theme custom = current.Name == CustomName ? current : Parse(settings.customThemeColors);
-            if (custom != null)
-            {
-                themes.Add(custom);
-            }
-            return themes;
-        }
-
-        public void Select(Settings settings)
-        {
-            Theme current = GetCurrent(settings);
-            if (current.Name == CustomName)
-            {
-                settings.customThemeColors = string.Join(";", current.GetCodes());
-            }
-            settings.editorBackColor = colors[0];
-            settings.editorForeColor = colors[1];
-            settings.searchPanelBackColor = colors[2];
-            settings.searchPanelForeColor = colors[3];
-            settings.statusPanelBackColor = colors[4];
-            settings.statusPanelFontColor = colors[5];
-            settings.toolbarBackColor = colors[6];
+            this.colors = colors.ToArray();
         }
 
         public static bool IsDark(Color color)
@@ -76,178 +62,189 @@ namespace Crypto_Notepad
             return color.GetBrightness() < 0.5;
         }
 
-        private static Theme Parse(string codes)
+        public static Color Blend(Color color, Color other, double part)
         {
-            int[] numbers = codes.Split(';').Select(code => int.TryParse(code, out int number) ? number : 0).ToArray();
-            return numbers.Length == light.colors.Length && !numbers.Contains(0) ? new Theme(CustomName, numbers.Select(Color.FromArgb).ToArray()) : null;
+            int Mix(int a, int b) => (int)Math.Round(a + (b - a) * part);
+            return Color.FromArgb(Mix(color.R, other.R), Mix(color.G, other.G), Mix(color.B, other.B));
         }
 
-        private IEnumerable<int> GetCodes()
+        public bool HasSameColors(Theme other, params ThemeColor[] only)
         {
-            return colors.Select(color => color.ToArgb());
+            return (only.Length > 0 ? only : Enumerable.Range(0, colors.Length).Select(i => (ThemeColor)i)).All(color => this[color].ToArgb() == other[color].ToArgb());
         }
 
-        #region System colors
-        [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
+        #region Selected theme
+        public static List<Theme> GetAll(Settings settings)
+        {
+            return new[] { Light, Dark }.Concat(GetCustom(settings)).ToList();
+        }
 
-        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
-        private static extern int SetWindowTheme(IntPtr window, string application, string classes);
+        public static Theme GetCurrent(Settings settings)
+        {
+            return GetAll(settings).FirstOrDefault(theme => theme.Name == settings.theme) ?? Light;
+        }
+
+        public static void Select(Settings settings, string name)
+        {
+            Theme theme = GetAll(settings).First(item => item.Name == name);
+            settings.theme = theme.Name;
+            for (int i = 0; i < settingNames.Length; i++)
+            {
+                settings[settingNames[i]] = theme.colors[i];
+            }
+        }
 
         /// <summary>
-        /// Needs Windows 10 version 1809, does nothing in older versions
+        /// There were no themes in the previous versions. If the user has changed the colors, they become a theme
         /// </summary>
-        public static void SetTitleBar(Form form, bool isDark)
+        public static void Upgrade(Settings settings)
         {
-            const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
-            const int oldNumber = 19; // before Windows 10 version 2004
-            int value = isDark ? 1 : 0;
-            try
+            if (GetAll(settings).Any(theme => theme.Name == settings.theme))
             {
-                if (DwmSetWindowAttribute(form.Handle, DWMWA_USE_IMMERSIVE_DARK_MODE, ref value, sizeof(int)) != 0)
-                {
-                    DwmSetWindowAttribute(form.Handle, oldNumber, ref value, sizeof(int));
-                }
+                return;
             }
-            catch (DllNotFoundException)
+            Theme current = new Theme("", settingNames.Select(name => Color.FromArgb(255, (Color)settings[name])));
+            Theme known = new[] { Light, Dark }.FirstOrDefault(theme => theme.HasSameColors(current));
+            List<Theme> custom = GetCustom(settings);
+            if (known != null || custom.Count == MaxCustomCount)
             {
+                Select(settings, (known ?? Light).Name);
+                return;
             }
+            // The colors that could not be changed before
+            Copy(current, IsDark(current[ThemeColor.EditorBack]) ? Dark : Light, ThemeColor.WindowBack, ThemeColor.WindowFore, ThemeColor.FieldBack, ThemeColor.ButtonBack);
+            Copy(current, IsDark(current[ThemeColor.MenuBack]) ? Dark : Light, ThemeColor.MenuFore);
+            Add(settings, current, GetFreeName(settings));
         }
 
-        public static void SetScrollBars(Control control, bool isDark)
+        private static void Copy(Theme theme, Theme source, params ThemeColor[] colors)
         {
-            SetWindowTheme(control.Handle, isDark ? "DarkMode_Explorer" : null, null);
+            if (theme.HasSameColors(Light, colors))
+            {
+                foreach (ThemeColor color in colors)
+                {
+                    theme.colors[(int)color] = source[color];
+                }
+            }
         }
         #endregion
-    }
 
-    /// <summary>
-    /// The standard lines between the labels are too bright on a dark background
-    /// </summary>
-    sealed class DarkStatusRenderer : ToolStripProfessionalRenderer
-    {
-        public DarkStatusRenderer()
+        #region Themes of the user
+        public static bool CanAdd(Settings settings)
         {
-            RoundedEdges = false;
+            return GetCustom(settings).Count < MaxCustomCount;
         }
 
-        protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
+        /// <summary>
+        /// Adds a copy of the selected theme and selects it
+        /// </summary>
+        public static void Add(Settings settings, string name)
         {
+            Add(settings, GetCurrent(settings), name);
         }
 
-        protected override void OnRenderToolStripStatusLabelBackground(ToolStripItemRenderEventArgs e)
+        private static void Add(Settings settings, Theme theme, string name)
         {
-            using (Pen pen = new Pen(Color.FromArgb(95, 95, 95)))
+            Save(settings, GetCustom(settings).Concat(new[] { new Theme(name, theme.colors) }));
+            Select(settings, name);
+        }
+
+        public static void Rename(Settings settings, string name)
+        {
+            List<Theme> custom = GetCustom(settings);
+            custom.First(theme => theme.Name == settings.theme).Name = name;
+            Save(settings, custom);
+            settings.theme = name;
+        }
+
+        public static void Delete(Settings settings)
+        {
+            Theme deleted = GetCurrent(settings);
+            Save(settings, GetCustom(settings).Where(theme => theme.Name != deleted.Name));
+            Select(settings, IsDark(deleted[ThemeColor.EditorBack]) ? Dark.Name : Light.Name);
+        }
+
+        /// <summary>
+        /// The standard themes are not changed, the user gets a copy
+        /// </summary>
+        public static void SetColor(Settings settings, ThemeColor color, Color value)
+        {
+            if (GetCurrent(settings)[color].ToArgb() == value.ToArgb())
             {
-                e.Graphics.DrawLine(pen, e.Item.Width - 2, 0, e.Item.Width - 2, e.Item.Height);
-            }
-        }
-    }
-
-    /// <summary>
-    /// Draws menus with light text on a dark background
-    /// </summary>
-    sealed class DarkMenuRenderer : ToolStripProfessionalRenderer
-    {
-        private static readonly Color font = Color.FromArgb(220, 220, 220);
-        private static readonly Color disabledFont = Color.FromArgb(125, 125, 125);
-
-        private readonly Dictionary<Image, bool> darkImages = new Dictionary<Image, bool>();
-
-        public DarkMenuRenderer(Color background) : base(new DarkColorTable(background))
-        {
-            RoundedEdges = false;
-        }
-
-        protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
-        {
-            e.TextColor = e.Item.Enabled ? font : disabledFont;
-            base.OnRenderItemText(e);
-        }
-
-        protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
-        {
-            e.ArrowColor = e.Item.Enabled ? font : disabledFont;
-            base.OnRenderArrow(e);
-        }
-
-        // Dark pictures are not visible, so they are inverted
-        protected override void OnRenderItemImage(ToolStripItemImageRenderEventArgs e)
-        {
-            if (!e.Item.Enabled || !(e.Image is Bitmap image) || !IsDarkImage(image))
-            {
-                base.OnRenderItemImage(e);
                 return;
             }
-            ColorMatrix matrix = new ColorMatrix(new[]
+            if (!GetCurrent(settings).IsCustom)
             {
-                new float[] { -1, 0, 0, 0, 0 },
-                new float[] { 0, -1, 0, 0, 0 },
-                new float[] { 0, 0, -1, 0, 0 },
-                new float[] { 0, 0, 0, 1, 0 },
-                new float[] { 1, 1, 1, 0, 1 }
-            });
-            using (ImageAttributes attributes = new ImageAttributes())
-            {
-                attributes.SetColorMatrix(matrix);
-                e.Graphics.DrawImage(image, e.ImageRectangle, 0, 0, image.Width, image.Height, GraphicsUnit.Pixel, attributes);
+                Add(settings, GetFreeName(settings));
             }
+            List<Theme> custom = GetCustom(settings);
+            custom.First(theme => theme.Name == settings.theme).colors[(int)color] = value;
+            Save(settings, custom);
+            Select(settings, settings.theme);
         }
 
-        private bool IsDarkImage(Bitmap image)
+        public static string GetFreeName(Settings settings)
         {
-            if (!darkImages.TryGetValue(image, out bool isDark))
-            {
-                IEnumerable<Color> pixels = from x in Enumerable.Range(0, image.Width) from y in Enumerable.Range(0, image.Height) select image.GetPixel(x, y);
-                List<Color> visible = pixels.Where(pixel => pixel.A > 60).ToList();
-                isDark = visible.Count > 0 && visible.Average(pixel => pixel.GetBrightness()) < 0.25;
-                darkImages.Add(image, isDark);
-            }
-            return isDark;
+            return Enumerable.Range(1, MaxCustomCount + 1).Select(i => i == 1 ? "My theme" : "My theme " + i).First(name => GetNameError(settings, name) == null);
         }
 
-        // The standard check mark is black
-        protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
+        /// <summary>
+        /// Returns null if a theme can have this name
+        /// </summary>
+        public static string GetNameError(Settings settings, string name, string oldName = null)
         {
-            Rectangle bounds = e.ImageRectangle;
-            if (e.Item.Image != null)
+            if (string.IsNullOrWhiteSpace(name))
             {
-                bounds.Inflate(2, 2);
-                using (Pen pen = new Pen(font))
+                return "Enter a name";
+            }
+            bool exists = GetAll(settings).Any(theme => theme.Name != oldName && theme.Name.Equals(name, StringComparison.CurrentCultureIgnoreCase));
+            return exists ? "This name is already used" : null;
+        }
+        #endregion
+
+        #region Saving
+        private static List<Theme> GetCustom(Settings settings)
+        {
+            List<Theme> themes = new List<Theme>();
+            foreach (Theme theme in settings.customThemes.Split('/').Select(Parse))
+            {
+                if (theme != null && theme.IsCustom && themes.All(item => item.Name != theme.Name) && themes.Count < MaxCustomCount)
                 {
-                    e.Graphics.DrawRectangle(pen, bounds);
+                    themes.Add(theme);
                 }
-                return;
             }
-            TextRenderer.DrawText(e.Graphics, "\u2713", e.Item.Font, bounds, font, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            return themes;
         }
 
-        private sealed class DarkColorTable : ProfessionalColorTable
+        private static void Save(Settings settings, IEnumerable<Theme> themes)
         {
-            private static readonly Color selected = Color.FromArgb(75, 75, 75);
-            private static readonly Color border = Color.FromArgb(95, 95, 95);
-            private readonly Color background;
-
-            public DarkColorTable(Color background)
-            {
-                this.background = background;
-                UseSystemColors = false;
-            }
-
-            public override Color ToolStripDropDownBackground => background;
-            public override Color ImageMarginGradientBegin => background;
-            public override Color ImageMarginGradientMiddle => background;
-            public override Color ImageMarginGradientEnd => background;
-            public override Color MenuBorder => border;
-            public override Color MenuItemBorder => selected;
-            public override Color MenuItemSelected => selected;
-            public override Color MenuItemSelectedGradientBegin => selected;
-            public override Color MenuItemSelectedGradientEnd => selected;
-            public override Color MenuItemPressedGradientBegin => selected;
-            public override Color MenuItemPressedGradientMiddle => selected;
-            public override Color MenuItemPressedGradientEnd => selected;
-            public override Color SeparatorDark => border;
-            public override Color SeparatorLight => background;
+            settings.customThemes = string.Join("/", themes);
         }
+
+        public override string ToString()
+        {
+            return Uri.EscapeDataString(Name) + ":" + string.Join(",", colors.Select(color => (color.ToArgb() & 0xFFFFFF).ToString("X6")));
+        }
+
+        // Returns null if the text is damaged
+        private static Theme Parse(string text)
+        {
+            string[] parts = text.Split(':');
+            if (parts.Length != 2 || parts[0].Length == 0)
+            {
+                return null;
+            }
+            List<Color> colors = new List<Color>();
+            foreach (string code in parts[1].Split(','))
+            {
+                if (code.Length != 6 || !int.TryParse(code, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int number))
+                {
+                    return null;
+                }
+                colors.Add(Color.FromArgb(255, Color.FromArgb(number)));
+            }
+            return colors.Count == settingNames.Length ? new Theme(Uri.UnescapeDataString(parts[0]), colors) : null;
+        }
+        #endregion
     }
 }

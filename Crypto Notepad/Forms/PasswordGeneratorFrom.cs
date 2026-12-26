@@ -110,12 +110,12 @@ namespace Crypto_Notepad
         {
             if (rules.Error != null)
             {
-                strengthLabel.ForeColor = Color.Red;
+                strengthLabel.ForeColor = WindowTheme.GetReadable(Color.Red);
                 strengthLabel.Text = rules.Error;
                 return;
             }
             double strength = rules.Strength;
-            strengthLabel.ForeColor = strength < 50 ? Color.Red : strength < 75 ? Color.Chocolate : Color.Green;
+            strengthLabel.ForeColor = WindowTheme.GetReadable(strength < 50 ? Color.Red : strength < 75 ? Color.Chocolate : Color.Green);
             strengthLabel.Text = "Strength: " + (strength < 50 ? "weak" : strength < 75 ? "medium" : strength < 110 ? "strong" : "very strong")
                 + " (" + Math.Floor(strength) + " bits)";
         }
