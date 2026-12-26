@@ -13,6 +13,11 @@ public class PortableSettingsProvider : SettingsProvider
     const string SETTINGSROOT = "Settings";
     //XML Root Node
 
+    /// <summary>
+    /// False if the last changes couldn't be written to the file
+    /// </summary>
+    public static bool IsSaved { get; private set; } = true;
+
     public override void Initialize(string name, NameValueCollection col)
     {
         base.Initialize(this.ApplicationName, col);
@@ -70,9 +75,11 @@ public class PortableSettingsProvider : SettingsProvider
         try
         {
             SettingsXML.Save(Path.Combine(GetAppSettingsPath(), GetAppSettingsFilename()));
+            IsSaved = true;
         }
         catch (Exception)
         {
+            IsSaved = false;
         }
         //Ignore if cant save, device been ejected
     }
