@@ -178,6 +178,13 @@ namespace Crypto_Notepad
         const int hashSize = 32;
 
         /// <summary>
+        /// Files saved by v1.1.2 and older have no metadata. The tests answer the question without a window
+        /// </summary>
+        internal static Func<bool> ConfirmMissingMetadata = () =>
+            MessageBox.Show("Unable to parse file metadata.\nAttempt to open anyway?\n(May result in a \'Incorrect Key\' error if the salt is wrong.)",
+                "Missing or Corrupted Metadata", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Asterisk, MessageBoxDefaultButton.Button1, MessageBoxOptions.DefaultDesktopOnly) == DialogResult.Yes;
+
+        /// <summary>
         /// Files saved by v1.8.0 and older don't store the encryption parameters
         /// </summary>
         public static bool IsOldFormat(string cipherText)
@@ -357,9 +364,7 @@ namespace Crypto_Notepad
             if (!metadata.GetMetadata(cipherTextBytes))
             {
                 // Metadata parsing error
-                DialogResult result = MessageBox.Show("Unable to parse file metadata.\nAttempt to open anyway?\n(May result in a \'Incorrect Key\' error if the salt is wrong.)",
-                "Missing or Corrupted Metadata", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Asterisk, MessageBoxDefaultButton.Button1, MessageBoxOptions.DefaultDesktopOnly);
-                if (result == DialogResult.Yes)
+                if (ConfirmMissingMetadata())
                 {
                     // Default initialization vector from builds v1.1.2 and older
                     const string default_IV = "16CHARSLONG12345";
