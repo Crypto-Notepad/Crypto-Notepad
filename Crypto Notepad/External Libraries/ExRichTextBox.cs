@@ -121,6 +121,14 @@ namespace Crypto_Notepad
             }
         }
 
+        /// <summary>
+        /// Unlike an empty SelectedText or Clear(), the deleted text can be restored with Undo
+        /// </summary>
+        public void DeleteSelectedText()
+        {
+            SendMessage(Handle, WM_CLEAR, IntPtr.Zero, IntPtr.Zero);
+        }
+
         // The control handles these keys without sending WM_COPY and WM_CUT
         protected override void OnKeyDown(KeyEventArgs e)
         {
@@ -149,7 +157,7 @@ namespace Crypto_Notepad
                 if (SelectionLength > 0 && !(m.Msg == WM_CUT && ReadOnly)
                     && ClipboardHelper.TrySetText(SelectedText.Replace("\r\n", "\n").Replace("\n", "\r\n"), SelectedRtf) && m.Msg == WM_CUT)
                 {
-                    SendMessage(Handle, WM_CLEAR, IntPtr.Zero, IntPtr.Zero);
+                    DeleteSelectedText();
                 }
                 return;
             }

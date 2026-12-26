@@ -606,7 +606,7 @@ namespace Crypto_Notepad
                 string content = await reader.ReadToEndAsync();
                 string version = Application.ProductVersion;
                 string exePath = Path.GetDirectoryName(Assembly.GetEntryAssembly().Location) + @"\";
-                int appVersion = Convert.ToInt32(version.Replace(".", "")), serverVersion = Convert.ToInt32(content.Replace(".", ""));
+                Version appVersion = new Version(version), serverVersion = new Version(content.Trim());
                 if (serverVersion > appVersion)
                 {
                     PublicVar.messageBoxCenterParent = true;
@@ -778,6 +778,12 @@ namespace Crypto_Notepad
         private int GetLockTimeout()
         {
             return int.TryParse(settings.lockTimeout, out int minutes) && minutes > 0 ? minutes : 0;
+        }
+
+        protected internal void UpdateEditorPadding()
+        {
+            int.TryParse(settings.editorPaddingLeft, out int padding);
+            richTextBox.SetInnerMargins(Math.Max(padding, 0), 0, 0, 0);
         }
 
         private void SystemEvents_SessionSwitch(object sender, SessionSwitchEventArgs e)
@@ -1493,7 +1499,7 @@ namespace Crypto_Notepad
         private void MainForm_Shown(object sender, EventArgs e)
         {
             Visible = true;
-            richTextBox.SetInnerMargins(Convert.ToInt32(settings.editorPaddingLeft), 0, 0, 0);
+            UpdateEditorPadding();
             richTextBox.Modified = false;
 
             if (!File.Exists(AppDomain.CurrentDomain.BaseDirectory + "Crypto Notepad.settings"))
@@ -1905,7 +1911,15 @@ namespace Crypto_Notepad
                     if (MessageBox.Show(this, "Delete file: " + "\"" + filePath + "\"" + " ?", PublicVar.appName,
                         MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                     {
-                        File.Delete(filePath);
+                        try
+                        {
+                            File.Delete(filePath);
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show(this, "Unable to delete the file:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            return;
+                        }
                         RemoveRecentFile(filePath);
                         richTextBox.Clear();
                         PublicVar.SetPassword(null, null);
@@ -2148,7 +2162,7 @@ namespace Crypto_Notepad
             if (!readOnlyMainMenu.Checked)
             {
                 richTextBox.SelectAll();
-                richTextBox.SelectedText = " ";
+                richTextBox.DeleteSelectedText();
             }
         }
         /*Edit*/
@@ -2555,7 +2569,7 @@ namespace Crypto_Notepad
                     }
                     richTextBox.Focus();
                     richTextBox.Select(findPos, searchTextBox.Text.Length);
-                    findPos += searchTextBox.Text.Length + 1;
+                    findPos += searchTextBox.Text.Length;
                 }
                 catch
                 {
