@@ -30,6 +30,11 @@ namespace Crypto_Notepad
         string plainTextNewLine = "\r\n";
         string unreadableFilePath; // opened as text, but contains something that can't be shown as text
         const int maxRecentFiles = 10;
+
+        /// <summary>
+        /// The app must start even if the last file is not opened
+        /// </summary>
+        internal bool OpeningLastFile { get; private set; }
         bool cancelPressed = false;
         bool exitConfirmed = false;
         int caretPos;
@@ -213,7 +218,7 @@ namespace Crypto_Notepad
                     return;
                 }
                 CancelOpening();
-                if (!Visible)
+                if (!Visible && !OpeningLastFile)
                 {
                     Application.Exit();
                 }
@@ -256,7 +261,7 @@ namespace Crypto_Notepad
             openFileDialog.FileName = filePath;
         }
 
-        private async void TryToDecryptMessage(string openedFilePath)
+        private async Task TryToDecryptMessage(string openedFilePath)
         {
             if (Visible)
             {
@@ -412,18 +417,18 @@ namespace Crypto_Notepad
             return saveFileDialog.ShowDialog() == DialogResult.OK;
         }
 
-        private void OpenAsotiations()
+        private async void OpenAsotiations()
         {
             PublicVar.openFileName = Path.GetFileName(args[1]);
             openFileDialog.FileName = Path.GetFullPath(args[1]);
-            TryToDecryptMessage(args[1]);
+            await TryToDecryptMessage(args[1]);
         }
 
-        private void SendTo()
+        private async void SendTo()
         {
             PublicVar.openFileName = Path.GetFileName(argsPath);
             openFileDialog.FileName = Path.GetFullPath(argsPath);
-            TryToDecryptMessage(argsPath);
+            await TryToDecryptMessage(argsPath);
         }
 
         private async void ContextMenuEncryptReplace()
@@ -1562,6 +1567,12 @@ namespace Crypto_Notepad
             statusPanelReadonlyLabel.Text = "Readonly: " + readOnlyMainMenu.Checked.ToString();
             statusPanelWordwrapLabel.Text = "Word Wrap: " + wordWrapMainMenu.Checked.ToString();
             statusPanelPasteboardLabel.Text = "Paste Board: " + pasteBoardMainMenu.Checked.ToString();
+            if (args.Length == 1 && settings.openLastFile && GetRecentFiles().FirstOrDefault() is string lastFile)
+            {
+                OpeningLastFile = true;
+                await OpenRecentFile(lastFile);
+                OpeningLastFile = false;
+            }
             if (args.Length == 2) /*drag & drop to executable*/
             {
                 OpenAsotiations();
@@ -1637,7 +1648,7 @@ namespace Crypto_Notepad
             }
         }
 
-        private void RichTextBox_DragDrop(object sender, DragEventArgs e)
+        private async void RichTextBox_DragDrop(object sender, DragEventArgs e)
         {
             SaveConfirm();
             if (cancelPressed)
@@ -1653,7 +1664,7 @@ namespace Crypto_Notepad
             {
                 if (fileName is string[] list && !string.IsNullOrWhiteSpace(list[0]))
                 {
-                    TryToDecryptMessage(openFileDialog.FileName);
+                    await TryToDecryptMessage(openFileDialog.FileName);
                 }
             }
         }
@@ -1823,7 +1834,7 @@ namespace Crypto_Notepad
             TypedPassword.Value = null;
         }
 
-        private void OpenMainMenu_Click(object sender, EventArgs e)
+        private async void OpenMainMenu_Click(object sender, EventArgs e)
         {
             SaveConfirm();
             if (cancelPressed)
@@ -1836,16 +1847,20 @@ namespace Crypto_Notepad
             if (openFileDialog.ShowDialog() != DialogResult.OK) return;
             {
                 PublicVar.openFileName = Path.GetFileName(openFileDialog.FileName);
-                TryToDecryptMessage(openFileDialog.FileName);
+                await TryToDecryptMessage(openFileDialog.FileName);
             }
         }
 
-        private void RecentFile_Click(object sender, EventArgs e)
+        private async void RecentFile_Click(object sender, EventArgs e)
         {
-            string path = (string)((ToolStripMenuItem)sender).Tag;
+            await OpenRecentFile((string)((ToolStripMenuItem)sender).Tag);
+        }
+
+        private async Task OpenRecentFile(string path)
+        {
             if (!File.Exists(path))
             {
-                PublicVar.messageBoxCenterParent = true;
+                PublicVar.messageBoxCenterParent = Visible;
                 using (new CenterWinDialog(this))
                 {
                     if (MessageBox.Show(this, "File not found: " + "\"" + path + "\"" + "\nRemove it from the list?", PublicVar.appName,
@@ -1864,7 +1879,7 @@ namespace Crypto_Notepad
             }
             openFileDialog.FileName = path;
             PublicVar.openFileName = Path.GetFileName(path);
-            TryToDecryptMessage(path);
+            await TryToDecryptMessage(path);
         }
 
         private void ClearRecentFiles_Click(object sender, EventArgs e)

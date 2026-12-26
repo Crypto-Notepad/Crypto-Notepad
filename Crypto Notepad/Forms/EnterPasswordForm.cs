@@ -73,7 +73,7 @@ namespace Crypto_Notepad
         private void EnterPasswordForm_FormClosed(object sender, FormClosedEventArgs e)
         {
             MainForm main = Owner as MainForm;
-            if (main.Visible == false)
+            if (!main.Visible && !main.OpeningLastFile)
             {
                 main.trayIcon.Visible = false;
                 Environment.Exit(0);
@@ -100,6 +100,16 @@ namespace Crypto_Notepad
         private void EnterPasswordForm_Shown(object sender, EventArgs e)
         {
             fileNameLabel.Text = PublicVar.openFileName;
+        }
+
+        protected override bool ProcessDialogKey(Keys keyData)
+        {
+            if (keyData == Keys.Escape)
+            {
+                Close();
+                return true;
+            }
+            return base.ProcessDialogKey(keyData);
         }
         /*Form Events*/
 

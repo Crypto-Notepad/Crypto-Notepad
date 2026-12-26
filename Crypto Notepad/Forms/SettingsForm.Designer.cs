@@ -44,6 +44,7 @@
             this.associateCheckBox = new System.Windows.Forms.CheckBox();
             this.sendToCheckBox = new System.Windows.Forms.CheckBox();
             this.openFromAppFolderCheckBox = new System.Windows.Forms.CheckBox();
+            this.openLastFileCheckBox = new System.Windows.Forms.CheckBox();
             this.applicationGroupBox = new System.Windows.Forms.GroupBox();
             this.trayMenuCheckBox = new System.Windows.Forms.CheckBox();
             this.openTxtUnencryptedCheckBox = new System.Windows.Forms.CheckBox();
@@ -158,7 +159,7 @@
             this.settingsTabControl.Multiline = true;
             this.settingsTabControl.Name = "settingsTabControl";
             this.settingsTabControl.SelectedIndex = 0;
-            this.settingsTabControl.Size = new System.Drawing.Size(334, 369);
+            this.settingsTabControl.Size = new System.Drawing.Size(334, 394);
             this.settingsTabControl.TabIndex = 4;
             this.settingsTabControl.SelectedIndexChanged += new System.EventHandler(this.SettingsTabControl_SelectedIndexChanged);
             // 
@@ -183,7 +184,7 @@
             this.autoLockGroupBox.Controls.Add(this.lockTimeoutTextBox);
             this.autoLockGroupBox.Controls.Add(this.lockTimeoutLabel);
             this.autoLockGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
-            this.autoLockGroupBox.Location = new System.Drawing.Point(6, 280);
+            this.autoLockGroupBox.Location = new System.Drawing.Point(6, 305);
             this.autoLockGroupBox.Name = "autoLockGroupBox";
             this.autoLockGroupBox.Size = new System.Drawing.Size(312, 75);
             this.autoLockGroupBox.TabIndex = 3;
@@ -239,7 +240,7 @@
             this.integrationGroupBox.Controls.Add(this.associateCheckBox);
             this.integrationGroupBox.Controls.Add(this.sendToCheckBox);
             this.integrationGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
-            this.integrationGroupBox.Location = new System.Drawing.Point(6, 178);
+            this.integrationGroupBox.Location = new System.Drawing.Point(6, 203);
             this.integrationGroupBox.Name = "integrationGroupBox";
             this.integrationGroupBox.Size = new System.Drawing.Size(312, 102);
             this.integrationGroupBox.TabIndex = 2;
@@ -281,6 +282,7 @@
             // 
             // applicationGroupBox
             // 
+            this.applicationGroupBox.Controls.Add(this.openLastFileCheckBox);
             this.applicationGroupBox.Controls.Add(this.openFromAppFolderCheckBox);
             this.applicationGroupBox.Controls.Add(this.trayMenuCheckBox);
             this.applicationGroupBox.Controls.Add(this.saveUnencryptedCheckBox);
@@ -293,7 +295,7 @@
             this.applicationGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.applicationGroupBox.Location = new System.Drawing.Point(6, 6);
             this.applicationGroupBox.Name = "applicationGroupBox";
-            this.applicationGroupBox.Size = new System.Drawing.Size(312, 172);
+            this.applicationGroupBox.Size = new System.Drawing.Size(312, 197);
             this.applicationGroupBox.TabIndex = 1;
             this.applicationGroupBox.TabStop = false;
             this.applicationGroupBox.Text = "Application";
@@ -308,6 +310,17 @@
             this.openFromAppFolderCheckBox.Text = "Browse to the app folder when opening files";
             this.openFromAppFolderCheckBox.UseVisualStyleBackColor = true;
             this.openFromAppFolderCheckBox.Click += new System.EventHandler(this.OpenFromAppFolderCheckBox_Click);
+            // 
+            // openLastFileCheckBox
+            // 
+            this.openLastFileCheckBox.AutoSize = true;
+            this.openLastFileCheckBox.Location = new System.Drawing.Point(6, 172);
+            this.openLastFileCheckBox.Name = "openLastFileCheckBox";
+            this.openLastFileCheckBox.Size = new System.Drawing.Size(180, 19);
+            this.openLastFileCheckBox.TabIndex = 12;
+            this.openLastFileCheckBox.Text = "Open the last file at startup";
+            this.openLastFileCheckBox.UseVisualStyleBackColor = true;
+            this.openLastFileCheckBox.Click += new System.EventHandler(this.OpenLastFileCheckBox_Click);
             // 
             // trayMenuCheckBox
             // 
@@ -1143,7 +1156,7 @@
             "Encryption"});
             this.settingsNavigation.Location = new System.Drawing.Point(3, 3);
             this.settingsNavigation.Name = "settingsNavigation";
-            this.settingsNavigation.Size = new System.Drawing.Size(106, 360);
+            this.settingsNavigation.Size = new System.Drawing.Size(106, 385);
             this.settingsNavigation.TabIndex = 6;
             this.settingsNavigation.TabStop = false;
             this.settingsNavigation.Click += new System.EventHandler(this.SettingsNavigation_Click);
@@ -1166,7 +1179,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(444, 367);
+            this.ClientSize = new System.Drawing.Size(444, 392);
             this.Controls.Add(this.settingsTabControl);
             this.Controls.Add(this.settingsNavigation);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
@@ -1264,6 +1277,7 @@
         private System.Windows.Forms.CheckBox toolbarCloseButtonCheckBox;
         private System.Windows.Forms.CheckBox singleInstanceCheckBox;
         private System.Windows.Forms.CheckBox openFromAppFolderCheckBox;
+        private System.Windows.Forms.CheckBox openLastFileCheckBox;
         private System.Windows.Forms.CheckBox statusPanelLengthCheckBox;
         private System.Windows.Forms.CheckBox statusPanelLinesCheckBox;
         private System.Windows.Forms.CheckBox statusPanelModifiedCheckBox;
