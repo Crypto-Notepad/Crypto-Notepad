@@ -2,6 +2,7 @@
 using System.ComponentModel;
 using System.Drawing;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows.Forms;
 
 namespace Crypto_Notepad
@@ -14,6 +15,7 @@ namespace Crypto_Notepad
         [DllImport("kernel32.dll", EntryPoint = "LoadLibraryW", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern IntPtr LoadLibraryW(string s_File);
 
+        private const int EM_REPLACESEL = 0xC2;
         private const int WM_VSCROLL = 0x115;
         private const int WM_CUT = 0x300;
         private const int WM_COPY = 0x301;
@@ -24,6 +26,9 @@ namespace Crypto_Notepad
 
         [DllImport("user32.dll", CharSet = CharSet.Auto)]
         private static extern IntPtr SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, out IntPtr lParam);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, string lParam);
 
         private int tabWidth;
 
@@ -152,6 +157,85 @@ namespace Crypto_Notepad
         public void DeleteSelectedText()
         {
             SendMessage(Handle, WM_CLEAR, IntPtr.Zero, IntPtr.Zero);
+        }
+
+        /// <summary>
+        /// Unlike setting SelectedText, it can be undone
+        /// </summary>
+        private void ReplaceSelectedText(string text)
+        {
+            SendMessage(Handle, EM_REPLACESEL, new IntPtr(1), text);
+        }
+
+        /// <summary>
+        /// Selects the next or the previous match, starting from the selected text. Returns false if there are no matches
+        /// </summary>
+        /// <param name="wrapped">The search was continued from the other end of the text</param>
+        public bool FindText(string text, RichTextBoxFinds options, bool backward, out bool wrapped)
+        {
+            int position = backward ? FindLast(text, SelectionStart, options) : FindFirst(text, SelectionStart + SelectionLength, options);
+            wrapped = position == -1;
+            if (wrapped)
+            {
+                position = backward ? FindLast(text, TextLength, options) : FindFirst(text, 0, options);
+            }
+            if (position == -1)
+            {
+                return false;
+            }
+            Select(position, text.Length);
+            ScrollToCaret();
+            return true;
+        }
+
+        private int FindFirst(string text, int start, RichTextBoxFinds options)
+        {
+            return text.Length == 0 || start + text.Length > TextLength ? -1 : Find(text, start, -1, options | RichTextBoxFinds.NoHighlight);
+        }
+
+        private int FindLast(string text, int end, RichTextBoxFinds options)
+        {
+            return text.Length == 0 || end < text.Length ? -1 : Find(text, 0, end, options | RichTextBoxFinds.NoHighlight | RichTextBoxFinds.Reverse);
+        }
+
+        /// <summary>
+        /// Does nothing and returns false if the selected text is not a match
+        /// </summary>
+        public bool ReplaceMatch(string text, string replacement, RichTextBoxFinds options)
+        {
+            if (ReadOnly || SelectionLength != text.Length || FindFirst(text, SelectionStart, options) != SelectionStart)
+            {
+                return false;
+            }
+            ReplaceSelectedText(replacement);
+            return true;
+        }
+
+        /// <summary>
+        /// Returns the number of replaced matches. One Undo restores all of them
+        /// </summary>
+        public int ReplaceAll(string text, string replacement, RichTextBoxFinds options)
+        {
+            int first = ReadOnly ? -1 : FindFirst(text, 0, options);
+            if (first == -1)
+            {
+                return 0;
+            }
+            string oldText = Text;
+            StringBuilder newText = new StringBuilder();
+            int count = 0;
+            int end = first;
+            for (int position = first; position != -1; position = FindFirst(text, end, options))
+            {
+                newText.Append(oldText, end, position - end).Append(replacement);
+                end = position + text.Length;
+                count++;
+            }
+            int caret = SelectionStart;
+            Select(first, end - first);
+            ReplaceSelectedText(newText.ToString());
+            Select(Math.Min(caret, TextLength), 0);
+            return count;
         }
 
         // The control handles these keys without sending WM_COPY and WM_CUT

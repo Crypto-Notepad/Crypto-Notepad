@@ -444,9 +444,8 @@ namespace Crypto_Notepad
                 if (colorDialog.ShowDialog() == DialogResult.OK)
                 {
                     MainForm main = Owner as MainForm;
-                    main.searchPanel.BackColor = colorDialog.Color;
-                    main.searchTextBox.BackColor = colorDialog.Color;
                     settings.searchPanelBackColor = colorDialog.Color;
+                    main.UpdateSearchPanelColors();
                     searchBackColor.BackColor = colorDialog.Color;
                 }
             }
@@ -460,12 +459,8 @@ namespace Crypto_Notepad
                 if (colorDialog.ShowDialog() == DialogResult.OK)
                 {
                     MainForm main = Owner as MainForm;
-                    main.searchTextBox.ForeColor = colorDialog.Color;
-                    main.searchCaseSensitiveCheckBox.ForeColor = colorDialog.Color;
-                    main.searchWholeWordCheckBox.ForeColor = colorDialog.Color;
-                    main.searchFindNextButton.ForeColor = colorDialog.Color;
-                    main.searchCloseButton.ForeColor = colorDialog.Color;
                     settings.searchPanelForeColor = colorDialog.Color;
+                    main.UpdateSearchPanelColors();
                     searchFontColor.BackColor = colorDialog.Color;
                 }
             }
