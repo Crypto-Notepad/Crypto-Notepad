@@ -157,6 +157,7 @@
     </Compile>
     <Compile Include="External Libraries\KeyFile.cs" />
     <Compile Include="External Libraries\MsgBoxCenterParent.cs" />
+    <Compile Include="External Libraries\SafeFile.cs" />
     <Compile Include="External Libraries\ExRichTextBox.cs">
       <SubType>Component</SubType>
     </Compile>
