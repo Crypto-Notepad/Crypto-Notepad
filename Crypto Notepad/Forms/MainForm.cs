@@ -330,7 +330,7 @@ namespace Crypto_Notepad
             }
             try
             {
-                File.WriteAllText(path, text, encoding);
+                SafeFile.WriteAllText(path, text, encoding);
             }
             catch (Exception ex)
             {
@@ -458,7 +458,7 @@ namespace Crypto_Notepad
                     throw new InvalidDataException("The source file can't be the key file, because it will be deleted.");
                 }
                 string encryptedText = await AES.Encrypt(richTextBox.Text, TypedPassword.Value, TypedPassword.KeyFile);
-                File.WriteAllText(newFileName, encryptedText);
+                SafeFile.WriteAllText(newFileName, encryptedText, new UTF8Encoding(false));
             }
             catch (Exception ex)
             {
@@ -1222,9 +1222,8 @@ namespace Crypto_Notepad
                 throw new InvalidDataException("The key file \"" + Path.GetFileName(keyFile.FilePath) + "\" was changed after it had been selected.\n" +
                     "Restore it, or select a key file again in the Change Password window.");
             }
-            // The file is opened only when the new content is ready, so an encryption error can't make it empty
             string encryptedText = Task.Run(() => AES.Encrypt(text, password, keyFile)).GetAwaiter().GetResult();
-            File.WriteAllText(path, encryptedText);
+            SafeFile.WriteAllText(path, encryptedText, new UTF8Encoding(false));
         }
 
         private bool SaveEncryptedFile(string path, string password, KeyFile keyFile, string errorMessage = "Unable to save the file:")
