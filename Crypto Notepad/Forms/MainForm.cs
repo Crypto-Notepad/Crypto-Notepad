@@ -312,30 +312,10 @@ namespace Crypto_Notepad
         // Returns false if the file can't be shown as text without losses
         private bool LoadPlainText(byte[] bytes, out string text, out Encoding encoding)
         {
-            Encoding defaultEncoding = new UTF8Encoding(false, true);
-            try
-            {
-                // StreamReader ignores an incomplete character at the end of the file
-                defaultEncoding.GetCharCount(bytes);
-            }
-            catch (DecoderFallbackException)
-            {
-                defaultEncoding = Encoding.Default;
-            }
-            text = ReadText(bytes, defaultEncoding, out encoding);
+            text = PlainText.Decode(bytes, out encoding);
             richTextBox.Text = text;
             return text.Replace("\r\n", "\n").Replace('\r', '\n') == richTextBox.Text
-                && encoding.GetPreamble().Concat(encoding.GetBytes(text)).SequenceEqual(bytes);
-        }
-
-        private static string ReadText(byte[] bytes, Encoding defaultEncoding, out Encoding encoding)
-        {
-            using (StreamReader reader = new StreamReader(new MemoryStream(bytes), defaultEncoding, true))
-            {
-                string text = reader.ReadToEnd();
-                encoding = reader.CurrentEncoding;
-                return text;
-            }
+                && PlainText.IsLossless(bytes, text, encoding);
         }
 
         private static bool IsEncryptedExtension(string path)
@@ -353,7 +333,7 @@ namespace Crypto_Notepad
         {
             text = text.Replace("\n", plainTextNewLine);
             Encoding encoding = plainTextEncoding;
-            if (encoding == null || !CanEncode(encoding, text))
+            if (encoding == null || !PlainText.CanEncode(encoding, text))
             {
                 encoding = new UTF8Encoding(false);
             }
@@ -385,18 +365,6 @@ namespace Crypto_Notepad
             using (new CenterWinDialog(this))
             {
                 MessageBox.Show(this, message + "\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private static bool CanEncode(Encoding encoding, string text)
-        {
-            try
-            {
-                return encoding.GetString(encoding.GetBytes(text)) == text;
-            }
-            catch (EncoderFallbackException)
-            {
-                return false;
             }
         }
 
