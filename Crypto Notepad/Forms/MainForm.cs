@@ -17,7 +17,7 @@ using System.Windows.Forms;
 
 namespace Crypto_Notepad
 {
-    public partial class MainForm : Form
+    public partial class MainForm : PrivateForm
     {
         Settings settings = Settings.Default;
         readonly string[] args = Environment.GetCommandLineArgs();

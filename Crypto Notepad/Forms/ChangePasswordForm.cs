@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace Crypto_Notepad
 {
-    public partial class ChangePasswordForm : Form
+    public partial class ChangePasswordForm : PrivateForm
     {
         private KeyFile keyFile;
 

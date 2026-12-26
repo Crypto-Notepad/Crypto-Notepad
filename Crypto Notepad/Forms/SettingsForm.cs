@@ -66,6 +66,7 @@ namespace Crypto_Notepad
             saveUnencryptedCheckBox.Checked = settings.saveUnencrypted;
             openFromAppFolderCheckBox.Checked = settings.openFromAppFolder;
             openLastFileCheckBox.Checked = settings.openLastFile;
+            hideFromScreenshotsCheckBox.Checked = settings.hideFromScreenshots;
             rememberKeyFileCheckBox.Checked = settings.rememberKeyFile;
             searchBackColor.BackColor = settings.searchPanelBackColor;
             searchFontColor.BackColor = settings.searchPanelForeColor;
@@ -574,6 +575,21 @@ namespace Crypto_Notepad
         private void OpenLastFileCheckBox_Click(object sender, EventArgs e)
         {
             settings.openLastFile = openLastFileCheckBox.Checked;
+        }
+
+        private void HideFromScreenshotsCheckBox_Click(object sender, EventArgs e)
+        {
+            settings.hideFromScreenshots = hideFromScreenshotsCheckBox.Checked;
+            if (!PrivateForm.UpdateOpenForms() && settings.hideFromScreenshots)
+            {
+                settings.hideFromScreenshots = hideFromScreenshotsCheckBox.Checked = false;
+                PrivateForm.UpdateOpenForms();
+                PublicVar.messageBoxCenterParent = true;
+                using (new CenterWinDialog(this))
+                {
+                    MessageBox.Show(this, "The app can't be hidden from screenshots on this computer.", PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
         }
 
         private void RememberKeyFileCheckBox_Click(object sender, EventArgs e)
