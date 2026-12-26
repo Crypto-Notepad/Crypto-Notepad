@@ -32,7 +32,6 @@ namespace Crypto_Notepad
         const int maxRecentFiles = 10;
         bool cancelPressed = false;
         bool exitConfirmed = false;
-        int findPos = 0;
         int caretPos;
         FormWindowState currentWindowState;
         readonly int currentProcessId = Process.GetCurrentProcess().Id;
@@ -160,7 +159,7 @@ namespace Crypto_Notepad
             }
             if (searchPanel.Visible)
             {
-                FindMainMenu_Click(this, new EventArgs());
+                CloseSearchPanel();
             }
             string password = TypedPassword.Value;
             KeyFile keyFile = TypedPassword.KeyFile;
@@ -754,6 +753,16 @@ namespace Crypto_Notepad
             return int.TryParse(settings.lockTimeout, out int minutes) && minutes > 0 ? minutes : 0;
         }
 
+        protected internal void UpdateSearchPanelColors()
+        {
+            searchPanel.BackColor = searchTextBox.BackColor = replaceTextBox.BackColor = settings.searchPanelBackColor;
+            searchPanel.ForeColor = searchTextBox.ForeColor = settings.searchPanelForeColor;
+            foreach (Control control in searchPanel.Controls)
+            {
+                control.ForeColor = settings.searchPanelForeColor;
+            }
+        }
+
         protected internal void UpdateEditorPadding()
         {
             int.TryParse(settings.editorPaddingLeft, out int padding);
@@ -986,14 +995,7 @@ namespace Crypto_Notepad
             int.TryParse(settings.editorTabWidth, out int tabWidth);
             richTextBox.TabWidth = tabWidth;
             BackColor = settings.editorBackColor;
-            searchPanel.BackColor = settings.searchPanelBackColor;
-            searchPanel.ForeColor = settings.searchPanelForeColor;
-            searchTextBox.BackColor = settings.searchPanelBackColor;
-            searchTextBox.ForeColor = settings.searchPanelForeColor;
-            searchCaseSensitiveCheckBox.ForeColor = settings.searchPanelForeColor;
-            searchWholeWordCheckBox.ForeColor = settings.searchPanelForeColor;
-            searchFindNextButton.ForeColor = settings.searchPanelForeColor;
-            searchCloseButton.ForeColor = settings.searchPanelForeColor;
+            UpdateSearchPanelColors();
             searchPanel.CellBorderStyle = (TableLayoutPanelCellBorderStyle)Enum.Parse(typeof(TableLayoutPanelCellBorderStyle), settings.searchPanelBorder);
 
             RegistryKey explorerAssociate = Registry.CurrentUser.OpenSubKey(@"Software\Classes\.cnp\", true);
@@ -1085,6 +1087,9 @@ namespace Crypto_Notepad
                 // The editor handles this key itself, a real shortcut would intercept it
                 deleteMainMenu.ShortcutKeyDisplayString = "Del";
                 findMainMenu.ShortcutKeys = Keys.Control | Keys.F;
+                findNextMainMenu.ShortcutKeys = Keys.F3;
+                findPreviousMainMenu.ShortcutKeys = Keys.Shift | Keys.F3;
+                replaceMainMenu.ShortcutKeys = Keys.Control | Keys.H;
                 selectAllMainMenu.ShortcutKeys = Keys.Control | Keys.A;
                 clearClipboardMainMenu.ShortcutKeys = Keys.Control | Keys.D;
                 wordWrapMainMenu.ShortcutKeys = Keys.Control | Keys.W;
@@ -1117,6 +1122,9 @@ namespace Crypto_Notepad
                 pasteMainMenu.ShortcutKeys = Keys.None;
                 deleteMainMenu.ShortcutKeyDisplayString = "";
                 findMainMenu.ShortcutKeys = Keys.None;
+                findNextMainMenu.ShortcutKeys = Keys.None;
+                findPreviousMainMenu.ShortcutKeys = Keys.None;
+                replaceMainMenu.ShortcutKeys = Keys.None;
                 selectAllMainMenu.ShortcutKeys = Keys.None;
                 clearClipboardMainMenu.ShortcutKeys = Keys.None;
                 wordWrapMainMenu.ShortcutKeys = Keys.None;
@@ -1599,20 +1607,7 @@ namespace Crypto_Notepad
 
         private void RichTextBox_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.Escape)
-            {
-                searchTextBox.Text = "";
-                searchPanel.Visible = false;
-                richTextBox.Focus();
-                richTextBox.DeselectAll();
-                e.Handled = e.SuppressKeyPress = true;
-                findPos = 0;
-            }
-            if (e.KeyCode == Keys.Enter & searchPanel.Visible & !string.IsNullOrEmpty(searchTextBox.Text))
-            {
-                SearchFindNextButton_MouseUp(null, null);
-                e.Handled = e.SuppressKeyPress = true;
-            }
+            SearchPanelKeyDown(e);
 
             if (e.Control && (e.KeyCode == Keys.C || e.KeyCode == Keys.X || e.KeyCode == Keys.Insert) || e.Shift && e.KeyCode == Keys.Delete)
             {
@@ -2014,7 +2009,8 @@ namespace Crypto_Notepad
 
         private void EditMainMenu_DropDownOpening(object sender, EventArgs e)
         {
-            if (richTextBox.SelectionLength != 0)
+            replaceMainMenu.Enabled = !richTextBox.ReadOnly;
+            if ((GetFocusedSearchTextBox()?.SelectionLength ?? richTextBox.SelectionLength) != 0)
             {
                 cutMainMenu.Enabled = true;
                 copyMainMenu.Enabled = true;
@@ -2045,6 +2041,11 @@ namespace Crypto_Notepad
 
         private void UndoMainMenu_Click(object sender, EventArgs e)
         {
+            if (GetFocusedSearchTextBox() is TextBox textBox)
+            {
+                textBox.Undo();
+                return;
+            }
             richTextBox.Undo();
             richTextBox.DeselectAll();
         }
@@ -2056,6 +2057,11 @@ namespace Crypto_Notepad
 
         private void CutMainMenu_Click(object sender, EventArgs e)
         {
+            if (GetFocusedSearchTextBox() is TextBox textBox)
+            {
+                textBox.Cut();
+                return;
+            }
             if (!richTextBox.ReadOnly)
             {
                 ClipboardProgressbar(); // needs the selected text, which is deleted by cutting
@@ -2065,6 +2071,11 @@ namespace Crypto_Notepad
 
         private void CopyMainMenu_Click(object sender, EventArgs e)
         {
+            if (GetFocusedSearchTextBox() is TextBox textBox)
+            {
+                textBox.Copy();
+                return;
+            }
             richTextBox.Copy();
             ClipboardProgressbar();
         }
@@ -2075,14 +2086,16 @@ namespace Crypto_Notepad
             {
                 richTextBox.Paste(DataFormats.GetFormat(DataFormats.Text));
             }
-            if (searchTextBox.Focused)
-            {
-                searchTextBox.Paste();
-            }
+            GetFocusedSearchTextBox()?.Paste();
         }
 
         private void DeleteMainMenu_Click(object sender, EventArgs e)
         {
+            if (GetFocusedSearchTextBox() is TextBox textBox)
+            {
+                textBox.SelectedText = "";
+                return;
+            }
             if (!richTextBox.ReadOnly)
             {
                 richTextBox.SelectedText = "";
@@ -2091,19 +2104,24 @@ namespace Crypto_Notepad
 
         private void FindMainMenu_Click(object sender, EventArgs e)
         {
-            if (!richTextBox.Visible) return;
+            ToggleSearchPanel(false);
+        }
 
-            if (searchPanel.Visible)
+        private void FindNextMainMenu_Click(object sender, EventArgs e)
+        {
+            FindText(false);
+        }
+
+        private void FindPreviousMainMenu_Click(object sender, EventArgs e)
+        {
+            FindText(true);
+        }
+
+        private void ReplaceMainMenu_Click(object sender, EventArgs e)
+        {
+            if (!richTextBox.ReadOnly)
             {
-                searchTextBox.Text = "";
-                searchPanel.Visible = false;
-                richTextBox.Focus();
-                richTextBox.DeselectAll();
-            }
-            else
-            {
-                searchPanel.Visible = true;
-                searchTextBox.Focus();
+                ToggleSearchPanel(true);
             }
         }
 
@@ -2113,10 +2131,7 @@ namespace Crypto_Notepad
             {
                 richTextBox.SelectAll();
             }
-            if (searchTextBox.Focused)
-            {
-                searchTextBox.SelectAll();
-            }
+            GetFocusedSearchTextBox()?.SelectAll();
         }
 
         private void ClearClipboardMainMenu_Click(object sender, EventArgs e)
@@ -2528,90 +2543,196 @@ namespace Crypto_Notepad
 
 
         #region Search Panel
+        private TextBox GetFocusedSearchTextBox()
+        {
+            return searchTextBox.Focused ? searchTextBox : replaceTextBox.Focused ? replaceTextBox : null;
+        }
+
+        private void ToggleSearchPanel(bool replace)
+        {
+            if (!richTextBox.Visible)
+            {
+                return;
+            }
+            if (searchPanel.Visible && replaceTextBox.Visible == replace)
+            {
+                CloseSearchPanel();
+                return;
+            }
+            const int maxSearchLength = 1000;
+            string selectedText = richTextBox.SelectionLength > 0 && richTextBox.SelectionLength <= maxSearchLength ? richTextBox.SelectedText : "";
+            if (!searchPanel.Visible && selectedText.Length > 0 && !selectedText.Contains("\n"))
+            {
+                searchTextBox.Text = selectedText;
+            }
+            ShowReplaceControls(replace);
+            searchPanel.Visible = true;
+            searchTextBox.Focus();
+            searchTextBox.SelectAll();
+        }
+
+        private void ShowReplaceControls(bool show)
+        {
+            if (replaceTextBox.Visible == show && searchPanel.Visible)
+            {
+                return;
+            }
+            int rowHeight = searchPanel.Height / searchPanel.RowCount;
+            searchPanel.SuspendLayout();
+            replaceTextBox.Visible = replaceButton.Visible = replaceAllButton.Visible = show;
+            searchPanel.RowCount = show ? 2 : 1;
+            searchPanel.Height = rowHeight * searchPanel.RowCount;
+            searchPanel.ResumeLayout();
+        }
+
+        private void CloseSearchPanel()
+        {
+            searchTextBox.Text = "";
+            replaceTextBox.Text = "";
+            searchPanel.Visible = false;
+            richTextBox.Focus();
+            richTextBox.DeselectAll();
+        }
+
+        private void SearchPanelKeyDown(KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Escape)
+            {
+                CloseSearchPanel();
+                e.Handled = e.SuppressKeyPress = true;
+            }
+            if (e.KeyCode == Keys.Enter && searchPanel.Visible && !string.IsNullOrEmpty(searchTextBox.Text))
+            {
+                if (replaceTextBox.Focused)
+                {
+                    ReplaceText();
+                    replaceTextBox.Focus();
+                }
+                else
+                {
+                    FindText(e.Shift);
+                }
+                e.Handled = e.SuppressKeyPress = true;
+            }
+        }
+
         private void SearchTextBox_TextChanged(object sender, EventArgs e)
         {
-            findPos = 0;
+            searchStatusLabel.Text = "";
         }
 
         private void SearchTextBox_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.Escape)
-            {
-                searchTextBox.Text = "";
-                searchPanel.Visible = false;
-                richTextBox.Focus();
-                richTextBox.DeselectAll();
-                e.Handled = e.SuppressKeyPress = true;
-                findPos = 0;
-            }
-            if (e.KeyCode == Keys.Enter & searchPanel.Visible & !string.IsNullOrEmpty(searchTextBox.Text))
-            {
-                SearchFindNextButton_MouseUp(null, null);
-                e.Handled = e.SuppressKeyPress = true;
-            }
+            SearchPanelKeyDown(e);
+        }
+
+        private void ReplaceTextBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            SearchPanelKeyDown(e);
         }
 
         private void SearchCloseButton_Click(object sender, EventArgs e)
         {
-            FindMainMenu_Click(this, new EventArgs());
+            CloseSearchPanel();
         }
 
         private void SearchCaseSensitiveCheckBox_CheckedChanged(object sender, EventArgs e)
         {
-            findPos = 0;
-            richTextBox.DeselectAll();
-            searchTextBox.Focus();
+            SearchOptionsChanged();
         }
 
         private void SearchWholeWordCheckBox_CheckedChanged(object sender, EventArgs e)
         {
-            findPos = 0;
+            SearchOptionsChanged();
+        }
+
+        private void SearchOptionsChanged()
+        {
+            searchStatusLabel.Text = "";
             richTextBox.DeselectAll();
             searchTextBox.Focus();
         }
 
-        private void FindText(string text, RichTextBoxFinds findOptions)
+        private RichTextBoxFinds GetSearchOptions()
         {
-            if (text.Length > 0)
+            return (searchCaseSensitiveCheckBox.Checked ? RichTextBoxFinds.MatchCase : RichTextBoxFinds.None)
+                | (searchWholeWordCheckBox.Checked ? RichTextBoxFinds.WholeWord : RichTextBoxFinds.None);
+        }
+
+        private void FindText(bool backward)
+        {
+            if (!searchPanel.Visible)
             {
-                try
+                ToggleSearchPanel(false);
+                if (searchTextBox.Text.Length == 0)
                 {
-                    findPos = richTextBox.Find(searchTextBox.Text, findPos, findOptions);
-                    if (findPos == -1)
-                    {
-                        findPos = 0;
-                        searchTextBox.Focus();
-                        return;
-                    }
-                    richTextBox.Focus();
-                    richTextBox.Select(findPos, searchTextBox.Text.Length);
-                    findPos += searchTextBox.Text.Length;
-                }
-                catch
-                {
-                    findPos = 0;
+                    return;
                 }
             }
+            if (searchTextBox.Text.Length == 0)
+            {
+                searchTextBox.Focus();
+                return;
+            }
+            if (!richTextBox.FindText(searchTextBox.Text, GetSearchOptions(), backward, out bool wrapped))
+            {
+                searchStatusLabel.Text = "Not found";
+                searchTextBox.Focus();
+                return;
+            }
+            searchStatusLabel.Text = !wrapped ? "" : backward ? "From the end" : "From the start";
+            richTextBox.Focus();
+        }
+
+        private void ReplaceText()
+        {
+            if (richTextBox.ReadOnly || searchTextBox.Text.Length == 0)
+            {
+                return;
+            }
+            bool replaced = richTextBox.ReplaceMatch(searchTextBox.Text, replaceTextBox.Text, GetSearchOptions());
+            FindText(false);
+            if (replaced && searchStatusLabel.Text == "Not found")
+            {
+                searchStatusLabel.Text = "No more matches";
+                richTextBox.Focus();
+            }
+        }
+
+        private void ReplaceAll()
+        {
+            if (richTextBox.ReadOnly || searchTextBox.Text.Length == 0)
+            {
+                return;
+            }
+            int count = richTextBox.ReplaceAll(searchTextBox.Text, replaceTextBox.Text, GetSearchOptions());
+            searchStatusLabel.Text = count == 0 ? "Not found" : "Replaced: " + count;
+            richTextBox.Focus(); // Ctrl+Z has to restore the text, not the search fields
+        }
+
+        private void RichTextBox_ReadOnlyChanged(object sender, EventArgs e)
+        {
+            replaceTextBox.Enabled = replaceButton.Enabled = replaceAllButton.Enabled = !richTextBox.ReadOnly;
         }
 
         private void SearchFindNextButton_MouseUp(object sender, MouseEventArgs e)
         {
-            if ((!searchWholeWordCheckBox.Checked) & (!searchCaseSensitiveCheckBox.Checked))
-            {
-                FindText(searchTextBox.Text, RichTextBoxFinds.None);
-            }
-            else if (searchWholeWordCheckBox.Checked & searchCaseSensitiveCheckBox.Checked)
-            {
-                FindText(searchTextBox.Text, RichTextBoxFinds.MatchCase | RichTextBoxFinds.WholeWord);
-            }
-            else if (searchCaseSensitiveCheckBox.Checked)
-            {
-                FindText(searchTextBox.Text, RichTextBoxFinds.MatchCase);
-            }
-            else if (searchWholeWordCheckBox.Checked)
-            {
-                FindText(searchTextBox.Text, RichTextBoxFinds.WholeWord);
-            }
+            FindText(false);
+        }
+
+        private void SearchFindPreviousButton_MouseUp(object sender, MouseEventArgs e)
+        {
+            FindText(true);
+        }
+
+        private void ReplaceButton_MouseUp(object sender, MouseEventArgs e)
+        {
+            ReplaceText();
+        }
+
+        private void ReplaceAllButton_MouseUp(object sender, MouseEventArgs e)
+        {
+            ReplaceAll();
         }
 
         private void SearchFindNextButton_MouseEnter(object sender, EventArgs e)
@@ -2669,6 +2790,7 @@ namespace Crypto_Notepad
                 if (searchPanel.Visible)
                 {
                     searchTextBox.Text = "";
+                    replaceTextBox.Text = "";
                     searchPanel.Visible = false;
                 }
                 lockedKeyFilePath = PublicVar.keyFile?.FilePath;
