@@ -771,7 +771,21 @@ namespace Crypto_Notepad
         protected internal void UpdateEditorPadding()
         {
             int.TryParse(settings.editorPaddingLeft, out int padding);
-            richTextBox.SetInnerMargins(Math.Max(padding, 0), 0, 0, 0);
+            // The editor itself converts it if the window is on a display with another scaling
+            richTextBox.SetInnerMargins(HighDpi.Scale(Math.Max(padding, 0), HighDpi.StandardDpi, HighDpi.SystemDpi), 0, 0, 0);
+        }
+
+        protected internal void UpdateEditorFont()
+        {
+            richTextBox.Font = HighDpi.ScaleFont(settings.editorFont, (float)DeviceDpi / HighDpi.SystemDpi);
+        }
+
+        protected override void OnScaled()
+        {
+            base.OnScaled();
+            MinimumSize = HighDpi.Scale(new Size(500, 300), HighDpi.StandardDpi, DeviceDpi);
+            statusPanelLabel.Font = new Font(statusPanel.Font, FontStyle.Bold); // fonts of separate items are not scaled
+            BeginInvoke(new Action(UpdateEditorPadding)); // the editor resets it while the window is being resized
         }
 
         private void SystemEvents_SessionSwitch(object sender, SessionSwitchEventArgs e)
@@ -961,7 +975,7 @@ namespace Crypto_Notepad
                 Location = new Point(1, 1);
             }
 
-            Size = settings.windowSize;
+            Size = HighDpi.Scale(settings.windowSize, HighDpi.StandardDpi, DeviceDpi);
             if (settings.toolbarBorder)
             {
                 toolbarPanel.BorderStyle = BorderStyle.FixedSingle;
@@ -996,7 +1010,7 @@ namespace Crypto_Notepad
             richTextBox.WordWrap = settings.editorWrap;
             richTextBox.ForeColor = settings.editorForeColor;
             richTextBox.BackColor = settings.editorBackColor;
-            richTextBox.Font = settings.editorFont;
+            UpdateEditorFont();
             int.TryParse(settings.editorTabWidth, out int tabWidth);
             richTextBox.TabWidth = tabWidth;
             BackColor = settings.editorBackColor;
@@ -1263,7 +1277,7 @@ namespace Crypto_Notepad
         {
             if (WindowState == FormWindowState.Normal)
             {
-                settings.windowSize = Size;
+                settings.windowSize = HighDpi.Scale(Size, DeviceDpi, HighDpi.StandardDpi);
                 settings.windowLocation = Location;
                 settings.windowState = WindowState;
             }

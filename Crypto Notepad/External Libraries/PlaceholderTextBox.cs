@@ -120,7 +120,10 @@ namespace System.Windows.Forms
 
             //Drawing the string into the panel 
             Graphics g = e.Graphics;
-            g.DrawString(_placeholderText, placeholderFont, placeholderBrush, new PointF(-2f, 1f));//Take a look at that point
+            using (Font font = Crypto_Notepad.HighDpi.ScaleFont(placeholderFont, (float)DeviceDpi / Crypto_Notepad.HighDpi.SystemDpi))
+            {
+                g.DrawString(_placeholderText, font, placeholderBrush, new PointF(-2f, 1f));
+            }
             //The reason I'm using the panel at all, is because of this feature, that it has no limits
             //I started out with a label but that looked very very bad because of its paddings 
 

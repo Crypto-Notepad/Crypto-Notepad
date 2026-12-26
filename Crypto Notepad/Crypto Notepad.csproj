@@ -83,7 +83,7 @@
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
   </PropertyGroup>
   <PropertyGroup>
-    <NoWin32Manifest>true</NoWin32Manifest>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Costura, Version=4.1.0.0, Culture=neutral, PublicKeyToken=9919ef960d84173d, processorArchitecture=MSIL">
@@ -162,6 +162,7 @@
       <DependentUpon>EnterPasswordForm.cs</DependentUpon>
     </Compile>
     <Compile Include="External Libraries\FileSnapshot.cs" />
+    <Compile Include="External Libraries\HighDpi.cs" />
     <Compile Include="External Libraries\KeyFile.cs" />
     <Compile Include="External Libraries\MsgBoxCenterParent.cs" />
     <Compile Include="External Libraries\PlainText.cs" />
@@ -172,6 +173,15 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="External Libraries\SafeFile.cs" />
+    <Compile Include="External Libraries\ScaledButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="External Libraries\ScaledForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="External Libraries\ScaledPictureBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="External Libraries\ExRichTextBox.cs">
       <SubType>Component</SubType>
     </Compile>

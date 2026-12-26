@@ -9,7 +9,7 @@ namespace Crypto_Notepad
     /// <summary>
     /// A window that shows text or passwords. It's not visible in screenshots and recordings if this is turned on in the settings
     /// </summary>
-    public class PrivateForm : Form
+    public class PrivateForm : ScaledForm
     {
         [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]

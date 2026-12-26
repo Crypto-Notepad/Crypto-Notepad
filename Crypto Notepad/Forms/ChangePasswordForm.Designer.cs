@@ -32,15 +32,15 @@
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ChangePasswordForm));
             this.acceptButton = new System.Windows.Forms.Button();
             this.mainPanel = new System.Windows.Forms.Panel();
-            this.lockPictureBox = new System.Windows.Forms.PictureBox();
-            this.showNewKeyPictureBox = new System.Windows.Forms.PictureBox();
-            this.showOldKeyPictureBox = new System.Windows.Forms.PictureBox();
+            this.lockPictureBox = new Crypto_Notepad.ScaledPictureBox();
+            this.showNewKeyPictureBox = new Crypto_Notepad.ScaledPictureBox();
+            this.showOldKeyPictureBox = new Crypto_Notepad.ScaledPictureBox();
             this.keyFileTextBox = new System.Windows.Forms.PlaceholderTextBox();
             this.selectKeyFileButton = new System.Windows.Forms.Button();
             this.clearKeyFileButton = new System.Windows.Forms.Button();
             this.statusLabel = new System.Windows.Forms.Label();
             this.changeKeyFormToolTip = new System.Windows.Forms.ToolTip(this.components);
-            this.passwordGeneratorButton = new System.Windows.Forms.Button();
+            this.passwordGeneratorButton = new Crypto_Notepad.ScaledButton();
             this.oldKeyTextBox = new System.Windows.Forms.PlaceholderTextBox();
             this.newKeyTextBox = new System.Windows.Forms.PlaceholderTextBox();
             this.confirmKeyTextBox = new System.Windows.Forms.PlaceholderTextBox();
@@ -223,8 +223,8 @@
             // 
             // ChangePasswordForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.ClientSize = new System.Drawing.Size(295, 160);
             this.Controls.Add(this.passwordGeneratorButton);
             this.Controls.Add(this.statusLabel);
@@ -255,15 +255,15 @@
         private System.Windows.Forms.PlaceholderTextBox newKeyTextBox;
         private System.Windows.Forms.PlaceholderTextBox confirmKeyTextBox;
         private System.Windows.Forms.Button acceptButton;
-        private System.Windows.Forms.PictureBox showOldKeyPictureBox;
-        private System.Windows.Forms.PictureBox showNewKeyPictureBox;
+        private Crypto_Notepad.ScaledPictureBox showOldKeyPictureBox;
+        private Crypto_Notepad.ScaledPictureBox showNewKeyPictureBox;
         private System.Windows.Forms.Panel mainPanel;
-        private System.Windows.Forms.PictureBox lockPictureBox;
+        private Crypto_Notepad.ScaledPictureBox lockPictureBox;
         private System.Windows.Forms.PlaceholderTextBox keyFileTextBox;
         private System.Windows.Forms.Button selectKeyFileButton;
         private System.Windows.Forms.Button clearKeyFileButton;
         private System.Windows.Forms.Label statusLabel;
         private System.Windows.Forms.ToolTip changeKeyFormToolTip;
-        private System.Windows.Forms.Button passwordGeneratorButton;
+        private Crypto_Notepad.ScaledButton passwordGeneratorButton;
     }
 }
