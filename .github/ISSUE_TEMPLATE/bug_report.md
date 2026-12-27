@@ -1,31 +1,29 @@
 ---
 name: Bug report
-about: Create a report to help us improve
-title: "[BUG]"
+about: Something doesn't work as it should
+title: "[BUG] "
 labels: bug
 assignees: Sigmanor
 
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+<!-- Never attach your notes, passwords or key files -->
 
-**To Reproduce**
-Steps to reproduce the behavior:
+## Problem
+What happens.
+
+## Steps to reproduce
 1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+2. Press '...'
+3. See the error
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+## Expected behavior
+What should happen.
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+## Version
+- App version [e.g. 2.1.0]
+- System [e.g. Windows 11, iOS 27]
+- Browser, for the web version and the website [e.g. Safari 27]
 
-**Software version (please complete the following information):**
- - OS version [e.g. Windows 10]
- - App version [e.g. v1.2.0]
-
-**Additional context**
-Add any other context about the problem here.
+## Additional context
+Screenshots and other details. Hide your text on the pictures.

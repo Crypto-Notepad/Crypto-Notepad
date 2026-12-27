@@ -9,7 +9,7 @@ Before starting, make sure that you visited the [Kanban board](https://github.co
 * Create an [issue](https://github.com/Crypto-Notepad/Crypto-Notepad/issues/new/choose).
 
 ### Can you help me fix a bug or implement a new feature?
-* Create a pull request, using [this](https://github.com/Crypto-Notepad/Crypto-Notepad/blob/master/PULL_REQUEST_TEMPLATE.md) template.
+* Create a pull request, using [this](https://github.com/Crypto-Notepad/Crypto-Notepad/blob/master/.github/PULL_REQUEST_TEMPLATE.md) template.
 * Every pull request is built and tested on GitHub. To run the tests in Visual Studio, open **Test > Run All Tests**. If you change something in encryption or saving, please add a test for it.
 
 ### Issue labels explanation
