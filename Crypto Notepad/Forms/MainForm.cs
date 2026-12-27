@@ -20,7 +20,6 @@ namespace Crypto_Notepad
     {
         Settings settings = Settings.Default;
         readonly string[] args = Environment.GetCommandLineArgs();
-        string currentClipboardText;
         string filePath = "";
         FileSnapshot fileSnapshot; // content of the current file when it was opened or saved
         string argsPath = "";
@@ -556,11 +555,11 @@ namespace Crypto_Notepad
                 }
                 if (!PublicVar.passwordChanged)
                 {
-                    messageBoxText = "Save file: " + "\"" + PublicVar.openFileName + "\"" + " ? ";
+                    messageBoxText = "Save file: " + "\"" + PublicVar.openFileName + "\"?";
                 }
                 else
                 {
-                    messageBoxText = "Save file: " + "\"" + PublicVar.openFileName + "\"" + " with a new password or key file? ";
+                    messageBoxText = "Save file: " + "\"" + PublicVar.openFileName + "\" with a new password or key file?";
                 }
                 if (Visible)
                 {
@@ -836,7 +835,7 @@ namespace Crypto_Notepad
                 }
             }
             mainMenu.BackColor = standardMenu ? Color.FromArgb(240, 240, 240) : settings.toolbarBackColor;
-            contextMenu.BackColor = trayMenu.BackColor = standardMenu ? SystemColors.Control : settings.toolbarBackColor;
+            contextMenu.BackColor = trayMenu.BackColor = standardMenu ? Color.Empty : settings.toolbarBackColor;
             SetTitleBar();
             WindowTheme.SetDarkMode(richTextBox, Theme.IsDark(settings.editorBackColor));
             WindowTheme.Apply(fileLockedPanel);
@@ -845,11 +844,12 @@ namespace Crypto_Notepad
 
         protected internal void UpdateSearchPanelColors()
         {
-            searchPanel.BackColor = searchTextBox.BackColor = replaceTextBox.BackColor = settings.searchPanelBackColor;
-            searchPanel.ForeColor = searchTextBox.ForeColor = settings.searchPanelForeColor;
-            foreach (Control control in searchPanel.Controls)
+            bool isStandard = SystemInformation.HighContrast || Theme.GetCurrent(settings).HasSameColors(Theme.Light, ThemeColor.SearchBack, ThemeColor.SearchFore);
+            searchPanel.BackColor = settings.searchPanelBackColor;
+            searchPanel.ForeColor = settings.searchPanelForeColor;
+            foreach (Control control in searchPanel.Controls.Cast<Control>().Concat(searchTextPanel.Controls.Cast<Control>()))
             {
-                control.ForeColor = settings.searchPanelForeColor;
+                WindowTheme.ApplyOwnColors(control, isStandard, settings.searchPanelBackColor, settings.searchPanelForeColor);
             }
         }
 
@@ -1137,6 +1137,14 @@ namespace Crypto_Notepad
                 [lockMainMenu] = AppIcon.Lock,
                 [pasteBoardMainMenu] = AppIcon.PasteBoard,
                 [settingsMainMenu] = AppIcon.Settings,
+                [undoContextMenu] = AppIcon.Undo,
+                [redoContextMenu] = AppIcon.Redo,
+                [cutContextMenu] = AppIcon.Cut,
+                [copyContextMenu] = AppIcon.Copy,
+                [pasteContextMenu] = AppIcon.Paste,
+                [deleteContextMenu] = AppIcon.Delete,
+                [selectAllContextMenu] = AppIcon.SelectAll,
+                [clearContextMenu] = AppIcon.ClearText,
                 [documentationMainMenu] = AppIcon.Documentation,
                 [checkForUpdatesMainMenu] = AppIcon.Update,
                 [aboutMainMenu] = AppIcon.About
@@ -1600,11 +1608,11 @@ namespace Crypto_Notepad
                     string messageBoxText;
                     if (!PublicVar.passwordChanged)
                     {
-                        messageBoxText = "Save file: " + "\"" + PublicVar.openFileName + "\"" + " ? ";
+                        messageBoxText = "Save file: " + "\"" + PublicVar.openFileName + "\"?";
                     }
                     else
                     {
-                        messageBoxText = "Save file: " + "\"" + PublicVar.openFileName + "\"" + " with a new password or key file? ";
+                        messageBoxText = "Save file: " + "\"" + PublicVar.openFileName + "\" with a new password or key file?";
                     }
                     if (Visible)
                     {
@@ -2829,6 +2837,7 @@ namespace Crypto_Notepad
         {
             if (richTextBox.ReadOnly || searchTextBox.Text.Length == 0)
             {
+                searchTextBox.Focus();
                 return;
             }
             bool replaced = richTextBox.ReplaceMatch(searchTextBox.Text, replaceTextBox.Text, GetSearchOptions());
@@ -2844,6 +2853,7 @@ namespace Crypto_Notepad
         {
             if (richTextBox.ReadOnly || searchTextBox.Text.Length == 0)
             {
+                searchTextBox.Focus();
                 return;
             }
             int count = richTextBox.ReplaceAll(searchTextBox.Text, replaceTextBox.Text, GetSearchOptions());
@@ -2856,38 +2866,24 @@ namespace Crypto_Notepad
             replaceTextBox.Enabled = replaceButton.Enabled = replaceAllButton.Enabled = !richTextBox.ReadOnly;
         }
 
-        private void SearchFindNextButton_MouseUp(object sender, MouseEventArgs e)
+        private void SearchFindNextButton_Click(object sender, EventArgs e)
         {
             FindText(false);
         }
 
-        private void SearchFindPreviousButton_MouseUp(object sender, MouseEventArgs e)
+        private void SearchFindPreviousButton_Click(object sender, EventArgs e)
         {
             FindText(true);
         }
 
-        private void ReplaceButton_MouseUp(object sender, MouseEventArgs e)
+        private void ReplaceButton_Click(object sender, EventArgs e)
         {
             ReplaceText();
         }
 
-        private void ReplaceAllButton_MouseUp(object sender, MouseEventArgs e)
+        private void ReplaceAllButton_Click(object sender, EventArgs e)
         {
             ReplaceAll();
-        }
-
-        private void SearchFindNextButton_MouseEnter(object sender, EventArgs e)
-        {
-            currentClipboardText = "";
-            if (!ClipboardHelper.IsBusy(this))
-            {
-                ClipboardHelper.TryGetText(out currentClipboardText);
-            }
-        }
-
-        private void SearchFindNextButton_MouseDoubleClick(object sender, MouseEventArgs e)
-        {
-            ClipboardHelper.TrySetText(currentClipboardText);
         }
         #endregion
 

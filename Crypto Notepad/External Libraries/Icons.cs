@@ -6,6 +6,7 @@ using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 
 namespace Crypto_Notepad
 {
@@ -60,6 +61,9 @@ namespace Crypto_Notepad
     /// </summary>
     static class Icons
     {
+        [DllImport("user32.dll")]
+        private static extern bool DestroyIcon(IntPtr icon);
+
         public const int StandardSize = 16;
         public const int LargeSize = 32;
         public const string Classic = "Classic";
@@ -150,6 +154,35 @@ namespace Crypto_Notepad
                 }
             }
             return image;
+        }
+
+        /// <summary>
+        /// Returns null for the sets without own icons for windows
+        /// </summary>
+        public static Icon GetTitleIcon(AppIcon icon, int dpi)
+        {
+            string set = Settings.Default.iconSet;
+            if (!IsModern(set))
+            {
+                return null;
+            }
+            // The title bar is only light or dark, it doesn't have the colors of the theme
+            Color background = WindowTheme.IsDark ? Color.Black : Color.White;
+            using (Bitmap image = (Bitmap)Get(set, icon, HighDpi.Scale(StandardSize, HighDpi.StandardDpi, dpi), background, WindowTheme.IsDark ? Color.White : Color.Black))
+            {
+                IntPtr handle = image.GetHicon();
+                try
+                {
+                    using (Icon shared = Icon.FromHandle(handle))
+                    {
+                        return (Icon)shared.Clone();
+                    }
+                }
+                finally
+                {
+                    DestroyIcon(handle);
+                }
+            }
         }
 
         private static Dictionary<string, string> LoadOutlines()

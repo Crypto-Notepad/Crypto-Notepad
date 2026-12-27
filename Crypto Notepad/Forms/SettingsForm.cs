@@ -10,6 +10,12 @@ namespace Crypto_Notepad
 {
     public partial class SettingsForm : ScaledForm
     {
+        // The saved values, the lists show other names in the same order
+        private static readonly string[] openLinksValues = { "LMB Click", "Shift+LMB", "Control+LMB" };
+        private static readonly string[] editorBorderValues = { "None", "FixedSingle", "Fixed3D" };
+
+        internal override AppIcon? TitleIcon => AppIcon.Settings;
+
         Properties.Settings settings = Properties.Settings.Default;
         readonly string initialPasswordIterations = Properties.Settings.Default.PasswordIterations;
         readonly List<ColorButton> colorButtons = new List<ColorButton>();
@@ -44,8 +50,8 @@ namespace Crypto_Notepad
             clearClipboardTextBox.Text = settings.clipboardClearTime == "" ? "" : settings.clipboardClearTime.Remove(settings.clipboardClearTime.Length - 1);
             editorPaddingLeftTextBox.Text = settings.editorPaddingLeft;
             editorTabWidthComboBox.Text = settings.editorTabWidth;
-            editorOpenLinksWithComboBox.Text = settings.openLinks;
-            editorBorderComboBox.Text = settings.editorBorder;
+            editorOpenLinksWithComboBox.SelectedIndex = Array.IndexOf(openLinksValues, settings.openLinks);
+            editorBorderComboBox.SelectedIndex = Array.IndexOf(editorBorderValues, settings.editorBorder);
             fontDialog.Font = settings.editorFont;
             editorFontLabel.Text = settings.editorFont.Name.ToString() + " " + settings.editorFont.Size.ToString();
             lockTimeoutTextBox.Text = settings.lockTimeout;
@@ -567,15 +573,16 @@ namespace Crypto_Notepad
             {
                 settings.iconSet = iconSet;
                 (Owner as MainForm).UpdateIcons();
+                UpdateTitleIcon();
                 ShowIcons();
             }
         }
 
         private void EditorOpenLinksWithComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (settings.openLinks != editorOpenLinksWithComboBox.Text)
+            if (editorOpenLinksWithComboBox.SelectedIndex >= 0)
             {
-                settings.openLinks = editorOpenLinksWithComboBox.Text;
+                settings.openLinks = openLinksValues[editorOpenLinksWithComboBox.SelectedIndex];
             }
         }
 
@@ -630,9 +637,13 @@ namespace Crypto_Notepad
 
         private void EditorBorderComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (editorBorderComboBox.SelectedIndex < 0)
+            {
+                return;
+            }
             MainForm main = Owner as MainForm;
-            main.richTextBoxPanel.BorderStyle = (BorderStyle)Enum.Parse(typeof(BorderStyle), editorBorderComboBox.Text);
-            settings.editorBorder = editorBorderComboBox.Text;
+            settings.editorBorder = editorBorderValues[editorBorderComboBox.SelectedIndex];
+            main.richTextBoxPanel.BorderStyle = (BorderStyle)Enum.Parse(typeof(BorderStyle), settings.editorBorder);
         }
 
         private void ThemeComboBox_SelectedIndexChanged(object sender, EventArgs e)

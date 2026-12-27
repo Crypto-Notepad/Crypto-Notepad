@@ -100,7 +100,7 @@
             this.clearClipboardTextBox = new Crypto_Notepad.PrivateTextBox();
             this.clearClipboardSecondsLabel = new System.Windows.Forms.Label();
             this.clearClipboardLabel = new System.Windows.Forms.Label();
-            this.editorFontLabel = new System.Windows.Forms.Label();
+            this.editorFontLabel = new Crypto_Notepad.BorderLabel();
             this.fontStyleLabel = new System.Windows.Forms.Label();
             this.editorInsertKeyLabel = new System.Windows.Forms.Label();
             this.editorBorderLabel = new System.Windows.Forms.Label();
@@ -115,7 +115,7 @@
             this.securityTabPage = new System.Windows.Forms.TabPage();
             this.encryptionTabPage = new System.Windows.Forms.TabPage();
             this.rememberKeyFileCheckBox = new System.Windows.Forms.CheckBox();
-            this.encryptionHintLabel = new System.Windows.Forms.Label();
+            this.encryptionHintLabel = new Crypto_Notepad.BorderLabel();
             this.passwordIterationsTextBox = new System.Windows.Forms.TextBox();
             this.hashAlgorithmComboBox = new Crypto_Notepad.ThemeComboBox();
             this.passwordIterationsLabel = new System.Windows.Forms.Label();
@@ -911,7 +911,6 @@
             // editorFontLabel
             // 
             this.editorFontLabel.BackColor = System.Drawing.SystemColors.Control;
-            this.editorFontLabel.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.editorFontLabel.Cursor = System.Windows.Forms.Cursors.Hand;
             this.editorFontLabel.Location = new System.Drawing.Point(229, 34);
             this.editorFontLabel.Name = "editorFontLabel";
@@ -983,9 +982,9 @@
             this.editorOpenLinksWithComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.editorOpenLinksWithComboBox.FormattingEnabled = true;
             this.editorOpenLinksWithComboBox.Items.AddRange(new object[] {
-            "LMB Click",
-            "Shift+LMB",
-            "Control+LMB"});
+            "Click",
+            "Shift+Click",
+            "Ctrl+Click"});
             this.editorOpenLinksWithComboBox.Location = new System.Drawing.Point(229, 65);
             this.editorOpenLinksWithComboBox.Name = "editorOpenLinksWithComboBox";
             this.editorOpenLinksWithComboBox.Size = new System.Drawing.Size(141, 23);
@@ -1009,8 +1008,8 @@
             this.editorBorderComboBox.FormattingEnabled = true;
             this.editorBorderComboBox.Items.AddRange(new object[] {
             "None",
-            "FixedSingle",
-            "Fixed3D"});
+            "Single",
+            "3D"});
             this.editorBorderComboBox.Location = new System.Drawing.Point(229, 65);
             this.editorBorderComboBox.Name = "editorBorderComboBox";
             this.editorBorderComboBox.Size = new System.Drawing.Size(141, 23);
@@ -1119,10 +1118,10 @@
             // encryptionHintLabel
             // 
             this.encryptionHintLabel.BackColor = System.Drawing.SystemColors.ButtonFace;
-            this.encryptionHintLabel.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.encryptionHintLabel.Font = new System.Drawing.Font("Segoe UI", 8F);
             this.encryptionHintLabel.Location = new System.Drawing.Point(20, 206);
             this.encryptionHintLabel.Name = "encryptionHintLabel";
+            this.encryptionHintLabel.Padding = new System.Windows.Forms.Padding(1);
             this.encryptionHintLabel.Size = new System.Drawing.Size(370, 64);
             this.encryptionHintLabel.TabIndex = 2;
             this.encryptionHintLabel.Text = resources.GetString("encryptionHintLabel.Text");
@@ -1389,7 +1388,7 @@
         private System.Windows.Forms.CheckBox statusPanelModifiedCheckBox;
         private System.Windows.Forms.CheckBox statusPanelSizeCheckBox;
         private System.Windows.Forms.CheckBox rememberKeyFileCheckBox;
-        private System.Windows.Forms.Label encryptionHintLabel;
+        private Crypto_Notepad.BorderLabel encryptionHintLabel;
         private System.Windows.Forms.ToolTip settingsToolTip;
         private PrivateTextBox lockTimeoutTextBox;
         private System.Windows.Forms.Label lockTimeoutLabel;
@@ -1409,7 +1408,7 @@
         private Crypto_Notepad.HeadingGroupBox statusPanelGroupBox;
         private Crypto_Notepad.HeadingGroupBox toolbarGroupBox;
         private Crypto_Notepad.HeadingGroupBox searchPanelGroupBox;
-        private System.Windows.Forms.Label editorFontLabel;
+        private Crypto_Notepad.BorderLabel editorFontLabel;
         private System.Windows.Forms.Label autoLockMinutesLabel;
         private System.Windows.Forms.CheckBox statusPanelWordwrapCheckBox;
         private System.Windows.Forms.CheckBox statusPanelReadonlyCheckBox;

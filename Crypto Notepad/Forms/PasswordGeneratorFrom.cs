@@ -8,6 +8,8 @@ namespace Crypto_Notepad
 {
     public partial class PasswordGeneratorFrom : PrivateForm
     {
+        internal override AppIcon? TitleIcon => AppIcon.PasswordGenerator;
+
         readonly Settings settings = Settings.Default;
         readonly bool loaded;
 

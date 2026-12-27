@@ -2,6 +2,7 @@
 using System;
 using System.ComponentModel;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -23,7 +24,6 @@ namespace Crypto_Notepad
             public Color BorderColor;
             public Color MouseDownColor;
             public Color MouseOverColor;
-            public Color LinkColor;
             public BorderPainter Border;
         }
 
@@ -77,7 +77,7 @@ namespace Crypto_Notepad
                     SetWindowTheme(control.Handle, IsActive ? "" : null, IsActive ? "" : null);
                     break;
                 case LinkLabel linkLabel:
-                    linkLabel.LinkColor = IsDark ? Color.LightSkyBlue : original.LinkColor;
+                    linkLabel.LinkColor = IsDark ? Color.LightSkyBlue : SystemColors.HotTrack; // the same as in the editor
                     break;
                 case TabControl tabControl:
                     UpdateRegion(tabControl);
@@ -93,6 +93,32 @@ namespace Crypto_Notepad
                 Apply(child);
             }
             original.Border?.Redraw();
+            control.Invalidate();
+        }
+
+        /// <summary>
+        /// For the controls of the search panel, it has separate colors in the themes
+        /// </summary>
+        /// <param name="isStandard">The controls have the look of Windows</param>
+        public static void ApplyOwnColors(Control control, bool isStandard, Color back, Color fore)
+        {
+            Original original = originals.GetValue(control, GetOriginal);
+            Color border = isStandard ? Color.Empty : Theme.Blend(back, fore, 0.35);
+            control.ForeColor = fore;
+            if (control is TextBox)
+            {
+                control.BackColor = isStandard ? SystemColors.Window : Theme.IsDark(back) ? Theme.Blend(back, Color.Black, 0.35) : Theme.Blend(back, Color.White, 0.6);
+                SetWindowTheme(control.Handle, isStandard ? null : "", isStandard ? null : "");
+                original.Border.BorderColor = border;
+                original.Border.Redraw();
+            }
+            if (control is Button button)
+            {
+                button.FlatStyle = isStandard ? FlatStyle.Standard : FlatStyle.Flat;
+                button.FlatAppearance.BorderColor = border;
+                button.BackColor = isStandard ? Color.Empty : Theme.Blend(back, fore, 0.12);
+                button.UseVisualStyleBackColor = isStandard;
+            }
             control.Invalidate();
         }
 
@@ -114,10 +140,6 @@ namespace Crypto_Notepad
                 original.MouseDownColor = button.FlatAppearance.MouseDownBackColor;
                 original.MouseOverColor = button.FlatAppearance.MouseOverBackColor;
             }
-            if (control is LinkLabel linkLabel)
-            {
-                original.LinkColor = linkLabel.LinkColor;
-            }
             if (control is TextBox || control is ListBox)
             {
                 original.Border = new BorderPainter(control);
@@ -129,6 +151,10 @@ namespace Crypto_Notepad
             if (control is Button)
             {
                 control.Paint += Button_Paint;
+            }
+            if (control is CheckBox || control is RadioButton)
+            {
+                control.Paint += CheckMark_Paint;
             }
             if (control is GroupBox)
             {
@@ -213,7 +239,7 @@ namespace Crypto_Notepad
         private static void Button_Paint(object sender, PaintEventArgs e)
         {
             Button button = (Button)sender;
-            if (!IsActive || button.Enabled || button.Image != null || button is ColorButton)
+            if (button.FlatStyle != FlatStyle.Flat || button.Enabled || button.Image != null || button is ColorButton)
             {
                 return;
             }
@@ -223,25 +249,67 @@ namespace Crypto_Notepad
             {
                 e.Graphics.FillRectangle(brush, bounds);
             }
-            TextRenderer.DrawText(e.Graphics, button.Text, button.Font, bounds, DisabledColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.HidePrefix);
+            TextRenderer.DrawText(e.Graphics, button.Text, button.Font, bounds, Theme.Blend(button.BackColor, button.ForeColor, 0.4), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.HidePrefix);
         }
 
         private static void UpDown_Paint(object sender, PaintEventArgs e)
         {
             if (IsActive)
             {
-                DrawBorder(e.Graphics, ((Control)sender).Size, false);
+                DrawBorder(e.Graphics, (Control)sender, false, BorderColor);
             }
         }
 
-        public static void DrawBorder(Graphics graphics, Size size, bool focused)
+        public static void DrawBorder(Graphics graphics, Control control, bool focused, Color color)
         {
-            using (Pen outside = new Pen(focused ? SystemColors.Highlight : BorderColor))
-            using (Pen inside = new Pen(FieldColor))
+            using (Pen outside = new Pen(focused ? SystemColors.Highlight : color))
+            using (Pen inside = new Pen(control.BackColor))
             {
-                graphics.DrawRectangle(inside, 1, 1, size.Width - 3, size.Height - 3);
-                graphics.DrawRectangle(outside, 0, 0, size.Width - 1, size.Height - 1);
+                graphics.DrawRectangle(inside, 1, 1, control.Width - 3, control.Height - 3);
+                graphics.DrawRectangle(outside, 0, 0, control.Width - 1, control.Height - 1);
             }
+        }
+
+        // Windows has only white check boxes and radio buttons, the selected ones have the accent color and look good on any background
+        private static void CheckMark_Paint(object sender, PaintEventArgs e)
+        {
+            ButtonBase button = (ButtonBase)sender;
+            bool isChecked = button is CheckBox checkBox ? checkBox.CheckState != CheckState.Unchecked : ((RadioButton)button).Checked;
+            Color back = button.BackColor.A == 0 ? button.Parent.BackColor : button.BackColor;
+            if (isChecked || SystemInformation.HighContrast || !Theme.IsDark(back))
+            {
+                return;
+            }
+            int size = GetCheckMarkSize(button.DeviceDpi);
+            Rectangle bounds = new Rectangle(0, (button.Height - size) / 2, size, size);
+            using (SolidBrush brush = new SolidBrush(back))
+            {
+                e.Graphics.FillRectangle(brush, Rectangle.Inflate(bounds, 1, 1));
+            }
+            float radius = button is RadioButton ? size - 1 : HighDpi.Scale(5, HighDpi.StandardDpi, button.DeviceDpi);
+            RectangleF corner = new RectangleF(bounds.X, bounds.Y, radius, radius);
+            using (GraphicsPath path = new GraphicsPath())
+            using (SolidBrush brush = new SolidBrush(Theme.Blend(back, Color.Black, 0.3)))
+            using (Pen pen = new Pen(Theme.Blend(back, button.ForeColor, button.Enabled ? 0.55 : 0.25), (float)button.DeviceDpi / HighDpi.StandardDpi))
+            {
+                path.AddArc(corner, 180, 90);
+                corner.X = bounds.Right - 1 - radius;
+                path.AddArc(corner, 270, 90);
+                corner.Y = bounds.Bottom - 1 - radius;
+                path.AddArc(corner, 0, 90);
+                corner.X = bounds.X;
+                path.AddArc(corner, 90, 90);
+                path.CloseFigure();
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                e.Graphics.FillPath(brush, path);
+                e.Graphics.DrawPath(pen, path);
+            }
+        }
+
+        // Windows has pictures only for some scalings and takes the nearest smaller one
+        private static int GetCheckMarkSize(int dpi)
+        {
+            return dpi < 120 ? 13 : dpi < 144 ? 16 : dpi < 192 ? 20 : HighDpi.Scale(13, HighDpi.StandardDpi, dpi);
         }
 
         private static void GroupBox_Paint(object sender, PaintEventArgs e)
