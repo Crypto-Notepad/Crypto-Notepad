@@ -187,6 +187,19 @@ namespace Crypto_Notepad
             Select(settings, settings.theme);
         }
 
+        /// <summary>
+        /// Returns an action that cancels all later changes of the themes
+        /// </summary>
+        public static Action GetUndo(Settings settings)
+        {
+            string name = settings.theme, themes = settings.customThemes;
+            return () =>
+            {
+                settings.customThemes = themes;
+                Select(settings, name);
+            };
+        }
+
         public static string GetFreeName(Settings settings)
         {
             return Enumerable.Range(1, MaxCustomCount + 1).Select(i => i == 1 ? "My theme" : "My theme " + i).First(name => GetNameError(settings, name) == null);
