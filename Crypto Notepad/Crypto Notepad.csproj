@@ -233,6 +233,7 @@
       <DependentUpon>PasswordGeneratorFrom.cs</DependentUpon>
     </Compile>
     <Compile Include="External Libraries\PortableSettingsProvider.cs" />
+    <Compile Include="External Libraries\SettingsFile.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Properties\Resources.Designer.cs">
