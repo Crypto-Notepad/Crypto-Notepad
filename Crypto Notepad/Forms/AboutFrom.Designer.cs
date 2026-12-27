@@ -87,12 +87,11 @@
             // 
             // copyInfoButton
             // 
-            this.copyInfoButton.Location = new System.Drawing.Point(296, 24);
+            this.copyInfoButton.Location = new System.Drawing.Point(270, 24);
             this.copyInfoButton.Name = "copyInfoButton";
-            this.copyInfoButton.Size = new System.Drawing.Size(98, 25);
+            this.copyInfoButton.Size = new System.Drawing.Size(124, 25);
             this.copyInfoButton.TabIndex = 0;
-            this.copyInfoButton.Text = "Copy info";
-            this.aboutToolTip.SetToolTip(this.copyInfoButton, "Copy the versions of the app, Windows and .NET Framework for a bug report");
+            this.copyInfoButton.Text = "Copy version info";
             this.copyInfoButton.UseVisualStyleBackColor = true;
             this.copyInfoButton.Click += new System.EventHandler(this.CopyInfoButton_Click);
             // 
