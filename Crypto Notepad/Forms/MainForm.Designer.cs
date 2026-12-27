@@ -150,7 +150,7 @@
             this.fileLockedPanel = new System.Windows.Forms.Panel();
             this.fileLockedCloseButton = new System.Windows.Forms.Button();
             this.fileLockedOkButton = new System.Windows.Forms.Button();
-            this.fileLockedKeyTextBox = new System.Windows.Forms.PlaceholderTextBox();
+            this.fileLockedKeyTextBox = new Crypto_Notepad.PrivateTextBox();
             this.fileLockedShowKey = new Crypto_Notepad.ScaledPictureBox();
             this.fileLockedPictureBox = new Crypto_Notepad.ScaledPictureBox();
             this.fileLockedLabel = new System.Windows.Forms.Label();
@@ -1452,10 +1452,7 @@
             // 
             this.fileLockedKeyTextBox.Location = new System.Drawing.Point(14, 44);
             this.fileLockedKeyTextBox.Name = "fileLockedKeyTextBox";
-            this.fileLockedKeyTextBox.Placeholder = "Password";
-            this.fileLockedKeyTextBox.PlaceholderActiveForeColor = System.Drawing.Color.DarkGray;
-            this.fileLockedKeyTextBox.PlaceholderFont = new System.Drawing.Font("Segoe UI", 9F);
-            this.fileLockedKeyTextBox.PlaceholderForeColor = System.Drawing.Color.DarkGray;
+            this.fileLockedKeyTextBox.Hint = "Password";
             this.fileLockedKeyTextBox.Size = new System.Drawing.Size(244, 23);
             this.fileLockedKeyTextBox.TabIndex = 8;
             this.fileLockedKeyTextBox.UseSystemPasswordChar = true;
@@ -1711,7 +1708,7 @@
         protected internal System.Windows.Forms.ContextMenuStrip trayMenu;
         protected internal System.Windows.Forms.ToolStripMenuItem showWindowTrayMenu;
         protected internal System.Windows.Forms.ToolStripMenuItem exitTrayMenu;
-        protected internal System.Windows.Forms.PlaceholderTextBox fileLockedKeyTextBox;
+        protected internal Crypto_Notepad.PrivateTextBox fileLockedKeyTextBox;
         protected internal System.Windows.Forms.Panel richTextBoxPanel;
         protected internal System.Windows.Forms.Button searchFindNextButton;
         protected internal System.Windows.Forms.Label searchCloseButton;

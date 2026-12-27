@@ -225,7 +225,7 @@
     <Compile Include="External Libraries\ExRichTextBox.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="External Libraries\OSVersionInfoClass.cs" />
+    <Compile Include="External Libraries\WindowsVersion.cs" />
     <Compile Include="Forms\PasswordGeneratorFrom.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -245,9 +245,6 @@
     </Compile>
     <Compile Include="Forms\SettingsForm.Designer.cs">
       <DependentUpon>SettingsForm.cs</DependentUpon>
-    </Compile>
-    <Compile Include="External Libraries\PlaceholderTextBox.cs">
-      <SubType>Component</SubType>
     </Compile>
     <Compile Include="External Libraries\Methods.cs" />
     <EmbeddedResource Include="Forms\AboutFrom.resx">

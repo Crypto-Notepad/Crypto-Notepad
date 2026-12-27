@@ -1,5 +1,4 @@
-﻿using JCS;
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
@@ -37,9 +36,7 @@ namespace Crypto_Notepad
             SetLinks(librariesLinksLabel, ", ",
                 ("Argon2", "https://github.com/kmaragon/Konscious.Security.Cryptography"),
                 ("Fody", "https://github.com/Fody/Fody"),
-                ("Settings provider", "https://web.archive.org/web/20241210064558/https://www.codeproject.com/Articles/20917/Creating-a-Custom-Settings-Provider"),
-                ("Watermark", "https://web.archive.org/web/20250114095644/https://www.codeproject.com/Articles/319910/Custom-TextBox-with-watermark"),
-                ("OS version", "https://web.archive.org/web/20241113095403/https://www.codeproject.com/Articles/73000/Getting-Operating-System-Version-Info-Even-for-Win"));
+                ("Settings provider", "https://web.archive.org/web/20241210064558/https://www.codeproject.com/Articles/20917/Creating-a-Custom-Settings-Provider"));
             SetLinks(wordsLinksLabel, ", ", ("EFF word list", "https://www.eff.org/dice"));
         }
 
@@ -92,8 +89,8 @@ namespace Crypto_Notepad
             Version vrs = new Version(Application.ProductVersion);
             StringBuilder sb = new StringBuilder(string.Empty);
             sb.AppendLine("App version = " + vrs);
-            sb.AppendLine(string.Format("OS name = {0}", OSVersionInfo.Name));
-            sb.AppendLine(string.Format("OS version = {0}", OSVersionInfo.VersionString));
+            sb.AppendLine("OS name = " + WindowsVersion.Name);
+            sb.AppendLine("OS version = " + WindowsVersion.Number);
             sb.AppendLine(".Net Framework = " + Methods.GetDotNetVersion());
             if (!ClipboardHelper.TrySetText(sb.ToString()))
             {

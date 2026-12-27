@@ -196,15 +196,6 @@ namespace Crypto_Notepad
             }
         }
 
-        private void NewKeyPlaceholder_Click(object sender, EventArgs e)
-        {
-            newKeyTextBox.Focus();
-        }
-        private void OldKeyPlaceholder_Click(object sender, EventArgs e)
-        {
-            oldKeyTextBox.Focus();
-        }
-
         private void NewKeyTextBox_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Enter)

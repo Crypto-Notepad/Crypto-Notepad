@@ -126,7 +126,7 @@
             this.thanksGroupBox.Controls.Add(this.wordsLinksLabel);
             this.thanksGroupBox.Location = new System.Drawing.Point(17, 146);
             this.thanksGroupBox.Name = "thanksGroupBox";
-            this.thanksGroupBox.Size = new System.Drawing.Size(378, 146);
+            this.thanksGroupBox.Size = new System.Drawing.Size(378, 130);
             this.thanksGroupBox.TabIndex = 5;
             this.thanksGroupBox.TabStop = false;
             this.thanksGroupBox.Text = "Thanks to";
@@ -182,7 +182,7 @@
             this.librariesLinksLabel.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
             this.librariesLinksLabel.Location = new System.Drawing.Point(84, 78);
             this.librariesLinksLabel.Name = "librariesLinksLabel";
-            this.librariesLinksLabel.Size = new System.Drawing.Size(294, 36);
+            this.librariesLinksLabel.Size = new System.Drawing.Size(294, 20);
             this.librariesLinksLabel.TabIndex = 5;
             this.librariesLinksLabel.TabStop = true;
             this.librariesLinksLabel.Text = "Links";
@@ -190,7 +190,7 @@
             // 
             // wordsLabel
             // 
-            this.wordsLabel.Location = new System.Drawing.Point(-3, 116);
+            this.wordsLabel.Location = new System.Drawing.Point(-3, 100);
             this.wordsLabel.Name = "wordsLabel";
             this.wordsLabel.Size = new System.Drawing.Size(80, 20);
             this.wordsLabel.TabIndex = 6;
@@ -199,7 +199,7 @@
             // wordsLinksLabel
             // 
             this.wordsLinksLabel.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
-            this.wordsLinksLabel.Location = new System.Drawing.Point(84, 116);
+            this.wordsLinksLabel.Location = new System.Drawing.Point(84, 100);
             this.wordsLinksLabel.Name = "wordsLinksLabel";
             this.wordsLinksLabel.Size = new System.Drawing.Size(294, 20);
             this.wordsLinksLabel.TabIndex = 7;
@@ -212,7 +212,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.Color.White;
-            this.ClientSize = new System.Drawing.Size(408, 302);
+            this.ClientSize = new System.Drawing.Size(408, 286);
             this.Controls.Add(this.thanksGroupBox);
             this.Controls.Add(this.appLinksLabel);
             this.Controls.Add(this.descriptionLabel);

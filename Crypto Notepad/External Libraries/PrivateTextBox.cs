@@ -17,6 +17,25 @@ namespace Crypto_Notepad
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, string lParam);
 
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT
+        {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, out RECT lParam);
+
+        [DllImport("user32.dll")]
+        private static extern bool HideCaret(IntPtr window);
+
+        [DllImport("user32.dll")]
+        private static extern bool ShowCaret(IntPtr window);
+
+        private const int EM_GETRECT = 0xB2;
         private const int EM_SETCUEBANNER = 0x1501;
         private const int WM_PAINT = 0xF;
         private const int WM_CUT = 0x300;
@@ -42,6 +61,9 @@ namespace Crypto_Notepad
             }
         }
 
+        // The system color of the hint is not readable on a dark background, and read-only fields don't show it
+        private bool DrawsHint => hint.Length > 0 && (ReadOnly || Theme.IsDark(BackColor));
+
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
@@ -57,7 +79,7 @@ namespace Crypto_Notepad
         protected override void OnTextChanged(EventArgs e)
         {
             base.OnTextChanged(e);
-            if (hint.Length > 0 && Theme.IsDark(BackColor))
+            if (DrawsHint)
             {
                 Invalidate();
             }
@@ -67,8 +89,7 @@ namespace Crypto_Notepad
         {
             if (IsHandleCreated && hint.Length > 0)
             {
-                // The system color of the hint is not readable on a dark background
-                SendMessage(Handle, EM_SETCUEBANNER, new IntPtr(1), Theme.IsDark(BackColor) ? "" : hint);
+                SendMessage(Handle, EM_SETCUEBANNER, new IntPtr(1), DrawsHint ? "" : hint);
                 Invalidate();
             }
         }
@@ -89,12 +110,24 @@ namespace Crypto_Notepad
                 }
             }
             base.WndProc(ref m);
-            if (m.Msg == WM_PAINT && hint.Length > 0 && TextLength == 0 && Theme.IsDark(BackColor))
+            if (m.Msg == WM_PAINT && TextLength == 0 && DrawsHint)
             {
-                using (Graphics graphics = CreateGraphics())
-                {
-                    TextRenderer.DrawText(graphics, hint, Font, ClientRectangle, Color.FromArgb(150, 150, 150), BackColor, TextFormatFlags.NoPadding);
-                }
+                DrawHint();
+            }
+        }
+
+        private void DrawHint()
+        {
+            SendMessage(Handle, EM_GETRECT, IntPtr.Zero, out RECT text);
+            bool isHidden = HideCaret(Handle);
+            using (Graphics graphics = CreateGraphics())
+            {
+                TextRenderer.DrawText(graphics, hint, Font, Rectangle.FromLTRB(text.Left + 1, text.Top, text.Right, text.Bottom),
+                    Theme.IsDark(BackColor) ? Color.FromArgb(150, 150, 150) : SystemColors.GrayText, BackColor, TextFormatFlags.NoPadding);
+            }
+            if (isHidden)
+            {
+                ShowCaret(Handle);
             }
         }
     }
