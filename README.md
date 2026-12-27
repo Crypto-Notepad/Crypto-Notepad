@@ -9,7 +9,7 @@
 
 Notepad-like simple text editor for Windows, where files are saved and loaded encrypted with AES-256.
 
-[![screenshot](https://i.imgur.com/rqfKzNX.gif)](https://github.com/Crypto-Notepad/Crypto-Notepad/wiki/Documentation#screenshots)
+[![screenshot](https://raw.githubusercontent.com/wiki/Crypto-Notepad/Crypto-Notepad/images/main.png)](https://github.com/Crypto-Notepad/Crypto-Notepad/wiki/Documentation#screenshots)
 
 ## Features
 
@@ -18,7 +18,7 @@ Notepad-like simple text editor for Windows, where files are saved and loaded en
 * Built-in password generator
 * Auto lock and clipboard auto-clear
 * Integration with the Windows context menu
-* Customizable interface
+* Light, dark and your own themes
 * Portable
 
 ## Installation
