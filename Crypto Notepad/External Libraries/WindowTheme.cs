@@ -23,6 +23,7 @@ namespace Crypto_Notepad
             public Color BorderColor;
             public Color MouseDownColor;
             public Color MouseOverColor;
+            public Color LinkColor;
             public BorderPainter Border;
         }
 
@@ -75,6 +76,9 @@ namespace Crypto_Notepad
                 case ProgressBar _:
                     SetWindowTheme(control.Handle, IsActive ? "" : null, IsActive ? "" : null);
                     break;
+                case LinkLabel linkLabel:
+                    linkLabel.LinkColor = IsDark ? Color.LightSkyBlue : original.LinkColor;
+                    break;
                 case TabControl tabControl:
                     UpdateRegion(tabControl);
                     break;
@@ -109,6 +113,10 @@ namespace Crypto_Notepad
                 original.BorderColor = button.FlatAppearance.BorderColor;
                 original.MouseDownColor = button.FlatAppearance.MouseDownBackColor;
                 original.MouseOverColor = button.FlatAppearance.MouseOverBackColor;
+            }
+            if (control is LinkLabel linkLabel)
+            {
+                original.LinkColor = linkLabel.LinkColor;
             }
             if (control is TextBox || control is ListBox)
             {
@@ -193,11 +201,11 @@ namespace Crypto_Notepad
             }
         }
 
-        // The border around the pages is always light
+        // Only the pages are visible, without the border around them
         private static void UpdateRegion(TabControl tabControl)
         {
             Region old = tabControl.Region;
-            tabControl.Region = IsActive ? new Region(tabControl.DisplayRectangle) : null;
+            tabControl.Region = new Region(tabControl.DisplayRectangle);
             old?.Dispose();
         }
 

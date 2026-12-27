@@ -19,6 +19,8 @@ namespace Crypto_Notepad
         {
             InitializeComponent();
             CreateColorButtons();
+            settingsNavigation.ItemIcons = new[] { AppIcon.General, AppIcon.ShowWindow, AppIcon.Themes, AppIcon.Editor, AppIcon.Security, AppIcon.Lock };
+            iconSetComboBox.Items.AddRange(Icons.Sets);
         }
 
 
@@ -39,10 +41,7 @@ namespace Crypto_Notepad
         private void LoadSettings()
         {
             editorInsertKeyComboBox.Text = settings.insertKey;
-            if (settings.clipboardClearTime != "")
-            {
-                clearClipboardTextBox.Text = settings.clipboardClearTime.Remove(settings.clipboardClearTime.Length - 1);
-            }
+            clearClipboardTextBox.Text = settings.clipboardClearTime == "" ? "" : settings.clipboardClearTime.Remove(settings.clipboardClearTime.Length - 1);
             editorPaddingLeftTextBox.Text = settings.editorPaddingLeft;
             editorTabWidthComboBox.Text = settings.editorTabWidth;
             editorOpenLinksWithComboBox.Text = settings.openLinks;
@@ -75,7 +74,6 @@ namespace Crypto_Notepad
             searchBorderComboBox.Text = settings.searchPanelBorder;
             toolbarBorderCheckBox.Checked = settings.toolbarBorder;
             toolbarVisibleCheckBox.Checked = settings.toolbarVisible;
-            iconSetComboBox.Items.AddRange(Icons.Sets);
             iconSetComboBox.SelectedItem = settings.iconSet;
             toolbarCloseButtonCheckBox.Checked = settings.toolbarCloseButton;
             statusPanelVisibleCheckBox.Checked = settings.statusPanelVisible;
@@ -91,6 +89,81 @@ namespace Crypto_Notepad
             ShowTheme();
         }
 
+        internal override void ApplyTheme()
+        {
+            base.ApplyTheme();
+            if (WindowTheme.IsDark)
+            {
+                BackColor = Theme.Blend(WindowTheme.BackColor, Color.Black, 0.16);
+            }
+            settingsNavigation.BackColor = BackColor;
+            ShowIcons();
+        }
+
+        protected override void OnScaled()
+        {
+            base.OnScaled();
+            FitPages();
+            ShowIcons();
+        }
+
+        // The tab control has a border and a row for the hidden tabs, so it's bigger than the space for the pages
+        private void FitPages()
+        {
+            int left = HighDpi.Scale(150, HighDpi.StandardDpi, DeviceDpi);
+            Rectangle page = settingsTabControl.DisplayRectangle;
+            settingsTabControl.SetBounds(left - page.X, -page.Y, settingsTabControl.Width + ClientSize.Width - left - page.Width, settingsTabControl.Height + ClientSize.Height - page.Height);
+        }
+
+        // The pages in the list and an example of the selected set
+        private void ShowIcons()
+        {
+            settingsNavigation.Invalidate();
+            AppIcon[] icons = { AppIcon.New, AppIcon.Open, AppIcon.Save, AppIcon.Cut, AppIcon.Copy, AppIcon.Paste, AppIcon.Lock, AppIcon.Settings };
+            int size = HighDpi.Scale(Icons.StandardSize, HighDpi.StandardDpi, DeviceDpi);
+            Bitmap image = new Bitmap(iconsPictureBox.Width, iconsPictureBox.Height);
+            using (Graphics graphics = Graphics.FromImage(image))
+            {
+                for (int i = 0; i < icons.Length; i++)
+                {
+                    using (Image icon = Icons.Get(settings.iconSet, icons[i], size, WindowTheme.BackColor, WindowTheme.ForeColor))
+                    {
+                        HighDpi.DrawImage(graphics, icon, new Rectangle(i * (image.Width - size) / (icons.Length - 1), (image.Height - size) / 2, size, size));
+                    }
+                }
+            }
+            iconsPictureBox.Image?.Dispose();
+            iconsPictureBox.Image = image;
+        }
+
+        private void ResetSettings()
+        {
+            // These settings are also stored in Windows
+            if (integrateCheckBox.Checked)
+            {
+                integrateCheckBox.Checked = false;
+                IntegrateCheckBox_Click(this, EventArgs.Empty);
+            }
+            if (associateCheckBox.Checked)
+            {
+                associateCheckBox.Checked = false;
+                AssociateCheckBox_Click(this, EventArgs.Empty);
+            }
+            if (sendToCheckBox.Checked)
+            {
+                sendToCheckBox.Checked = false;
+                SendToCheckBox_Click(this, EventArgs.Empty);
+            }
+            DefaultSettings.Restore(settings);
+            LoadSettings();
+            MainForm main = Owner as MainForm;
+            main.ApplySettings();
+            main.StatusPanelTextInfo();
+            main.StatusPanelFileInfo();
+            PrivateForm.UpdateOpenForms();
+            UpdateTheme();
+        }
+
         // Rows of the table: the background color and the font color
         private void CreateColorButtons()
         {
@@ -102,15 +175,15 @@ namespace Crypto_Notepad
                 ("Editor", ThemeColor.EditorBack, ThemeColor.EditorFore),
                 ("Menu and toolbar", ThemeColor.MenuBack, ThemeColor.MenuFore),
                 ("Search panel", ThemeColor.SearchBack, ThemeColor.SearchFore),
-                ("Status panel", ThemeColor.StatusBack, ThemeColor.StatusFore)
+                ("Status bar", ThemeColor.StatusBack, ThemeColor.StatusFore)
             };
-            const int backLeft = 141, foreLeft = 225, width = 78;
-            AddLabel("Background", backLeft, 18, width, ContentAlignment.MiddleCenter);
-            AddLabel("Text", foreLeft, 18, width, ContentAlignment.MiddleCenter);
-            int top = 42;
+            const int backLeft = 192, foreLeft = 286, width = 84;
+            AddLabel("Background", backLeft, 6, width, ContentAlignment.MiddleCenter);
+            AddLabel("Text", foreLeft, 6, width, ContentAlignment.MiddleCenter);
+            int top = 32;
             foreach ((string text, ThemeColor? back, ThemeColor? fore) in rows)
             {
-                AddLabel(text, 6, top, 130, ContentAlignment.MiddleLeft);
+                AddLabel(text, -2, top, 180, ContentAlignment.MiddleLeft);
                 AddColorButton(back, text + ": background", backLeft, top, width);
                 AddColorButton(fore, text + ": text", foreLeft, top, width);
                 top += 28;
@@ -192,6 +265,7 @@ namespace Crypto_Notepad
             settingsTabControl.Appearance = TabAppearance.FlatButtons;
             settingsTabControl.ItemSize = new Size(0, 1);
             settingsTabControl.SizeMode = TabSizeMode.Fixed;
+            FitPages();
             settingsNavigation.SelectedIndex = 0;
             TopMost = settings.alwaysOnTop;
             settingsTabControl.TabStop = false;
@@ -206,6 +280,18 @@ namespace Crypto_Notepad
             {
                 isSaving = true;
                 BeginInvoke(new Action(SaveSettings));
+            }
+        }
+
+        private void ResetLinkLabel_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            using (new CenterWinDialog(this))
+            {
+                if (MsgBox.Show(this, "Reset all settings of this window to the default values?\n\nYour own themes and the list of recent files are kept.",
+                    PublicVar.appName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                {
+                    ResetSettings();
+                }
             }
         }
 
@@ -481,6 +567,7 @@ namespace Crypto_Notepad
             {
                 settings.iconSet = iconSet;
                 (Owner as MainForm).UpdateIcons();
+                ShowIcons();
             }
         }
 

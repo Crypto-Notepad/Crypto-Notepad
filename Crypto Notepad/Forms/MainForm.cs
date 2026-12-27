@@ -1035,14 +1035,6 @@ namespace Crypto_Notepad
         private void LoadSettings()
         {
             richTextBox.RightToLeft = settings.editorRightToLeft ? RightToLeft.Yes : RightToLeft.No;
-            if (settings.insertKey == "Disable")
-            {
-                insertMainMenu.ShortcutKeys = Keys.Insert;
-            }
-            else
-            {
-                insertMainMenu.ShortcutKeys = Keys.None;
-            }
             if (settings.windowLocation.ToString() != "{X=0,Y=0}")
             {
                 Location = settings.windowLocation;
@@ -1053,39 +1045,12 @@ namespace Crypto_Notepad
             }
 
             Size = HighDpi.Scale(settings.windowSize, HighDpi.StandardDpi, DeviceDpi);
-            if (settings.toolbarBorder)
-            {
-                toolbarPanel.BorderStyle = BorderStyle.FixedSingle;
-            }
-            else
-            {
-                toolbarPanel.BorderStyle = BorderStyle.None;
-            }
             TopMost = settings.alwaysOnTop;
             alwaysOnTopMainMenu.Checked = settings.alwaysOnTop;
-            if (settings.closeToTray | settings.minimizeToTray | settings.trayMenu)
-            {
-                trayIcon.Visible = true;
-            }
-            richTextBoxPanel.BorderStyle = (BorderStyle)Enum.Parse(typeof(BorderStyle), settings.editorBorder);
             wordWrapMainMenu.Checked = settings.editorWrap;
-            toolbarPanel.Visible = settings.toolbarVisible;
-            closeToolbarButton.Visible = settings.toolbarCloseButton;
-            mainMenu.Visible = settings.mainMenuVisible;
             rightToLeftMainMenu.Checked = rightToLeftContextMenu.Checked = settings.editorRightToLeft;
-            statusPanel.Visible = settings.statusPanelVisible;
-            statusPanelLengthLabel.Visible = settings.statusPanelLength;
-            statusPanelLinesLabel.Visible = settings.statusPanelLines;
-            statusPanelModifiedLabel.Visible = settings.statusPanelModified;
-            statusPanelSizeLabel.Visible = settings.statusPanelSize;
-            statusPanelReadonlyLabel.Visible = settings.statusPanelReadonly;
-            statusPanelWordwrapLabel.Visible = settings.statusPanelWordWrap;
-            statusPanelPasteboardLabel.Visible = settings.statusPanelPasteboard;
             richTextBox.WordWrap = settings.editorWrap;
-            UpdateEditorFont();
-            int.TryParse(settings.editorTabWidth, out int tabWidth);
-            richTextBox.TabWidth = tabWidth;
-            searchPanel.CellBorderStyle = (TableLayoutPanelCellBorderStyle)Enum.Parse(typeof(TableLayoutPanelCellBorderStyle), settings.searchPanelBorder);
+            ApplySettings();
 
             RegistryKey explorerAssociate = Registry.CurrentUser.OpenSubKey(@"Software\Classes\.cnp\", true);
             if (settings.explorerAssociate && explorerAssociate == null)
@@ -1104,6 +1069,40 @@ namespace Crypto_Notepad
             {
                 Methods.SendToShortcut();
             }
+        }
+
+        /// <summary>
+        /// Applies everything that can be changed in the settings window, except the theme
+        /// </summary>
+        protected internal void ApplySettings()
+        {
+            insertMainMenu.ShortcutKeys = settings.insertKey == "Disable" ? Keys.Insert : Keys.None;
+            if (settings.toolbarBorder)
+            {
+                toolbarPanel.BorderStyle = BorderStyle.FixedSingle;
+            }
+            else
+            {
+                toolbarPanel.BorderStyle = BorderStyle.None;
+            }
+            trayIcon.Visible = settings.closeToTray || settings.minimizeToTray || settings.trayMenu;
+            richTextBoxPanel.BorderStyle = (BorderStyle)Enum.Parse(typeof(BorderStyle), settings.editorBorder);
+            toolbarPanel.Visible = settings.toolbarVisible;
+            closeToolbarButton.Visible = settings.toolbarCloseButton;
+            mainMenu.Visible = settings.mainMenuVisible;
+            statusPanel.Visible = settings.statusPanelVisible;
+            statusPanelLengthLabel.Visible = settings.statusPanelLength;
+            statusPanelLinesLabel.Visible = settings.statusPanelLines;
+            statusPanelModifiedLabel.Visible = settings.statusPanelModified;
+            statusPanelSizeLabel.Visible = settings.statusPanelSize;
+            statusPanelReadonlyLabel.Visible = settings.statusPanelReadonly;
+            statusPanelWordwrapLabel.Visible = settings.statusPanelWordWrap;
+            statusPanelPasteboardLabel.Visible = settings.statusPanelPasteboard;
+            UpdateEditorFont();
+            int.TryParse(settings.editorTabWidth, out int tabWidth);
+            richTextBox.TabWidth = tabWidth;
+            searchPanel.CellBorderStyle = (TableLayoutPanelCellBorderStyle)Enum.Parse(typeof(TableLayoutPanelCellBorderStyle), settings.searchPanelBorder);
+            ShortcutKeys(settings.shortcutKeys);
         }
 
         private Dictionary<ToolStripItem, AppIcon> GetMenuIcons()
@@ -1683,7 +1682,6 @@ namespace Crypto_Notepad
             Visible = false;
             LoadSettings();
             _ = AppUpdate.DeletePreviousVersion(Application.ExecutablePath);
-            ShortcutKeys(settings.shortcutKeys);
             statusPanelReadonlyLabel.Text = "Read-Only: " + readOnlyMainMenu.Checked.ToString();
             statusPanelWordwrapLabel.Text = "Word Wrap: " + wordWrapMainMenu.Checked.ToString();
             statusPanelPasteboardLabel.Text = "Paste Board: " + pasteBoardMainMenu.Checked.ToString();

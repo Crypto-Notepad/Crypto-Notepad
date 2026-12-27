@@ -33,27 +33,27 @@
             this.colorDialog = new System.Windows.Forms.ColorDialog();
             this.settingsTabControl = new System.Windows.Forms.TabControl();
             this.generalTabPage = new System.Windows.Forms.TabPage();
-            this.autoLockGroupBox = new System.Windows.Forms.GroupBox();
+            this.autoLockGroupBox = new Crypto_Notepad.HeadingGroupBox();
             this.autoLockMinutesLabel = new System.Windows.Forms.Label();
             this.autoLockOnMinimizeCheckBox = new System.Windows.Forms.CheckBox();
             this.lockTimeoutTextBox = new Crypto_Notepad.PrivateTextBox();
             this.lockTimeoutLabel = new System.Windows.Forms.Label();
-            this.integrationGroupBox = new System.Windows.Forms.GroupBox();
+            this.integrationGroupBox = new Crypto_Notepad.HeadingGroupBox();
             this.integrateCheckBox = new System.Windows.Forms.CheckBox();
             this.associateCheckBox = new System.Windows.Forms.CheckBox();
             this.sendToCheckBox = new System.Windows.Forms.CheckBox();
             this.openFromAppFolderCheckBox = new System.Windows.Forms.CheckBox();
             this.openLastFileCheckBox = new System.Windows.Forms.CheckBox();
             this.hideFromScreenshotsCheckBox = new System.Windows.Forms.CheckBox();
-            this.trayGroupBox = new System.Windows.Forms.GroupBox();
-            this.filesGroupBox = new System.Windows.Forms.GroupBox();
-            this.clipboardGroupBox = new System.Windows.Forms.GroupBox();
-            this.editorAppearanceGroupBox = new System.Windows.Forms.GroupBox();
-            this.editorBehaviorGroupBox = new System.Windows.Forms.GroupBox();
-            this.keyFileGroupBox = new System.Windows.Forms.GroupBox();
-            this.oldFilesGroupBox = new System.Windows.Forms.GroupBox();
-            this.privacyGroupBox = new System.Windows.Forms.GroupBox();
-            this.startupGroupBox = new System.Windows.Forms.GroupBox();
+            this.trayGroupBox = new Crypto_Notepad.HeadingGroupBox();
+            this.filesGroupBox = new Crypto_Notepad.HeadingGroupBox();
+            this.clipboardGroupBox = new Crypto_Notepad.HeadingGroupBox();
+            this.editorAppearanceGroupBox = new Crypto_Notepad.HeadingGroupBox();
+            this.editorBehaviorGroupBox = new Crypto_Notepad.HeadingGroupBox();
+            this.keyFileGroupBox = new Crypto_Notepad.HeadingGroupBox();
+            this.oldFilesGroupBox = new Crypto_Notepad.HeadingGroupBox();
+            this.privacyGroupBox = new Crypto_Notepad.HeadingGroupBox();
+            this.startupGroupBox = new Crypto_Notepad.HeadingGroupBox();
             this.trayMenuCheckBox = new System.Windows.Forms.CheckBox();
             this.openTxtUnencryptedCheckBox = new System.Windows.Forms.CheckBox();
             this.saveUnencryptedCheckBox = new System.Windows.Forms.CheckBox();
@@ -64,8 +64,7 @@
             this.minimizeToTrayCheckBox = new System.Windows.Forms.CheckBox();
             this.themesTabPage = new System.Windows.Forms.TabPage();
             this.interfaceTabPage = new System.Windows.Forms.TabPage();
-            this.statusPanelGroupBox = new System.Windows.Forms.GroupBox();
-            this.statusPanelLabelsGroupBox = new System.Windows.Forms.GroupBox();
+            this.statusPanelGroupBox = new Crypto_Notepad.HeadingGroupBox();
             this.statusPanelPasteboardCheckBox = new System.Windows.Forms.CheckBox();
             this.statusPanelClipboardCheckBox = new System.Windows.Forms.CheckBox();
             this.statusPanelWordwrapCheckBox = new System.Windows.Forms.CheckBox();
@@ -75,22 +74,25 @@
             this.statusPanelModifiedCheckBox = new System.Windows.Forms.CheckBox();
             this.statusPanelLengthCheckBox = new System.Windows.Forms.CheckBox();
             this.statusPanelVisibleCheckBox = new System.Windows.Forms.CheckBox();
-            this.searchPanelGroupBox = new System.Windows.Forms.GroupBox();
-            this.themeGroupBox = new System.Windows.Forms.GroupBox();
+            this.searchPanelGroupBox = new Crypto_Notepad.HeadingGroupBox();
+            this.themeGroupBox = new Crypto_Notepad.HeadingGroupBox();
             this.themeComboBox = new Crypto_Notepad.ThemeComboBox();
-            this.iconsGroupBox = new System.Windows.Forms.GroupBox();
+            this.iconsGroupBox = new Crypto_Notepad.HeadingGroupBox();
             this.iconSetComboBox = new Crypto_Notepad.ThemeComboBox();
+            this.iconsPictureBox = new System.Windows.Forms.PictureBox();
+            this.statusPanelLabelsLabel = new System.Windows.Forms.Label();
+            this.resetLinkLabel = new System.Windows.Forms.LinkLabel();
             this.newThemeButton = new System.Windows.Forms.Button();
             this.renameThemeButton = new System.Windows.Forms.Button();
             this.deleteThemeButton = new System.Windows.Forms.Button();
-            this.themeColorsGroupBox = new System.Windows.Forms.GroupBox();
+            this.themeColorsGroupBox = new Crypto_Notepad.HeadingGroupBox();
             this.searchBorderComboBox = new Crypto_Notepad.ThemeComboBox();
             this.searchBorderLabel = new System.Windows.Forms.Label();
-            this.toolbarGroupBox = new System.Windows.Forms.GroupBox();
+            this.toolbarGroupBox = new Crypto_Notepad.HeadingGroupBox();
             this.toolbarCloseButtonCheckBox = new System.Windows.Forms.CheckBox();
             this.toolbarBorderCheckBox = new System.Windows.Forms.CheckBox();
             this.toolbarVisibleCheckBox = new System.Windows.Forms.CheckBox();
-            this.mainMenuGroupBox = new System.Windows.Forms.GroupBox();
+            this.mainMenuGroupBox = new Crypto_Notepad.HeadingGroupBox();
             this.shortcutKeysCheckBox = new System.Windows.Forms.CheckBox();
             this.mainMenuCheckBox = new System.Windows.Forms.CheckBox();
             this.menuIconsCheckBox = new System.Windows.Forms.CheckBox();
@@ -120,7 +122,7 @@
             this.keySizeLabel = new System.Windows.Forms.Label();
             this.hashAlgorithmLabel = new System.Windows.Forms.Label();
             this.keySizeComboBox = new Crypto_Notepad.ThemeComboBox();
-            this.settingsNavigation = new System.Windows.Forms.ListBox();
+            this.settingsNavigation = new Crypto_Notepad.NavigationListBox();
             this.autoSaveLabel = new System.Windows.Forms.Label();
             this.fontDialog = new System.Windows.Forms.FontDialog();
             this.settingsToolTip = new Crypto_Notepad.ThemeToolTip(this.components);
@@ -140,7 +142,6 @@
             this.interfaceTabPage.SuspendLayout();
             this.themesTabPage.SuspendLayout();
             this.statusPanelGroupBox.SuspendLayout();
-            this.statusPanelLabelsGroupBox.SuspendLayout();
             this.searchPanelGroupBox.SuspendLayout();
             this.themeGroupBox.SuspendLayout();
             this.iconsGroupBox.SuspendLayout();
@@ -165,11 +166,11 @@
             this.settingsTabControl.Controls.Add(this.securityTabPage);
             this.settingsTabControl.Controls.Add(this.encryptionTabPage);
             this.settingsTabControl.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.settingsTabControl.Location = new System.Drawing.Point(109, -2);
+            this.settingsTabControl.Location = new System.Drawing.Point(146, -5);
             this.settingsTabControl.Multiline = true;
             this.settingsTabControl.Name = "settingsTabControl";
             this.settingsTabControl.SelectedIndex = 0;
-            this.settingsTabControl.Size = new System.Drawing.Size(334, 419);
+            this.settingsTabControl.Size = new System.Drawing.Size(418, 460);
             this.settingsTabControl.TabIndex = 1;
             this.settingsTabControl.SelectedIndexChanged += new System.EventHandler(this.SettingsTabControl_SelectedIndexChanged);
             // 
@@ -180,10 +181,9 @@
             this.generalTabPage.Controls.Add(this.trayGroupBox);
             this.generalTabPage.Controls.Add(this.startupGroupBox);
             this.generalTabPage.BackColor = System.Drawing.SystemColors.Window;
-            this.generalTabPage.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.generalTabPage.Location = new System.Drawing.Point(4, 24);
             this.generalTabPage.Name = "generalTabPage";
-            this.generalTabPage.Padding = new System.Windows.Forms.Padding(6, 6, 6, 3);
+            this.generalTabPage.Padding = new System.Windows.Forms.Padding(20, 4, 20, 0);
             this.generalTabPage.Size = new System.Drawing.Size(326, 341);
             this.generalTabPage.TabIndex = 0;
             this.generalTabPage.Text = "gen";
@@ -197,7 +197,7 @@
             this.autoLockGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.autoLockGroupBox.Location = new System.Drawing.Point(6, 6);
             this.autoLockGroupBox.Name = "autoLockGroupBox";
-            this.autoLockGroupBox.Size = new System.Drawing.Size(312, 78);
+            this.autoLockGroupBox.Size = new System.Drawing.Size(370, 92);
             this.autoLockGroupBox.TabIndex = 0;
             this.autoLockGroupBox.TabStop = false;
             this.autoLockGroupBox.Text = "Auto lock";
@@ -205,7 +205,7 @@
             // autoLockMinutesLabel
             // 
             this.autoLockMinutesLabel.AutoSize = true;
-            this.autoLockMinutesLabel.Location = new System.Drawing.Point(121, 48);
+            this.autoLockMinutesLabel.Location = new System.Drawing.Point(116, 64);
             this.autoLockMinutesLabel.Name = "autoLockMinutesLabel";
             this.autoLockMinutesLabel.Size = new System.Drawing.Size(119, 15);
             this.autoLockMinutesLabel.TabIndex = 3;
@@ -214,7 +214,7 @@
             // autoLockOnMinimizeCheckBox
             // 
             this.autoLockOnMinimizeCheckBox.AutoSize = true;
-            this.autoLockOnMinimizeCheckBox.Location = new System.Drawing.Point(6, 22);
+            this.autoLockOnMinimizeCheckBox.Location = new System.Drawing.Point(0, 34);
             this.autoLockOnMinimizeCheckBox.Name = "autoLockOnMinimizeCheckBox";
             this.autoLockOnMinimizeCheckBox.Size = new System.Drawing.Size(146, 19);
             this.autoLockOnMinimizeCheckBox.TabIndex = 0;
@@ -225,7 +225,7 @@
             // lockTimeoutTextBox
             // 
             this.lockTimeoutTextBox.Hint = "Off";
-            this.lockTimeoutTextBox.Location = new System.Drawing.Point(71, 45);
+            this.lockTimeoutTextBox.Location = new System.Drawing.Point(66, 61);
             this.lockTimeoutTextBox.MaxLength = 4;
             this.lockTimeoutTextBox.Name = "lockTimeoutTextBox";
             this.lockTimeoutTextBox.Size = new System.Drawing.Size(44, 23);
@@ -236,7 +236,7 @@
             // lockTimeoutLabel
             // 
             this.lockTimeoutLabel.AutoSize = true;
-            this.lockTimeoutLabel.Location = new System.Drawing.Point(3, 48);
+            this.lockTimeoutLabel.Location = new System.Drawing.Point(-2, 64);
             this.lockTimeoutLabel.Name = "lockTimeoutLabel";
             this.lockTimeoutLabel.Size = new System.Drawing.Size(62, 15);
             this.lockTimeoutLabel.TabIndex = 1;
@@ -250,7 +250,7 @@
             this.integrationGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.integrationGroupBox.Location = new System.Drawing.Point(6, 303);
             this.integrationGroupBox.Name = "integrationGroupBox";
-            this.integrationGroupBox.Size = new System.Drawing.Size(312, 99);
+            this.integrationGroupBox.Size = new System.Drawing.Size(370, 108);
             this.integrationGroupBox.TabIndex = 3;
             this.integrationGroupBox.TabStop = false;
             this.integrationGroupBox.Text = "Integration";
@@ -258,7 +258,7 @@
             // integrateCheckBox
             // 
             this.integrateCheckBox.AutoSize = true;
-            this.integrateCheckBox.Location = new System.Drawing.Point(6, 22);
+            this.integrateCheckBox.Location = new System.Drawing.Point(0, 34);
             this.integrateCheckBox.Name = "integrateCheckBox";
             this.integrateCheckBox.Size = new System.Drawing.Size(226, 19);
             this.integrateCheckBox.TabIndex = 0;
@@ -269,7 +269,7 @@
             // associateCheckBox
             // 
             this.associateCheckBox.AutoSize = true;
-            this.associateCheckBox.Location = new System.Drawing.Point(6, 47);
+            this.associateCheckBox.Location = new System.Drawing.Point(0, 59);
             this.associateCheckBox.Name = "associateCheckBox";
             this.associateCheckBox.Size = new System.Drawing.Size(219, 19);
             this.associateCheckBox.TabIndex = 1;
@@ -280,7 +280,7 @@
             // sendToCheckBox
             // 
             this.sendToCheckBox.AutoSize = true;
-            this.sendToCheckBox.Location = new System.Drawing.Point(6, 72);
+            this.sendToCheckBox.Location = new System.Drawing.Point(0, 84);
             this.sendToCheckBox.Name = "sendToCheckBox";
             this.sendToCheckBox.Size = new System.Drawing.Size(205, 19);
             this.sendToCheckBox.TabIndex = 2;
@@ -296,7 +296,7 @@
             this.startupGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.startupGroupBox.Location = new System.Drawing.Point(6, 6);
             this.startupGroupBox.Name = "startupGroupBox";
-            this.startupGroupBox.Size = new System.Drawing.Size(312, 99);
+            this.startupGroupBox.Size = new System.Drawing.Size(370, 108);
             this.startupGroupBox.TabIndex = 0;
             this.startupGroupBox.TabStop = false;
             this.startupGroupBox.Text = "Startup";
@@ -309,7 +309,7 @@
             this.trayGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.trayGroupBox.Location = new System.Drawing.Point(6, 105);
             this.trayGroupBox.Name = "trayGroupBox";
-            this.trayGroupBox.Size = new System.Drawing.Size(312, 99);
+            this.trayGroupBox.Size = new System.Drawing.Size(370, 108);
             this.trayGroupBox.TabIndex = 1;
             this.trayGroupBox.TabStop = false;
             this.trayGroupBox.Text = "Tray";
@@ -322,7 +322,7 @@
             this.filesGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.filesGroupBox.Location = new System.Drawing.Point(6, 204);
             this.filesGroupBox.Name = "filesGroupBox";
-            this.filesGroupBox.Size = new System.Drawing.Size(312, 99);
+            this.filesGroupBox.Size = new System.Drawing.Size(370, 108);
             this.filesGroupBox.TabIndex = 2;
             this.filesGroupBox.TabStop = false;
             this.filesGroupBox.Text = "Files";
@@ -330,7 +330,7 @@
             // openFromAppFolderCheckBox
             // 
             this.openFromAppFolderCheckBox.AutoSize = true;
-            this.openFromAppFolderCheckBox.Location = new System.Drawing.Point(6, 72);
+            this.openFromAppFolderCheckBox.Location = new System.Drawing.Point(0, 84);
             this.openFromAppFolderCheckBox.Name = "openFromAppFolderCheckBox";
             this.openFromAppFolderCheckBox.Size = new System.Drawing.Size(270, 19);
             this.openFromAppFolderCheckBox.TabIndex = 2;
@@ -341,7 +341,7 @@
             // openLastFileCheckBox
             // 
             this.openLastFileCheckBox.AutoSize = true;
-            this.openLastFileCheckBox.Location = new System.Drawing.Point(6, 47);
+            this.openLastFileCheckBox.Location = new System.Drawing.Point(0, 59);
             this.openLastFileCheckBox.Name = "openLastFileCheckBox";
             this.openLastFileCheckBox.Size = new System.Drawing.Size(180, 19);
             this.openLastFileCheckBox.TabIndex = 1;
@@ -352,7 +352,7 @@
             // hideFromScreenshotsCheckBox
             // 
             this.hideFromScreenshotsCheckBox.AutoSize = true;
-            this.hideFromScreenshotsCheckBox.Location = new System.Drawing.Point(6, 22);
+            this.hideFromScreenshotsCheckBox.Location = new System.Drawing.Point(0, 34);
             this.hideFromScreenshotsCheckBox.Name = "hideFromScreenshotsCheckBox";
             this.hideFromScreenshotsCheckBox.Size = new System.Drawing.Size(200, 19);
             this.hideFromScreenshotsCheckBox.TabIndex = 0;
@@ -364,7 +364,7 @@
             // trayMenuCheckBox
             // 
             this.trayMenuCheckBox.AutoSize = true;
-            this.trayMenuCheckBox.Location = new System.Drawing.Point(6, 22);
+            this.trayMenuCheckBox.Location = new System.Drawing.Point(0, 34);
             this.trayMenuCheckBox.Name = "trayMenuCheckBox";
             this.trayMenuCheckBox.Size = new System.Drawing.Size(81, 19);
             this.trayMenuCheckBox.TabIndex = 0;
@@ -375,7 +375,7 @@
             // openTxtUnencryptedCheckBox
             // 
             this.openTxtUnencryptedCheckBox.AutoSize = true;
-            this.openTxtUnencryptedCheckBox.Location = new System.Drawing.Point(6, 22);
+            this.openTxtUnencryptedCheckBox.Location = new System.Drawing.Point(0, 34);
             this.openTxtUnencryptedCheckBox.Name = "openTxtUnencryptedCheckBox";
             this.openTxtUnencryptedCheckBox.Size = new System.Drawing.Size(254, 19);
             this.openTxtUnencryptedCheckBox.TabIndex = 0;
@@ -386,7 +386,7 @@
             // saveUnencryptedCheckBox
             // 
             this.saveUnencryptedCheckBox.AutoSize = true;
-            this.saveUnencryptedCheckBox.Location = new System.Drawing.Point(6, 47);
+            this.saveUnencryptedCheckBox.Location = new System.Drawing.Point(0, 59);
             this.saveUnencryptedCheckBox.Name = "saveUnencryptedCheckBox";
             this.saveUnencryptedCheckBox.Size = new System.Drawing.Size(270, 19);
             this.saveUnencryptedCheckBox.TabIndex = 1;
@@ -397,7 +397,7 @@
             // clearClipboardCheckBox
             // 
             this.clearClipboardCheckBox.AutoSize = true;
-            this.clearClipboardCheckBox.Location = new System.Drawing.Point(6, 22);
+            this.clearClipboardCheckBox.Location = new System.Drawing.Point(0, 34);
             this.clearClipboardCheckBox.Name = "clearClipboardCheckBox";
             this.clearClipboardCheckBox.Size = new System.Drawing.Size(168, 19);
             this.clearClipboardCheckBox.TabIndex = 0;
@@ -408,7 +408,7 @@
             // autoCheckUpdatesCheckBox
             // 
             this.autoCheckUpdatesCheckBox.AutoSize = true;
-            this.autoCheckUpdatesCheckBox.Location = new System.Drawing.Point(6, 22);
+            this.autoCheckUpdatesCheckBox.Location = new System.Drawing.Point(0, 34);
             this.autoCheckUpdatesCheckBox.Name = "autoCheckUpdatesCheckBox";
             this.autoCheckUpdatesCheckBox.Size = new System.Drawing.Size(184, 19);
             this.autoCheckUpdatesCheckBox.TabIndex = 0;
@@ -419,7 +419,7 @@
             // singleInstanceCheckBox
             // 
             this.singleInstanceCheckBox.AutoSize = true;
-            this.singleInstanceCheckBox.Location = new System.Drawing.Point(6, 72);
+            this.singleInstanceCheckBox.Location = new System.Drawing.Point(0, 84);
             this.singleInstanceCheckBox.Name = "singleInstanceCheckBox";
             this.singleInstanceCheckBox.Size = new System.Drawing.Size(105, 19);
             this.singleInstanceCheckBox.TabIndex = 2;
@@ -430,7 +430,7 @@
             // closeToTrayCheckBox
             // 
             this.closeToTrayCheckBox.AutoSize = true;
-            this.closeToTrayCheckBox.Location = new System.Drawing.Point(6, 72);
+            this.closeToTrayCheckBox.Location = new System.Drawing.Point(0, 84);
             this.closeToTrayCheckBox.Name = "closeToTrayCheckBox";
             this.closeToTrayCheckBox.Size = new System.Drawing.Size(92, 19);
             this.closeToTrayCheckBox.TabIndex = 2;
@@ -441,7 +441,7 @@
             // minimizeToTrayCheckBox
             // 
             this.minimizeToTrayCheckBox.AutoSize = true;
-            this.minimizeToTrayCheckBox.Location = new System.Drawing.Point(6, 47);
+            this.minimizeToTrayCheckBox.Location = new System.Drawing.Point(0, 59);
             this.minimizeToTrayCheckBox.Name = "minimizeToTrayCheckBox";
             this.minimizeToTrayCheckBox.Size = new System.Drawing.Size(112, 19);
             this.minimizeToTrayCheckBox.TabIndex = 1;
@@ -452,15 +452,13 @@
             // interfaceTabPage
             // 
             this.interfaceTabPage.BackColor = System.Drawing.SystemColors.Window;
-            this.interfaceTabPage.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.interfaceTabPage.Controls.Add(this.statusPanelLabelsGroupBox);
             this.interfaceTabPage.Controls.Add(this.statusPanelGroupBox);
             this.interfaceTabPage.Controls.Add(this.searchPanelGroupBox);
             this.interfaceTabPage.Controls.Add(this.toolbarGroupBox);
             this.interfaceTabPage.Controls.Add(this.mainMenuGroupBox);
             this.interfaceTabPage.Location = new System.Drawing.Point(4, 24);
             this.interfaceTabPage.Name = "interfaceTabPage";
-            this.interfaceTabPage.Padding = new System.Windows.Forms.Padding(6, 6, 6, 3);
+            this.interfaceTabPage.Padding = new System.Windows.Forms.Padding(20, 4, 20, 0);
             this.interfaceTabPage.Size = new System.Drawing.Size(326, 341);
             this.interfaceTabPage.TabIndex = 1;
             this.interfaceTabPage.Text = "intf";
@@ -468,13 +466,12 @@
             // themesTabPage
             // 
             this.themesTabPage.BackColor = System.Drawing.SystemColors.Window;
-            this.themesTabPage.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.themesTabPage.Controls.Add(this.iconsGroupBox);
             this.themesTabPage.Controls.Add(this.themeColorsGroupBox);
+            this.themesTabPage.Controls.Add(this.iconsGroupBox);
             this.themesTabPage.Controls.Add(this.themeGroupBox);
             this.themesTabPage.Location = new System.Drawing.Point(4, 24);
             this.themesTabPage.Name = "themesTabPage";
-            this.themesTabPage.Padding = new System.Windows.Forms.Padding(6, 6, 6, 3);
+            this.themesTabPage.Padding = new System.Windows.Forms.Padding(20, 4, 20, 0);
             this.themesTabPage.Size = new System.Drawing.Size(326, 341);
             this.themesTabPage.TabIndex = 2;
             this.themesTabPage.Text = "stat";
@@ -482,39 +479,30 @@
             // statusPanelGroupBox
             // 
             this.statusPanelGroupBox.Controls.Add(this.statusPanelVisibleCheckBox);
+            this.statusPanelGroupBox.Controls.Add(this.statusPanelLabelsLabel);
+            this.statusPanelGroupBox.Controls.Add(this.statusPanelPasteboardCheckBox);
+            this.statusPanelGroupBox.Controls.Add(this.statusPanelClipboardCheckBox);
+            this.statusPanelGroupBox.Controls.Add(this.statusPanelWordwrapCheckBox);
+            this.statusPanelGroupBox.Controls.Add(this.statusPanelReadonlyCheckBox);
+            this.statusPanelGroupBox.Controls.Add(this.statusPanelSizeCheckBox);
+            this.statusPanelGroupBox.Controls.Add(this.statusPanelLinesCheckBox);
+            this.statusPanelGroupBox.Controls.Add(this.statusPanelModifiedCheckBox);
+            this.statusPanelGroupBox.Controls.Add(this.statusPanelLengthCheckBox);
             this.statusPanelGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.statusPanelGroupBox.Location = new System.Drawing.Point(6, 164);
             this.statusPanelGroupBox.Name = "statusPanelGroupBox";
-            this.statusPanelGroupBox.Size = new System.Drawing.Size(312, 52);
+            this.statusPanelGroupBox.Size = new System.Drawing.Size(370, 190);
             this.statusPanelGroupBox.TabIndex = 3;
             this.statusPanelGroupBox.TabStop = false;
-            this.statusPanelGroupBox.Text = "Status Panel";
-            // 
-            // statusPanelLabelsGroupBox
-            // 
-            this.statusPanelLabelsGroupBox.Controls.Add(this.statusPanelPasteboardCheckBox);
-            this.statusPanelLabelsGroupBox.Controls.Add(this.statusPanelClipboardCheckBox);
-            this.statusPanelLabelsGroupBox.Controls.Add(this.statusPanelWordwrapCheckBox);
-            this.statusPanelLabelsGroupBox.Controls.Add(this.statusPanelReadonlyCheckBox);
-            this.statusPanelLabelsGroupBox.Controls.Add(this.statusPanelSizeCheckBox);
-            this.statusPanelLabelsGroupBox.Controls.Add(this.statusPanelLinesCheckBox);
-            this.statusPanelLabelsGroupBox.Controls.Add(this.statusPanelModifiedCheckBox);
-            this.statusPanelLabelsGroupBox.Controls.Add(this.statusPanelLengthCheckBox);
-            this.statusPanelLabelsGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
-            this.statusPanelLabelsGroupBox.Location = new System.Drawing.Point(6, 216);
-            this.statusPanelLabelsGroupBox.Name = "statusPanelLabelsGroupBox";
-            this.statusPanelLabelsGroupBox.Size = new System.Drawing.Size(312, 124);
-            this.statusPanelLabelsGroupBox.TabIndex = 4;
-            this.statusPanelLabelsGroupBox.TabStop = false;
-            this.statusPanelLabelsGroupBox.Text = "Status Panel Labels";
+            this.statusPanelGroupBox.Text = "Status bar";
             // 
             // statusPanelPasteboardCheckBox
             // 
             this.statusPanelPasteboardCheckBox.AutoSize = true;
-            this.statusPanelPasteboardCheckBox.Location = new System.Drawing.Point(159, 72);
+            this.statusPanelPasteboardCheckBox.Location = new System.Drawing.Point(190, 136);
             this.statusPanelPasteboardCheckBox.Name = "statusPanelPasteboardCheckBox";
             this.statusPanelPasteboardCheckBox.Size = new System.Drawing.Size(88, 19);
-            this.statusPanelPasteboardCheckBox.TabIndex = 6;
+            this.statusPanelPasteboardCheckBox.TabIndex = 8;
             this.statusPanelPasteboardCheckBox.Text = "Paste Board";
             this.statusPanelPasteboardCheckBox.UseVisualStyleBackColor = true;
             this.statusPanelPasteboardCheckBox.Click += new System.EventHandler(this.StatusPanelPasteboardCheckBox_Click);
@@ -522,10 +510,10 @@
             // statusPanelClipboardCheckBox
             // 
             this.statusPanelClipboardCheckBox.AutoSize = true;
-            this.statusPanelClipboardCheckBox.Location = new System.Drawing.Point(159, 97);
+            this.statusPanelClipboardCheckBox.Location = new System.Drawing.Point(190, 161);
             this.statusPanelClipboardCheckBox.Name = "statusPanelClipboardCheckBox";
             this.statusPanelClipboardCheckBox.Size = new System.Drawing.Size(78, 19);
-            this.statusPanelClipboardCheckBox.TabIndex = 7;
+            this.statusPanelClipboardCheckBox.TabIndex = 9;
             this.statusPanelClipboardCheckBox.Text = "Clipboard";
             this.statusPanelClipboardCheckBox.UseVisualStyleBackColor = true;
             this.statusPanelClipboardCheckBox.Click += new System.EventHandler(this.StatusPanelClipboardCheckBox_Click);
@@ -533,10 +521,10 @@
             // statusPanelWordwrapCheckBox
             // 
             this.statusPanelWordwrapCheckBox.AutoSize = true;
-            this.statusPanelWordwrapCheckBox.Location = new System.Drawing.Point(159, 47);
+            this.statusPanelWordwrapCheckBox.Location = new System.Drawing.Point(190, 111);
             this.statusPanelWordwrapCheckBox.Name = "statusPanelWordwrapCheckBox";
             this.statusPanelWordwrapCheckBox.Size = new System.Drawing.Size(86, 19);
-            this.statusPanelWordwrapCheckBox.TabIndex = 5;
+            this.statusPanelWordwrapCheckBox.TabIndex = 7;
             this.statusPanelWordwrapCheckBox.Text = "Word Wrap";
             this.statusPanelWordwrapCheckBox.UseVisualStyleBackColor = true;
             this.statusPanelWordwrapCheckBox.Click += new System.EventHandler(this.StatusPanelWordwrapCheckBox_Click);
@@ -544,10 +532,10 @@
             // statusPanelReadonlyCheckBox
             // 
             this.statusPanelReadonlyCheckBox.AutoSize = true;
-            this.statusPanelReadonlyCheckBox.Location = new System.Drawing.Point(159, 22);
+            this.statusPanelReadonlyCheckBox.Location = new System.Drawing.Point(190, 86);
             this.statusPanelReadonlyCheckBox.Name = "statusPanelReadonlyCheckBox";
             this.statusPanelReadonlyCheckBox.Size = new System.Drawing.Size(75, 19);
-            this.statusPanelReadonlyCheckBox.TabIndex = 4;
+            this.statusPanelReadonlyCheckBox.TabIndex = 6;
             this.statusPanelReadonlyCheckBox.Text = "Read-Only";
             this.statusPanelReadonlyCheckBox.UseVisualStyleBackColor = true;
             this.statusPanelReadonlyCheckBox.Click += new System.EventHandler(this.StatusPanelReadonlyCheckBox_Click);
@@ -555,10 +543,10 @@
             // statusPanelSizeCheckBox
             // 
             this.statusPanelSizeCheckBox.AutoSize = true;
-            this.statusPanelSizeCheckBox.Location = new System.Drawing.Point(6, 97);
+            this.statusPanelSizeCheckBox.Location = new System.Drawing.Point(0, 161);
             this.statusPanelSizeCheckBox.Name = "statusPanelSizeCheckBox";
             this.statusPanelSizeCheckBox.Size = new System.Drawing.Size(46, 19);
-            this.statusPanelSizeCheckBox.TabIndex = 3;
+            this.statusPanelSizeCheckBox.TabIndex = 5;
             this.statusPanelSizeCheckBox.Text = "Size";
             this.statusPanelSizeCheckBox.UseVisualStyleBackColor = true;
             this.statusPanelSizeCheckBox.Click += new System.EventHandler(this.StatusPanelSizeCheckBox_Click);
@@ -566,10 +554,10 @@
             // statusPanelLinesCheckBox
             // 
             this.statusPanelLinesCheckBox.AutoSize = true;
-            this.statusPanelLinesCheckBox.Location = new System.Drawing.Point(6, 47);
+            this.statusPanelLinesCheckBox.Location = new System.Drawing.Point(0, 111);
             this.statusPanelLinesCheckBox.Name = "statusPanelLinesCheckBox";
             this.statusPanelLinesCheckBox.Size = new System.Drawing.Size(53, 19);
-            this.statusPanelLinesCheckBox.TabIndex = 1;
+            this.statusPanelLinesCheckBox.TabIndex = 3;
             this.statusPanelLinesCheckBox.Text = "Lines";
             this.statusPanelLinesCheckBox.UseVisualStyleBackColor = true;
             this.statusPanelLinesCheckBox.Click += new System.EventHandler(this.StatusPanelLinesCheckBox_Click);
@@ -577,10 +565,10 @@
             // statusPanelModifiedCheckBox
             // 
             this.statusPanelModifiedCheckBox.AutoSize = true;
-            this.statusPanelModifiedCheckBox.Location = new System.Drawing.Point(6, 72);
+            this.statusPanelModifiedCheckBox.Location = new System.Drawing.Point(0, 136);
             this.statusPanelModifiedCheckBox.Name = "statusPanelModifiedCheckBox";
             this.statusPanelModifiedCheckBox.Size = new System.Drawing.Size(74, 19);
-            this.statusPanelModifiedCheckBox.TabIndex = 2;
+            this.statusPanelModifiedCheckBox.TabIndex = 4;
             this.statusPanelModifiedCheckBox.Text = "Modified";
             this.statusPanelModifiedCheckBox.UseVisualStyleBackColor = true;
             this.statusPanelModifiedCheckBox.Click += new System.EventHandler(this.StatusPanelModifiedCheckBox_Click);
@@ -588,10 +576,10 @@
             // statusPanelLengthCheckBox
             // 
             this.statusPanelLengthCheckBox.AutoSize = true;
-            this.statusPanelLengthCheckBox.Location = new System.Drawing.Point(6, 22);
+            this.statusPanelLengthCheckBox.Location = new System.Drawing.Point(0, 86);
             this.statusPanelLengthCheckBox.Name = "statusPanelLengthCheckBox";
             this.statusPanelLengthCheckBox.Size = new System.Drawing.Size(63, 19);
-            this.statusPanelLengthCheckBox.TabIndex = 0;
+            this.statusPanelLengthCheckBox.TabIndex = 2;
             this.statusPanelLengthCheckBox.Text = "Length";
             this.statusPanelLengthCheckBox.UseVisualStyleBackColor = true;
             this.statusPanelLengthCheckBox.Click += new System.EventHandler(this.StatusPanelLengthCheckBox_Click);
@@ -599,11 +587,11 @@
             // statusPanelVisibleCheckBox
             // 
             this.statusPanelVisibleCheckBox.AutoSize = true;
-            this.statusPanelVisibleCheckBox.Location = new System.Drawing.Point(6, 22);
+            this.statusPanelVisibleCheckBox.Location = new System.Drawing.Point(0, 34);
             this.statusPanelVisibleCheckBox.Name = "statusPanelVisibleCheckBox";
             this.statusPanelVisibleCheckBox.Size = new System.Drawing.Size(60, 19);
-            this.statusPanelVisibleCheckBox.TabIndex = 8;
-            this.statusPanelVisibleCheckBox.Text = "Visible";
+            this.statusPanelVisibleCheckBox.TabIndex = 0;
+            this.statusPanelVisibleCheckBox.Text = "Show status bar";
             this.statusPanelVisibleCheckBox.UseVisualStyleBackColor = true;
             this.statusPanelVisibleCheckBox.Click += new System.EventHandler(this.StatusPanelVisibleCheckBox_Click);
             // 
@@ -616,16 +604,16 @@
             this.themeGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.themeGroupBox.Location = new System.Drawing.Point(6, 6);
             this.themeGroupBox.Name = "themeGroupBox";
-            this.themeGroupBox.Size = new System.Drawing.Size(312, 84);
+            this.themeGroupBox.Size = new System.Drawing.Size(370, 66);
             this.themeGroupBox.TabIndex = 0;
             this.themeGroupBox.TabStop = false;
             this.themeGroupBox.Text = "Theme";
             // 
             // newThemeButton
             // 
-            this.newThemeButton.Location = new System.Drawing.Point(9, 50);
+            this.newThemeButton.Location = new System.Drawing.Point(157, 33);
             this.newThemeButton.Name = "newThemeButton";
-            this.newThemeButton.Size = new System.Drawing.Size(94, 25);
+            this.newThemeButton.Size = new System.Drawing.Size(67, 25);
             this.newThemeButton.TabIndex = 1;
             this.newThemeButton.Text = "New...";
             this.newThemeButton.UseVisualStyleBackColor = true;
@@ -633,9 +621,9 @@
             // 
             // renameThemeButton
             // 
-            this.renameThemeButton.Location = new System.Drawing.Point(109, 50);
+            this.renameThemeButton.Location = new System.Drawing.Point(230, 33);
             this.renameThemeButton.Name = "renameThemeButton";
-            this.renameThemeButton.Size = new System.Drawing.Size(94, 25);
+            this.renameThemeButton.Size = new System.Drawing.Size(67, 25);
             this.renameThemeButton.TabIndex = 2;
             this.renameThemeButton.Text = "Rename...";
             this.renameThemeButton.UseVisualStyleBackColor = true;
@@ -643,9 +631,9 @@
             // 
             // deleteThemeButton
             // 
-            this.deleteThemeButton.Location = new System.Drawing.Point(209, 50);
+            this.deleteThemeButton.Location = new System.Drawing.Point(303, 33);
             this.deleteThemeButton.Name = "deleteThemeButton";
-            this.deleteThemeButton.Size = new System.Drawing.Size(94, 25);
+            this.deleteThemeButton.Size = new System.Drawing.Size(67, 25);
             this.deleteThemeButton.TabIndex = 3;
             this.deleteThemeButton.Text = "Delete";
             this.deleteThemeButton.UseVisualStyleBackColor = true;
@@ -656,8 +644,8 @@
             this.themeColorsGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.themeColorsGroupBox.Location = new System.Drawing.Point(6, 90);
             this.themeColorsGroupBox.Name = "themeColorsGroupBox";
-            this.themeColorsGroupBox.Size = new System.Drawing.Size(312, 246);
-            this.themeColorsGroupBox.TabIndex = 1;
+            this.themeColorsGroupBox.Size = new System.Drawing.Size(370, 234);
+            this.themeColorsGroupBox.TabIndex = 2;
             this.themeColorsGroupBox.TabStop = false;
             this.themeColorsGroupBox.Text = "Colors";
             // 
@@ -665,30 +653,39 @@
             // 
             this.themeComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.themeComboBox.FormattingEnabled = true;
-            this.themeComboBox.Location = new System.Drawing.Point(9, 21);
+            this.themeComboBox.Location = new System.Drawing.Point(0, 34);
             this.themeComboBox.Name = "themeComboBox";
-            this.themeComboBox.Size = new System.Drawing.Size(294, 23);
+            this.themeComboBox.Size = new System.Drawing.Size(150, 23);
             this.themeComboBox.TabIndex = 0;
             this.themeComboBox.SelectedIndexChanged += new System.EventHandler(this.ThemeComboBox_SelectedIndexChanged);
             // 
             // iconsGroupBox
             // 
             this.iconsGroupBox.Controls.Add(this.iconSetComboBox);
+            this.iconsGroupBox.Controls.Add(this.iconsPictureBox);
             this.iconsGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.iconsGroupBox.Location = new System.Drawing.Point(6, 336);
             this.iconsGroupBox.Name = "iconsGroupBox";
-            this.iconsGroupBox.Size = new System.Drawing.Size(312, 54);
-            this.iconsGroupBox.TabIndex = 2;
+            this.iconsGroupBox.Size = new System.Drawing.Size(370, 66);
+            this.iconsGroupBox.TabIndex = 1;
             this.iconsGroupBox.TabStop = false;
             this.iconsGroupBox.Text = "Icons";
+            // 
+            // iconsPictureBox
+            // 
+            this.iconsPictureBox.Location = new System.Drawing.Point(170, 34);
+            this.iconsPictureBox.Name = "iconsPictureBox";
+            this.iconsPictureBox.Size = new System.Drawing.Size(200, 23);
+            this.iconsPictureBox.TabIndex = 1;
+            this.iconsPictureBox.TabStop = false;
             // 
             // iconSetComboBox
             // 
             this.iconSetComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.iconSetComboBox.FormattingEnabled = true;
-            this.iconSetComboBox.Location = new System.Drawing.Point(9, 21);
+            this.iconSetComboBox.Location = new System.Drawing.Point(0, 34);
             this.iconSetComboBox.Name = "iconSetComboBox";
-            this.iconSetComboBox.Size = new System.Drawing.Size(294, 23);
+            this.iconSetComboBox.Size = new System.Drawing.Size(150, 23);
             this.iconSetComboBox.TabIndex = 0;
             this.iconSetComboBox.SelectedIndexChanged += new System.EventHandler(this.IconSetComboBox_SelectedIndexChanged);
             // 
@@ -699,10 +696,10 @@
             this.searchPanelGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.searchPanelGroupBox.Location = new System.Drawing.Point(6, 110);
             this.searchPanelGroupBox.Name = "searchPanelGroupBox";
-            this.searchPanelGroupBox.Size = new System.Drawing.Size(312, 54);
+            this.searchPanelGroupBox.Size = new System.Drawing.Size(370, 64);
             this.searchPanelGroupBox.TabIndex = 2;
             this.searchPanelGroupBox.TabStop = false;
-            this.searchPanelGroupBox.Text = "Search Panel";
+            this.searchPanelGroupBox.Text = "Search panel";
             // 
             // searchBorderComboBox
             // 
@@ -711,7 +708,7 @@
             this.searchBorderComboBox.Items.AddRange(new object[] {
             "None",
             "Single"});
-            this.searchBorderComboBox.Location = new System.Drawing.Point(162, 20);
+            this.searchBorderComboBox.Location = new System.Drawing.Point(229, 33);
             this.searchBorderComboBox.Name = "searchBorderComboBox";
             this.searchBorderComboBox.Size = new System.Drawing.Size(141, 23);
             this.searchBorderComboBox.TabIndex = 7;
@@ -720,7 +717,7 @@
             // searchBorderLabel
             // 
             this.searchBorderLabel.AutoSize = true;
-            this.searchBorderLabel.Location = new System.Drawing.Point(6, 24);
+            this.searchBorderLabel.Location = new System.Drawing.Point(-2, 37);
             this.searchBorderLabel.Name = "searchBorderLabel";
             this.searchBorderLabel.Size = new System.Drawing.Size(42, 15);
             this.searchBorderLabel.TabIndex = 4;
@@ -734,7 +731,7 @@
             this.toolbarGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.toolbarGroupBox.Location = new System.Drawing.Point(6, 58);
             this.toolbarGroupBox.Name = "toolbarGroupBox";
-            this.toolbarGroupBox.Size = new System.Drawing.Size(312, 52);
+            this.toolbarGroupBox.Size = new System.Drawing.Size(370, 60);
             this.toolbarGroupBox.TabIndex = 1;
             this.toolbarGroupBox.TabStop = false;
             this.toolbarGroupBox.Text = "Toolbar";
@@ -742,10 +739,10 @@
             // toolbarCloseButtonCheckBox
             // 
             this.toolbarCloseButtonCheckBox.AutoSize = true;
-            this.toolbarCloseButtonCheckBox.Location = new System.Drawing.Point(166, 22);
+            this.toolbarCloseButtonCheckBox.Location = new System.Drawing.Point(140, 34);
             this.toolbarCloseButtonCheckBox.Name = "toolbarCloseButtonCheckBox";
             this.toolbarCloseButtonCheckBox.Size = new System.Drawing.Size(94, 19);
-            this.toolbarCloseButtonCheckBox.TabIndex = 6;
+            this.toolbarCloseButtonCheckBox.TabIndex = 4;
             this.toolbarCloseButtonCheckBox.Text = "Close button";
             this.toolbarCloseButtonCheckBox.UseVisualStyleBackColor = true;
             this.toolbarCloseButtonCheckBox.Click += new System.EventHandler(this.ToolbarCloseButtonCheckBox_Click);
@@ -753,10 +750,10 @@
             // toolbarBorderCheckBox
             // 
             this.toolbarBorderCheckBox.AutoSize = true;
-            this.toolbarBorderCheckBox.Location = new System.Drawing.Point(72, 22);
+            this.toolbarBorderCheckBox.Location = new System.Drawing.Point(260, 34);
             this.toolbarBorderCheckBox.Name = "toolbarBorderCheckBox";
             this.toolbarBorderCheckBox.Size = new System.Drawing.Size(61, 19);
-            this.toolbarBorderCheckBox.TabIndex = 4;
+            this.toolbarBorderCheckBox.TabIndex = 5;
             this.toolbarBorderCheckBox.Text = "Border";
             this.toolbarBorderCheckBox.UseVisualStyleBackColor = true;
             this.toolbarBorderCheckBox.Click += new System.EventHandler(this.ToolbarBorderCheckBox_Click);
@@ -764,11 +761,11 @@
             // toolbarVisibleCheckBox
             // 
             this.toolbarVisibleCheckBox.AutoSize = true;
-            this.toolbarVisibleCheckBox.Location = new System.Drawing.Point(6, 22);
+            this.toolbarVisibleCheckBox.Location = new System.Drawing.Point(0, 34);
             this.toolbarVisibleCheckBox.Name = "toolbarVisibleCheckBox";
             this.toolbarVisibleCheckBox.Size = new System.Drawing.Size(60, 19);
             this.toolbarVisibleCheckBox.TabIndex = 3;
-            this.toolbarVisibleCheckBox.Text = "Visible";
+            this.toolbarVisibleCheckBox.Text = "Show toolbar";
             this.toolbarVisibleCheckBox.UseVisualStyleBackColor = true;
             this.toolbarVisibleCheckBox.Click += new System.EventHandler(this.ToolbarVisibleCheckBox_Click);
             // 
@@ -780,15 +777,15 @@
             this.mainMenuGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.mainMenuGroupBox.Location = new System.Drawing.Point(6, 6);
             this.mainMenuGroupBox.Name = "mainMenuGroupBox";
-            this.mainMenuGroupBox.Size = new System.Drawing.Size(312, 52);
+            this.mainMenuGroupBox.Size = new System.Drawing.Size(370, 60);
             this.mainMenuGroupBox.TabIndex = 0;
             this.mainMenuGroupBox.TabStop = false;
-            this.mainMenuGroupBox.Text = "Main menu";
+            this.mainMenuGroupBox.Text = "Menu";
             // 
             // shortcutKeysCheckBox
             // 
             this.shortcutKeysCheckBox.AutoSize = true;
-            this.shortcutKeysCheckBox.Location = new System.Drawing.Point(166, 22);
+            this.shortcutKeysCheckBox.Location = new System.Drawing.Point(260, 34);
             this.shortcutKeysCheckBox.Name = "shortcutKeysCheckBox";
             this.shortcutKeysCheckBox.Size = new System.Drawing.Size(97, 19);
             this.shortcutKeysCheckBox.TabIndex = 3;
@@ -799,22 +796,22 @@
             // mainMenuCheckBox
             // 
             this.mainMenuCheckBox.AutoSize = true;
-            this.mainMenuCheckBox.Location = new System.Drawing.Point(6, 22);
+            this.mainMenuCheckBox.Location = new System.Drawing.Point(0, 34);
             this.mainMenuCheckBox.Name = "mainMenuCheckBox";
             this.mainMenuCheckBox.Size = new System.Drawing.Size(60, 19);
             this.mainMenuCheckBox.TabIndex = 1;
-            this.mainMenuCheckBox.Text = "Visible";
+            this.mainMenuCheckBox.Text = "Show menu";
             this.mainMenuCheckBox.UseVisualStyleBackColor = true;
             this.mainMenuCheckBox.Click += new System.EventHandler(this.MainMenuCheckBox_Click);
             // 
             // menuIconsCheckBox
             // 
             this.menuIconsCheckBox.AutoSize = true;
-            this.menuIconsCheckBox.Location = new System.Drawing.Point(72, 22);
+            this.menuIconsCheckBox.Location = new System.Drawing.Point(140, 34);
             this.menuIconsCheckBox.Name = "menuIconsCheckBox";
             this.menuIconsCheckBox.Size = new System.Drawing.Size(88, 19);
             this.menuIconsCheckBox.TabIndex = 2;
-            this.menuIconsCheckBox.Text = "Menu icons";
+            this.menuIconsCheckBox.Text = "Icons";
             this.menuIconsCheckBox.UseVisualStyleBackColor = true;
             this.menuIconsCheckBox.Click += new System.EventHandler(this.MenuIconsCheckBox_Click);
             // 
@@ -823,10 +820,9 @@
             this.editorTabPage.Controls.Add(this.editorBehaviorGroupBox);
             this.editorTabPage.Controls.Add(this.editorAppearanceGroupBox);
             this.editorTabPage.BackColor = System.Drawing.SystemColors.Window;
-            this.editorTabPage.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.editorTabPage.Location = new System.Drawing.Point(4, 24);
             this.editorTabPage.Name = "editorTabPage";
-            this.editorTabPage.Padding = new System.Windows.Forms.Padding(6, 6, 6, 3);
+            this.editorTabPage.Padding = new System.Windows.Forms.Padding(20, 4, 20, 0);
             this.editorTabPage.Size = new System.Drawing.Size(326, 341);
             this.editorTabPage.TabIndex = 3;
             this.editorTabPage.Text = "edt";
@@ -842,7 +838,7 @@
             this.editorAppearanceGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.editorAppearanceGroupBox.Location = new System.Drawing.Point(6, 6);
             this.editorAppearanceGroupBox.Name = "editorAppearanceGroupBox";
-            this.editorAppearanceGroupBox.Size = new System.Drawing.Size(312, 110);
+            this.editorAppearanceGroupBox.Size = new System.Drawing.Size(370, 130);
             this.editorAppearanceGroupBox.TabIndex = 0;
             this.editorAppearanceGroupBox.TabStop = false;
             this.editorAppearanceGroupBox.Text = "Appearance";
@@ -858,7 +854,7 @@
             this.editorBehaviorGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.editorBehaviorGroupBox.Location = new System.Drawing.Point(6, 116);
             this.editorBehaviorGroupBox.Name = "editorBehaviorGroupBox";
-            this.editorBehaviorGroupBox.Size = new System.Drawing.Size(312, 110);
+            this.editorBehaviorGroupBox.Size = new System.Drawing.Size(370, 130);
             this.editorBehaviorGroupBox.TabIndex = 1;
             this.editorBehaviorGroupBox.TabStop = false;
             this.editorBehaviorGroupBox.Text = "Behavior";
@@ -866,7 +862,7 @@
             // clearClipboardTextBox
             // 
             this.clearClipboardTextBox.Hint = "Off";
-            this.clearClipboardTextBox.Location = new System.Drawing.Point(135, 45);
+            this.clearClipboardTextBox.Location = new System.Drawing.Point(130, 61);
             this.clearClipboardTextBox.MaxLength = 8;
             this.clearClipboardTextBox.Name = "clearClipboardTextBox";
             this.clearClipboardTextBox.Size = new System.Drawing.Size(44, 23);
@@ -877,7 +873,7 @@
             // editorTabWidthLabel
             // 
             this.editorTabWidthLabel.AutoSize = true;
-            this.editorTabWidthLabel.Location = new System.Drawing.Point(6, 24);
+            this.editorTabWidthLabel.Location = new System.Drawing.Point(-2, 38);
             this.editorTabWidthLabel.Name = "editorTabWidthLabel";
             this.editorTabWidthLabel.Size = new System.Drawing.Size(58, 15);
             this.editorTabWidthLabel.TabIndex = 0;
@@ -896,7 +892,7 @@
             "6",
             "7",
             "8"});
-            this.editorTabWidthComboBox.Location = new System.Drawing.Point(162, 20);
+            this.editorTabWidthComboBox.Location = new System.Drawing.Point(229, 34);
             this.editorTabWidthComboBox.Name = "editorTabWidthComboBox";
             this.editorTabWidthComboBox.Size = new System.Drawing.Size(141, 23);
             this.editorTabWidthComboBox.TabIndex = 1;
@@ -906,7 +902,7 @@
             // clearClipboardLabel
             // 
             this.clearClipboardLabel.AutoSize = true;
-            this.clearClipboardLabel.Location = new System.Drawing.Point(3, 48);
+            this.clearClipboardLabel.Location = new System.Drawing.Point(-2, 64);
             this.clearClipboardLabel.Name = "clearClipboardLabel";
             this.clearClipboardLabel.Size = new System.Drawing.Size(126, 15);
             this.clearClipboardLabel.TabIndex = 1;
@@ -917,7 +913,7 @@
             this.editorFontLabel.BackColor = System.Drawing.SystemColors.Control;
             this.editorFontLabel.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.editorFontLabel.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.editorFontLabel.Location = new System.Drawing.Point(162, 20);
+            this.editorFontLabel.Location = new System.Drawing.Point(229, 34);
             this.editorFontLabel.Name = "editorFontLabel";
             this.editorFontLabel.Size = new System.Drawing.Size(141, 23);
             this.editorFontLabel.TabIndex = 5;
@@ -927,7 +923,7 @@
             // fontStyleLabel
             // 
             this.fontStyleLabel.AutoSize = true;
-            this.fontStyleLabel.Location = new System.Drawing.Point(6, 24);
+            this.fontStyleLabel.Location = new System.Drawing.Point(-2, 38);
             this.fontStyleLabel.Name = "fontStyleLabel";
             this.fontStyleLabel.Size = new System.Drawing.Size(58, 15);
             this.fontStyleLabel.TabIndex = 4;
@@ -936,7 +932,7 @@
             // editorInsertKeyLabel
             // 
             this.editorInsertKeyLabel.AutoSize = true;
-            this.editorInsertKeyLabel.Location = new System.Drawing.Point(6, 82);
+            this.editorInsertKeyLabel.Location = new System.Drawing.Point(-2, 100);
             this.editorInsertKeyLabel.Name = "editorInsertKeyLabel";
             this.editorInsertKeyLabel.Size = new System.Drawing.Size(57, 15);
             this.editorInsertKeyLabel.TabIndex = 4;
@@ -945,7 +941,7 @@
             // editorBorderLabel
             // 
             this.editorBorderLabel.AutoSize = true;
-            this.editorBorderLabel.Location = new System.Drawing.Point(6, 53);
+            this.editorBorderLabel.Location = new System.Drawing.Point(-2, 69);
             this.editorBorderLabel.Name = "editorBorderLabel";
             this.editorBorderLabel.Size = new System.Drawing.Size(42, 15);
             this.editorBorderLabel.TabIndex = 6;
@@ -954,7 +950,7 @@
             // editorOpenLinksWithLabel
             // 
             this.editorOpenLinksWithLabel.AutoSize = true;
-            this.editorOpenLinksWithLabel.Location = new System.Drawing.Point(6, 53);
+            this.editorOpenLinksWithLabel.Location = new System.Drawing.Point(-2, 69);
             this.editorOpenLinksWithLabel.Name = "editorOpenLinksWithLabel";
             this.editorOpenLinksWithLabel.Size = new System.Drawing.Size(89, 15);
             this.editorOpenLinksWithLabel.TabIndex = 2;
@@ -967,7 +963,7 @@
             this.editorInsertKeyComboBox.Items.AddRange(new object[] {
             "Enable",
             "Disable"});
-            this.editorInsertKeyComboBox.Location = new System.Drawing.Point(162, 78);
+            this.editorInsertKeyComboBox.Location = new System.Drawing.Point(229, 96);
             this.editorInsertKeyComboBox.Name = "editorInsertKeyComboBox";
             this.editorInsertKeyComboBox.Size = new System.Drawing.Size(141, 23);
             this.editorInsertKeyComboBox.TabIndex = 5;
@@ -976,11 +972,11 @@
             // editorPaddingLeftLabel
             // 
             this.editorPaddingLeftLabel.AutoSize = true;
-            this.editorPaddingLeftLabel.Location = new System.Drawing.Point(6, 82);
+            this.editorPaddingLeftLabel.Location = new System.Drawing.Point(-2, 100);
             this.editorPaddingLeftLabel.Name = "editorPaddingLeftLabel";
             this.editorPaddingLeftLabel.Size = new System.Drawing.Size(73, 15);
             this.editorPaddingLeftLabel.TabIndex = 8;
-            this.editorPaddingLeftLabel.Text = "Padding-left";
+            this.editorPaddingLeftLabel.Text = "Left padding";
             // 
             // editorOpenLinksWithComboBox
             // 
@@ -990,7 +986,7 @@
             "LMB Click",
             "Shift+LMB",
             "Control+LMB"});
-            this.editorOpenLinksWithComboBox.Location = new System.Drawing.Point(162, 49);
+            this.editorOpenLinksWithComboBox.Location = new System.Drawing.Point(229, 65);
             this.editorOpenLinksWithComboBox.Name = "editorOpenLinksWithComboBox";
             this.editorOpenLinksWithComboBox.Size = new System.Drawing.Size(141, 23);
             this.editorOpenLinksWithComboBox.TabIndex = 3;
@@ -998,7 +994,7 @@
             // 
             // editorPaddingLeftTextBox
             // 
-            this.editorPaddingLeftTextBox.Location = new System.Drawing.Point(162, 78);
+            this.editorPaddingLeftTextBox.Location = new System.Drawing.Point(229, 96);
             this.editorPaddingLeftTextBox.MaxLength = 4;
             this.editorPaddingLeftTextBox.Name = "editorPaddingLeftTextBox";
             this.editorPaddingLeftTextBox.Size = new System.Drawing.Size(141, 23);
@@ -1015,7 +1011,7 @@
             "None",
             "FixedSingle",
             "Fixed3D"});
-            this.editorBorderComboBox.Location = new System.Drawing.Point(162, 49);
+            this.editorBorderComboBox.Location = new System.Drawing.Point(229, 65);
             this.editorBorderComboBox.Name = "editorBorderComboBox";
             this.editorBorderComboBox.Size = new System.Drawing.Size(141, 23);
             this.editorBorderComboBox.TabIndex = 7;
@@ -1024,13 +1020,12 @@
             // securityTabPage
             // 
             this.securityTabPage.BackColor = System.Drawing.SystemColors.Window;
-            this.securityTabPage.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.securityTabPage.Controls.Add(this.privacyGroupBox);
             this.securityTabPage.Controls.Add(this.clipboardGroupBox);
             this.securityTabPage.Controls.Add(this.autoLockGroupBox);
             this.securityTabPage.Location = new System.Drawing.Point(4, 24);
             this.securityTabPage.Name = "securityTabPage";
-            this.securityTabPage.Padding = new System.Windows.Forms.Padding(6, 6, 6, 3);
+            this.securityTabPage.Padding = new System.Windows.Forms.Padding(20, 4, 20, 0);
             this.securityTabPage.Size = new System.Drawing.Size(326, 341);
             this.securityTabPage.TabIndex = 4;
             this.securityTabPage.Text = "sec";
@@ -1044,7 +1039,7 @@
             this.clipboardGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.clipboardGroupBox.Location = new System.Drawing.Point(6, 84);
             this.clipboardGroupBox.Name = "clipboardGroupBox";
-            this.clipboardGroupBox.Size = new System.Drawing.Size(312, 78);
+            this.clipboardGroupBox.Size = new System.Drawing.Size(370, 92);
             this.clipboardGroupBox.TabIndex = 1;
             this.clipboardGroupBox.TabStop = false;
             this.clipboardGroupBox.Text = "Clipboard";
@@ -1055,7 +1050,7 @@
             this.privacyGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.privacyGroupBox.Location = new System.Drawing.Point(6, 162);
             this.privacyGroupBox.Name = "privacyGroupBox";
-            this.privacyGroupBox.Size = new System.Drawing.Size(312, 52);
+            this.privacyGroupBox.Size = new System.Drawing.Size(370, 60);
             this.privacyGroupBox.TabIndex = 2;
             this.privacyGroupBox.TabStop = false;
             this.privacyGroupBox.Text = "Privacy";
@@ -1063,7 +1058,7 @@
             // clearClipboardSecondsLabel
             // 
             this.clearClipboardSecondsLabel.AutoSize = true;
-            this.clearClipboardSecondsLabel.Location = new System.Drawing.Point(185, 48);
+            this.clearClipboardSecondsLabel.Location = new System.Drawing.Point(180, 64);
             this.clearClipboardSecondsLabel.Name = "clearClipboardSecondsLabel";
             this.clearClipboardSecondsLabel.Size = new System.Drawing.Size(50, 15);
             this.clearClipboardSecondsLabel.TabIndex = 3;
@@ -1075,10 +1070,9 @@
             this.encryptionTabPage.Controls.Add(this.oldFilesGroupBox);
             this.encryptionTabPage.Controls.Add(this.keyFileGroupBox);
             this.encryptionTabPage.BackColor = System.Drawing.SystemColors.Window;
-            this.encryptionTabPage.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.encryptionTabPage.Location = new System.Drawing.Point(4, 24);
             this.encryptionTabPage.Name = "encryptionTabPage";
-            this.encryptionTabPage.Padding = new System.Windows.Forms.Padding(6, 6, 6, 3);
+            this.encryptionTabPage.Padding = new System.Windows.Forms.Padding(20, 4, 20, 0);
             this.encryptionTabPage.Size = new System.Drawing.Size(326, 341);
             this.encryptionTabPage.TabIndex = 5;
             this.encryptionTabPage.Text = "enc";
@@ -1089,7 +1083,7 @@
             this.keyFileGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.keyFileGroupBox.Location = new System.Drawing.Point(6, 6);
             this.keyFileGroupBox.Name = "keyFileGroupBox";
-            this.keyFileGroupBox.Size = new System.Drawing.Size(312, 52);
+            this.keyFileGroupBox.Size = new System.Drawing.Size(370, 60);
             this.keyFileGroupBox.TabIndex = 0;
             this.keyFileGroupBox.TabStop = false;
             this.keyFileGroupBox.Text = "Key file";
@@ -1105,7 +1099,7 @@
             this.oldFilesGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.oldFilesGroupBox.Location = new System.Drawing.Point(6, 58);
             this.oldFilesGroupBox.Name = "oldFilesGroupBox";
-            this.oldFilesGroupBox.Size = new System.Drawing.Size(312, 110);
+            this.oldFilesGroupBox.Size = new System.Drawing.Size(370, 130);
             this.oldFilesGroupBox.TabIndex = 1;
             this.oldFilesGroupBox.TabStop = false;
             this.oldFilesGroupBox.Text = "Opening files saved by versions older than 2.0.0";
@@ -1113,7 +1107,7 @@
             // rememberKeyFileCheckBox
             //
             this.rememberKeyFileCheckBox.AutoSize = true;
-            this.rememberKeyFileCheckBox.Location = new System.Drawing.Point(6, 22);
+            this.rememberKeyFileCheckBox.Location = new System.Drawing.Point(0, 34);
             this.rememberKeyFileCheckBox.Name = "rememberKeyFileCheckBox";
             this.rememberKeyFileCheckBox.Size = new System.Drawing.Size(270, 19);
             this.rememberKeyFileCheckBox.TabIndex = 0;
@@ -1127,9 +1121,9 @@
             this.encryptionHintLabel.BackColor = System.Drawing.SystemColors.ButtonFace;
             this.encryptionHintLabel.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.encryptionHintLabel.Font = new System.Drawing.Font("Segoe UI", 8F);
-            this.encryptionHintLabel.Location = new System.Drawing.Point(6, 176);
+            this.encryptionHintLabel.Location = new System.Drawing.Point(20, 206);
             this.encryptionHintLabel.Name = "encryptionHintLabel";
-            this.encryptionHintLabel.Size = new System.Drawing.Size(312, 70);
+            this.encryptionHintLabel.Size = new System.Drawing.Size(370, 64);
             this.encryptionHintLabel.TabIndex = 2;
             this.encryptionHintLabel.Text = resources.GetString("encryptionHintLabel.Text");
             this.settingsToolTip.SetToolTip(this.encryptionHintLabel, "Left click for permanently hide this hint");
@@ -1137,7 +1131,7 @@
             // 
             // passwordIterationsTextBox
             // 
-            this.passwordIterationsTextBox.Location = new System.Drawing.Point(162, 78);
+            this.passwordIterationsTextBox.Location = new System.Drawing.Point(229, 96);
             this.passwordIterationsTextBox.Name = "passwordIterationsTextBox";
             this.passwordIterationsTextBox.Size = new System.Drawing.Size(141, 23);
             this.passwordIterationsTextBox.TabIndex = 5;
@@ -1155,7 +1149,7 @@
             "SHA256",
             "SHA384",
             "SHA512"});
-            this.hashAlgorithmComboBox.Location = new System.Drawing.Point(162, 20);
+            this.hashAlgorithmComboBox.Location = new System.Drawing.Point(229, 34);
             this.hashAlgorithmComboBox.Name = "hashAlgorithmComboBox";
             this.hashAlgorithmComboBox.Size = new System.Drawing.Size(141, 23);
             this.hashAlgorithmComboBox.TabIndex = 1;
@@ -1164,7 +1158,7 @@
             // passwordIterationsLabel
             // 
             this.passwordIterationsLabel.BackColor = System.Drawing.Color.Transparent;
-            this.passwordIterationsLabel.Location = new System.Drawing.Point(6, 78);
+            this.passwordIterationsLabel.Location = new System.Drawing.Point(-2, 96);
             this.passwordIterationsLabel.Name = "passwordIterationsLabel";
             this.passwordIterationsLabel.Size = new System.Drawing.Size(109, 23);
             this.passwordIterationsLabel.TabIndex = 4;
@@ -1173,7 +1167,7 @@
             // 
             // keySizeLabel
             // 
-            this.keySizeLabel.Location = new System.Drawing.Point(6, 49);
+            this.keySizeLabel.Location = new System.Drawing.Point(-2, 65);
             this.keySizeLabel.Name = "keySizeLabel";
             this.keySizeLabel.Size = new System.Drawing.Size(109, 23);
             this.keySizeLabel.TabIndex = 2;
@@ -1182,7 +1176,7 @@
             // 
             // hashAlgorithmLabel
             // 
-            this.hashAlgorithmLabel.Location = new System.Drawing.Point(6, 20);
+            this.hashAlgorithmLabel.Location = new System.Drawing.Point(-2, 34);
             this.hashAlgorithmLabel.Name = "hashAlgorithmLabel";
             this.hashAlgorithmLabel.Size = new System.Drawing.Size(92, 23);
             this.hashAlgorithmLabel.TabIndex = 0;
@@ -1197,7 +1191,7 @@
             "128",
             "192",
             "256"});
-            this.keySizeComboBox.Location = new System.Drawing.Point(162, 49);
+            this.keySizeComboBox.Location = new System.Drawing.Point(229, 65);
             this.keySizeComboBox.Name = "keySizeComboBox";
             this.keySizeComboBox.Size = new System.Drawing.Size(141, 23);
             this.keySizeComboBox.TabIndex = 3;
@@ -1207,7 +1201,6 @@
             // 
             this.settingsNavigation.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.settingsNavigation.FormattingEnabled = true;
-            this.settingsNavigation.ItemHeight = 17;
             this.settingsNavigation.Items.AddRange(new object[] {
             "General",
             "Interface",
@@ -1215,19 +1208,42 @@
             "Editor",
             "Security",
             "Encryption"});
-            this.settingsNavigation.Location = new System.Drawing.Point(3, 3);
+            this.settingsNavigation.Location = new System.Drawing.Point(8, 8);
             this.settingsNavigation.Name = "settingsNavigation";
-            this.settingsNavigation.Size = new System.Drawing.Size(106, 361);
+            this.settingsNavigation.Size = new System.Drawing.Size(134, 300);
             this.settingsNavigation.TabIndex = 0;
             this.settingsNavigation.SelectedIndexChanged += new System.EventHandler(this.SettingsNavigation_SelectedIndexChanged);
+            // 
+            // statusPanelLabelsLabel
+            // 
+            this.statusPanelLabelsLabel.AutoSize = true;
+            this.statusPanelLabelsLabel.ForeColor = System.Drawing.Color.DimGray;
+            this.statusPanelLabelsLabel.Location = new System.Drawing.Point(-2, 64);
+            this.statusPanelLabelsLabel.Name = "statusPanelLabelsLabel";
+            this.statusPanelLabelsLabel.Size = new System.Drawing.Size(130, 15);
+            this.statusPanelLabelsLabel.TabIndex = 1;
+            this.statusPanelLabelsLabel.Text = "Shown in the status bar";
+            // 
+            // resetLinkLabel
+            // 
+            this.resetLinkLabel.AutoSize = true;
+            this.resetLinkLabel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.resetLinkLabel.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
+            this.resetLinkLabel.Location = new System.Drawing.Point(12, 416);
+            this.resetLinkLabel.Name = "resetLinkLabel";
+            this.resetLinkLabel.Size = new System.Drawing.Size(86, 15);
+            this.resetLinkLabel.TabIndex = 3;
+            this.resetLinkLabel.TabStop = true;
+            this.resetLinkLabel.Text = "Reset settings...";
+            this.resetLinkLabel.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.ResetLinkLabel_LinkClicked);
             // 
             // autoSaveLabel
             // 
             this.autoSaveLabel.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.autoSaveLabel.ForeColor = System.Drawing.Color.DimGray;
-            this.autoSaveLabel.Location = new System.Drawing.Point(3, 369);
+            this.autoSaveLabel.Location = new System.Drawing.Point(12, 378);
             this.autoSaveLabel.Name = "autoSaveLabel";
-            this.autoSaveLabel.Size = new System.Drawing.Size(106, 44);
+            this.autoSaveLabel.Size = new System.Drawing.Size(134, 32);
             this.autoSaveLabel.TabIndex = 2;
             this.autoSaveLabel.Text = "Changes are saved automatically";
             // 
@@ -1249,10 +1265,11 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            this.ClientSize = new System.Drawing.Size(444, 417);
+            this.ClientSize = new System.Drawing.Size(560, 446);
             this.Controls.Add(this.settingsTabControl);
             this.Controls.Add(this.settingsNavigation);
             this.Controls.Add(this.autoSaveLabel);
+            this.Controls.Add(this.resetLinkLabel);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
@@ -1274,8 +1291,6 @@
             this.interfaceTabPage.ResumeLayout(false);
             this.statusPanelGroupBox.ResumeLayout(false);
             this.statusPanelGroupBox.PerformLayout();
-            this.statusPanelLabelsGroupBox.ResumeLayout(false);
-            this.statusPanelLabelsGroupBox.PerformLayout();
             this.searchPanelGroupBox.ResumeLayout(false);
             this.themeGroupBox.ResumeLayout(false);
             this.iconsGroupBox.ResumeLayout(false);
@@ -1337,23 +1352,26 @@
         private System.Windows.Forms.Label editorPaddingLeftLabel;
         private System.Windows.Forms.Label editorTabWidthLabel;
         private Crypto_Notepad.ThemeComboBox editorTabWidthComboBox;
-        private System.Windows.Forms.ListBox settingsNavigation;
+        private Crypto_Notepad.NavigationListBox settingsNavigation;
+        private System.Windows.Forms.PictureBox iconsPictureBox;
+        private System.Windows.Forms.Label statusPanelLabelsLabel;
+        private System.Windows.Forms.LinkLabel resetLinkLabel;
         private System.Windows.Forms.Label autoSaveLabel;
         private System.Windows.Forms.FontDialog fontDialog;
         private System.Windows.Forms.TabPage interfaceTabPage;
         private System.Windows.Forms.TabPage themesTabPage;
-        private System.Windows.Forms.GroupBox themeGroupBox;
+        private Crypto_Notepad.HeadingGroupBox themeGroupBox;
         private Crypto_Notepad.ThemeComboBox themeComboBox;
         private System.Windows.Forms.Button newThemeButton;
         private System.Windows.Forms.Button renameThemeButton;
         private System.Windows.Forms.Button deleteThemeButton;
-        private System.Windows.Forms.GroupBox themeColorsGroupBox;
+        private Crypto_Notepad.HeadingGroupBox themeColorsGroupBox;
         private System.Windows.Forms.CheckBox statusPanelVisibleCheckBox;
         private System.Windows.Forms.CheckBox toolbarBorderCheckBox;
         private Crypto_Notepad.ThemeComboBox editorOpenLinksWithComboBox;
         private System.Windows.Forms.Label editorOpenLinksWithLabel;
         private System.Windows.Forms.CheckBox mainMenuCheckBox;
-        private System.Windows.Forms.GroupBox iconsGroupBox;
+        private Crypto_Notepad.HeadingGroupBox iconsGroupBox;
         private Crypto_Notepad.ThemeComboBox iconSetComboBox;
         private System.Windows.Forms.CheckBox closeToTrayCheckBox;
         private System.Windows.Forms.CheckBox minimizeToTrayCheckBox;
@@ -1370,28 +1388,27 @@
         private System.Windows.Forms.CheckBox statusPanelLinesCheckBox;
         private System.Windows.Forms.CheckBox statusPanelModifiedCheckBox;
         private System.Windows.Forms.CheckBox statusPanelSizeCheckBox;
-        private System.Windows.Forms.GroupBox statusPanelLabelsGroupBox;
         private System.Windows.Forms.CheckBox rememberKeyFileCheckBox;
         private System.Windows.Forms.Label encryptionHintLabel;
         private System.Windows.Forms.ToolTip settingsToolTip;
         private PrivateTextBox lockTimeoutTextBox;
         private System.Windows.Forms.Label lockTimeoutLabel;
-        private System.Windows.Forms.GroupBox startupGroupBox;
-        private System.Windows.Forms.GroupBox privacyGroupBox;
-        private System.Windows.Forms.GroupBox oldFilesGroupBox;
-        private System.Windows.Forms.GroupBox keyFileGroupBox;
-        private System.Windows.Forms.GroupBox editorBehaviorGroupBox;
-        private System.Windows.Forms.GroupBox editorAppearanceGroupBox;
-        private System.Windows.Forms.GroupBox clipboardGroupBox;
-        private System.Windows.Forms.GroupBox filesGroupBox;
-        private System.Windows.Forms.GroupBox trayGroupBox;
-        private System.Windows.Forms.GroupBox mainMenuGroupBox;
-        private System.Windows.Forms.GroupBox autoLockGroupBox;
+        private Crypto_Notepad.HeadingGroupBox startupGroupBox;
+        private Crypto_Notepad.HeadingGroupBox privacyGroupBox;
+        private Crypto_Notepad.HeadingGroupBox oldFilesGroupBox;
+        private Crypto_Notepad.HeadingGroupBox keyFileGroupBox;
+        private Crypto_Notepad.HeadingGroupBox editorBehaviorGroupBox;
+        private Crypto_Notepad.HeadingGroupBox editorAppearanceGroupBox;
+        private Crypto_Notepad.HeadingGroupBox clipboardGroupBox;
+        private Crypto_Notepad.HeadingGroupBox filesGroupBox;
+        private Crypto_Notepad.HeadingGroupBox trayGroupBox;
+        private Crypto_Notepad.HeadingGroupBox mainMenuGroupBox;
+        private Crypto_Notepad.HeadingGroupBox autoLockGroupBox;
         private System.Windows.Forms.Label fontStyleLabel;
-        private System.Windows.Forms.GroupBox integrationGroupBox;
-        private System.Windows.Forms.GroupBox statusPanelGroupBox;
-        private System.Windows.Forms.GroupBox toolbarGroupBox;
-        private System.Windows.Forms.GroupBox searchPanelGroupBox;
+        private Crypto_Notepad.HeadingGroupBox integrationGroupBox;
+        private Crypto_Notepad.HeadingGroupBox statusPanelGroupBox;
+        private Crypto_Notepad.HeadingGroupBox toolbarGroupBox;
+        private Crypto_Notepad.HeadingGroupBox searchPanelGroupBox;
         private System.Windows.Forms.Label editorFontLabel;
         private System.Windows.Forms.Label autoLockMinutesLabel;
         private System.Windows.Forms.CheckBox statusPanelWordwrapCheckBox;
