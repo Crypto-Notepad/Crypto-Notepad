@@ -48,7 +48,11 @@ namespace Crypto_Notepad
         Eye,
         EyeOff,
         LargeKey,
-        LargeKeys
+        LargeKeys,
+        General,
+        Themes,
+        Editor,
+        Security
     }
 
     /// <summary>
@@ -201,6 +205,7 @@ namespace Crypto_Notepad
                 case AppIcon.Decrypt:
                 case AppIcon.DateTime:
                 case AppIcon.Update:
+                case AppIcon.Editor:
                     return green;
                 case AppIcon.Open:
                 case AppIcon.FileLocation:
@@ -209,6 +214,7 @@ namespace Crypto_Notepad
                 case AppIcon.Lock:
                 case AppIcon.LargeKey:
                 case AppIcon.LargeKeys:
+                case AppIcon.Themes:
                     return amber;
                 case AppIcon.DeleteFile:
                 case AppIcon.Exit:
@@ -216,6 +222,7 @@ namespace Crypto_Notepad
                 case AppIcon.Delete:
                 case AppIcon.ClearClipboard:
                 case AppIcon.ClearText:
+                case AppIcon.Security:
                     return red;
                 case AppIcon.ReadOnly:
                 case AppIcon.Settings:
@@ -223,6 +230,7 @@ namespace Crypto_Notepad
                 case AppIcon.HideWindow:
                 case AppIcon.Eye:
                 case AppIcon.EyeOff:
+                case AppIcon.General:
                     return gray;
                 default:
                     return blue;
@@ -271,6 +279,10 @@ namespace Crypto_Notepad
                 case AppIcon.EyeOff: return Resources.eye_half;
                 case AppIcon.LargeKey: return Resources.key_solid;
                 case AppIcon.LargeKeys: return Resources.gnupg_keys;
+                case AppIcon.General: return Resources.gear;
+                case AppIcon.Themes: return Resources.palette;
+                case AppIcon.Editor: return Resources.document_pencil;
+                case AppIcon.Security: return Resources.shield;
                 default: throw new ArgumentOutOfRangeException(nameof(icon));
             }
         }

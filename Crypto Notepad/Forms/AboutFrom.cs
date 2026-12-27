@@ -13,12 +13,10 @@ namespace Crypto_Notepad
         private const string repository = "https://github.com/Crypto-Notepad/Crypto-Notepad";
 
         private readonly Random rnd = new Random();
-        private readonly Color defaultLinkColor;
 
         public AboutFrom()
         {
             InitializeComponent();
-            defaultLinkColor = appLinksLabel.LinkColor;
             SetLinks(appLinksLabel, "     ",
                 ("Website", "https://crypto-notepad.github.io/"),
                 ("GitHub", repository),
@@ -60,10 +58,6 @@ namespace Crypto_Notepad
         internal override void ApplyTheme()
         {
             base.ApplyTheme();
-            foreach (LinkLabel label in new[] { appLinksLabel, contributorsLinksLabel, iconsLinksLabel, librariesLinksLabel, wordsLinksLabel })
-            {
-                label.LinkColor = WindowTheme.IsDark ? Color.LightSkyBlue : defaultLinkColor;
-            }
             foreach (Label label in new[] { appVersionLabel, contributorsLabel, iconsLabel, librariesLabel, wordsLabel })
             {
                 label.ForeColor = Theme.Blend(WindowTheme.BackColor, WindowTheme.ForeColor, 0.65);
