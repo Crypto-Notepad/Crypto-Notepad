@@ -27,7 +27,7 @@ namespace Crypto_Notepad
             SetLinks(contributorsLinksLabel, ", ",
                 ("smaragdus", "https://github.com/smaragdus"),
                 ("h5p9sl", "https://github.com/h5p9sl"));
-            // The pages of FatCow and CodeProject are gone, so these are the copies in the Internet Archive
+            // The page of FatCow is gone, so this is the copy in the Internet Archive
             SetLinks(iconsLinksLabel, ", ",
                 ("Fluent UI", "https://github.com/microsoft/fluentui-system-icons"),
                 ("Tabler", "https://github.com/tabler/tabler-icons"),
@@ -35,8 +35,7 @@ namespace Crypto_Notepad
                 ("Farm-Fresh", "https://web.archive.org/web/20210115231939/https://www.fatcow.com/free-icons"));
             SetLinks(librariesLinksLabel, ", ",
                 ("Argon2", "https://github.com/kmaragon/Konscious.Security.Cryptography"),
-                ("Fody", "https://github.com/Fody/Fody"),
-                ("Settings provider", "https://web.archive.org/web/20241210064558/https://www.codeproject.com/Articles/20917/Creating-a-Custom-Settings-Provider"));
+                ("Fody", "https://github.com/Fody/Fody"));
             SetLinks(wordsLinksLabel, ", ", ("EFF word list", "https://www.eff.org/dice"));
         }
 
