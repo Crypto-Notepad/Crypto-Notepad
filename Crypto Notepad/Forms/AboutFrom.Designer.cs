@@ -38,7 +38,7 @@
             this.copyInfoButton = new System.Windows.Forms.Button();
             this.descriptionLabel = new System.Windows.Forms.Label();
             this.appLinksLabel = new System.Windows.Forms.LinkLabel();
-            this.thanksGroupBox = new System.Windows.Forms.GroupBox();
+            this.thanksGroupBox = new Crypto_Notepad.HeadingGroupBox();
             this.contributorsLabel = new System.Windows.Forms.Label();
             this.contributorsLinksLabel = new System.Windows.Forms.LinkLabel();
             this.iconsLabel = new System.Windows.Forms.Label();
@@ -124,16 +124,16 @@
             this.thanksGroupBox.Controls.Add(this.librariesLinksLabel);
             this.thanksGroupBox.Controls.Add(this.wordsLabel);
             this.thanksGroupBox.Controls.Add(this.wordsLinksLabel);
-            this.thanksGroupBox.Location = new System.Drawing.Point(14, 148);
+            this.thanksGroupBox.Location = new System.Drawing.Point(17, 146);
             this.thanksGroupBox.Name = "thanksGroupBox";
-            this.thanksGroupBox.Size = new System.Drawing.Size(380, 136);
+            this.thanksGroupBox.Size = new System.Drawing.Size(378, 146);
             this.thanksGroupBox.TabIndex = 5;
             this.thanksGroupBox.TabStop = false;
             this.thanksGroupBox.Text = "Thanks to";
             // 
             // contributorsLabel
             // 
-            this.contributorsLabel.Location = new System.Drawing.Point(10, 24);
+            this.contributorsLabel.Location = new System.Drawing.Point(-3, 34);
             this.contributorsLabel.Name = "contributorsLabel";
             this.contributorsLabel.Size = new System.Drawing.Size(80, 20);
             this.contributorsLabel.TabIndex = 0;
@@ -142,9 +142,9 @@
             // contributorsLinksLabel
             // 
             this.contributorsLinksLabel.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
-            this.contributorsLinksLabel.Location = new System.Drawing.Point(96, 24);
+            this.contributorsLinksLabel.Location = new System.Drawing.Point(84, 34);
             this.contributorsLinksLabel.Name = "contributorsLinksLabel";
-            this.contributorsLinksLabel.Size = new System.Drawing.Size(276, 20);
+            this.contributorsLinksLabel.Size = new System.Drawing.Size(294, 20);
             this.contributorsLinksLabel.TabIndex = 1;
             this.contributorsLinksLabel.TabStop = true;
             this.contributorsLinksLabel.Text = "Links";
@@ -152,7 +152,7 @@
             // 
             // iconsLabel
             // 
-            this.iconsLabel.Location = new System.Drawing.Point(10, 46);
+            this.iconsLabel.Location = new System.Drawing.Point(-3, 56);
             this.iconsLabel.Name = "iconsLabel";
             this.iconsLabel.Size = new System.Drawing.Size(80, 20);
             this.iconsLabel.TabIndex = 2;
@@ -161,9 +161,9 @@
             // iconsLinksLabel
             // 
             this.iconsLinksLabel.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
-            this.iconsLinksLabel.Location = new System.Drawing.Point(96, 46);
+            this.iconsLinksLabel.Location = new System.Drawing.Point(84, 56);
             this.iconsLinksLabel.Name = "iconsLinksLabel";
-            this.iconsLinksLabel.Size = new System.Drawing.Size(276, 20);
+            this.iconsLinksLabel.Size = new System.Drawing.Size(294, 20);
             this.iconsLinksLabel.TabIndex = 3;
             this.iconsLinksLabel.TabStop = true;
             this.iconsLinksLabel.Text = "Links";
@@ -171,7 +171,7 @@
             // 
             // librariesLabel
             // 
-            this.librariesLabel.Location = new System.Drawing.Point(10, 68);
+            this.librariesLabel.Location = new System.Drawing.Point(-3, 78);
             this.librariesLabel.Name = "librariesLabel";
             this.librariesLabel.Size = new System.Drawing.Size(80, 20);
             this.librariesLabel.TabIndex = 4;
@@ -180,9 +180,9 @@
             // librariesLinksLabel
             // 
             this.librariesLinksLabel.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
-            this.librariesLinksLabel.Location = new System.Drawing.Point(96, 68);
+            this.librariesLinksLabel.Location = new System.Drawing.Point(84, 78);
             this.librariesLinksLabel.Name = "librariesLinksLabel";
-            this.librariesLinksLabel.Size = new System.Drawing.Size(276, 36);
+            this.librariesLinksLabel.Size = new System.Drawing.Size(294, 36);
             this.librariesLinksLabel.TabIndex = 5;
             this.librariesLinksLabel.TabStop = true;
             this.librariesLinksLabel.Text = "Links";
@@ -190,7 +190,7 @@
             // 
             // wordsLabel
             // 
-            this.wordsLabel.Location = new System.Drawing.Point(10, 106);
+            this.wordsLabel.Location = new System.Drawing.Point(-3, 116);
             this.wordsLabel.Name = "wordsLabel";
             this.wordsLabel.Size = new System.Drawing.Size(80, 20);
             this.wordsLabel.TabIndex = 6;
@@ -199,9 +199,9 @@
             // wordsLinksLabel
             // 
             this.wordsLinksLabel.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
-            this.wordsLinksLabel.Location = new System.Drawing.Point(96, 106);
+            this.wordsLinksLabel.Location = new System.Drawing.Point(84, 116);
             this.wordsLinksLabel.Name = "wordsLinksLabel";
-            this.wordsLinksLabel.Size = new System.Drawing.Size(276, 20);
+            this.wordsLinksLabel.Size = new System.Drawing.Size(294, 20);
             this.wordsLinksLabel.TabIndex = 7;
             this.wordsLinksLabel.TabStop = true;
             this.wordsLinksLabel.Text = "Links";
@@ -212,7 +212,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.Color.White;
-            this.ClientSize = new System.Drawing.Size(408, 298);
+            this.ClientSize = new System.Drawing.Size(408, 302);
             this.Controls.Add(this.thanksGroupBox);
             this.Controls.Add(this.appLinksLabel);
             this.Controls.Add(this.descriptionLabel);
@@ -247,7 +247,7 @@
         private System.Windows.Forms.Button copyInfoButton;
         private System.Windows.Forms.Label descriptionLabel;
         private System.Windows.Forms.LinkLabel appLinksLabel;
-        private System.Windows.Forms.GroupBox thanksGroupBox;
+        private Crypto_Notepad.HeadingGroupBox thanksGroupBox;
         private System.Windows.Forms.Label contributorsLabel;
         private System.Windows.Forms.LinkLabel contributorsLinksLabel;
         private System.Windows.Forms.Label iconsLabel;

@@ -152,6 +152,7 @@
             this.fileLockedOkButton = new System.Windows.Forms.Button();
             this.fileLockedKeyTextBox = new System.Windows.Forms.PlaceholderTextBox();
             this.fileLockedShowKey = new Crypto_Notepad.ScaledPictureBox();
+            this.fileLockedPictureBox = new Crypto_Notepad.ScaledPictureBox();
             this.fileLockedLabel = new System.Windows.Forms.Label();
             this.toolTip = new Crypto_Notepad.ThemeToolTip(this.components);
             this.richTextBoxPanel = new System.Windows.Forms.Panel();
@@ -1420,11 +1421,12 @@
             this.fileLockedPanel.Controls.Add(this.fileLockedKeyTextBox);
             this.fileLockedPanel.Controls.Add(this.fileLockedShowKey);
             this.fileLockedPanel.Controls.Add(this.fileLockedLabel);
-            this.fileLockedPanel.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.fileLockedPanel.Controls.Add(this.fileLockedPictureBox);
+            this.fileLockedPanel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.fileLockedPanel.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.fileLockedPanel.Location = new System.Drawing.Point(160, 71);
+            this.fileLockedPanel.Location = new System.Drawing.Point(140, 59);
             this.fileLockedPanel.Name = "fileLockedPanel";
-            this.fileLockedPanel.Size = new System.Drawing.Size(261, 91);
+            this.fileLockedPanel.Size = new System.Drawing.Size(300, 116);
             this.fileLockedPanel.TabIndex = 20;
             this.fileLockedPanel.Visible = false;
             this.fileLockedPanel.VisibleChanged += new System.EventHandler(this.FileLockedPanel_VisibleChanged);
@@ -1438,7 +1440,7 @@
             this.fileLockedCloseButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.fileLockedCloseButton.Font = new System.Drawing.Font("Segoe UI Black", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.fileLockedCloseButton.ForeColor = System.Drawing.Color.DimGray;
-            this.fileLockedCloseButton.Location = new System.Drawing.Point(239, -2);
+            this.fileLockedCloseButton.Location = new System.Drawing.Point(273, 4);
             this.fileLockedCloseButton.Name = "fileLockedCloseButton";
             this.fileLockedCloseButton.Size = new System.Drawing.Size(23, 23);
             this.fileLockedCloseButton.TabIndex = 11;
@@ -1453,9 +1455,9 @@
             // 
             this.fileLockedOkButton.Enabled = false;
             this.fileLockedOkButton.ForeColor = System.Drawing.SystemColors.ActiveCaptionText;
-            this.fileLockedOkButton.Location = new System.Drawing.Point(6, 60);
+            this.fileLockedOkButton.Location = new System.Drawing.Point(208, 77);
             this.fileLockedOkButton.Name = "fileLockedOkButton";
-            this.fileLockedOkButton.Size = new System.Drawing.Size(57, 23);
+            this.fileLockedOkButton.Size = new System.Drawing.Size(76, 26);
             this.fileLockedOkButton.TabIndex = 10;
             this.fileLockedOkButton.Text = "OK";
             this.fileLockedOkButton.UseVisualStyleBackColor = true;
@@ -1463,13 +1465,13 @@
             // 
             // fileLockedKeyTextBox
             // 
-            this.fileLockedKeyTextBox.Location = new System.Drawing.Point(6, 34);
+            this.fileLockedKeyTextBox.Location = new System.Drawing.Point(14, 44);
             this.fileLockedKeyTextBox.Name = "fileLockedKeyTextBox";
             this.fileLockedKeyTextBox.Placeholder = "Password";
             this.fileLockedKeyTextBox.PlaceholderActiveForeColor = System.Drawing.Color.DarkGray;
-            this.fileLockedKeyTextBox.PlaceholderFont = new System.Drawing.Font("Segoe UI", 8.25F);
+            this.fileLockedKeyTextBox.PlaceholderFont = new System.Drawing.Font("Segoe UI", 9F);
             this.fileLockedKeyTextBox.PlaceholderForeColor = System.Drawing.Color.DarkGray;
-            this.fileLockedKeyTextBox.Size = new System.Drawing.Size(231, 22);
+            this.fileLockedKeyTextBox.Size = new System.Drawing.Size(244, 23);
             this.fileLockedKeyTextBox.TabIndex = 8;
             this.fileLockedKeyTextBox.UseSystemPasswordChar = true;
             this.fileLockedKeyTextBox.TextChanged += new System.EventHandler(this.FileLockedKeyTextBox_TextChanged);
@@ -1477,22 +1479,30 @@
             // 
             // fileLockedShowKey
             // 
-            this.fileLockedShowKey.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.fileLockedShowKey.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.fileLockedShowKey.Location = new System.Drawing.Point(239, 34);
+            this.fileLockedShowKey.Location = new System.Drawing.Point(260, 44);
             this.fileLockedShowKey.Name = "fileLockedShowKey";
-            this.fileLockedShowKey.Size = new System.Drawing.Size(18, 22);
+            this.fileLockedShowKey.Size = new System.Drawing.Size(24, 23);
             this.fileLockedShowKey.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.fileLockedShowKey.TabIndex = 9;
             this.fileLockedShowKey.TabStop = false;
             this.fileLockedShowKey.Click += new System.EventHandler(this.FileLockedShowKey_Click);
+            // 
+            // fileLockedPictureBox
+            // 
+            this.fileLockedPictureBox.Location = new System.Drawing.Point(14, 12);
+            this.fileLockedPictureBox.Name = "fileLockedPictureBox";
+            this.fileLockedPictureBox.Size = new System.Drawing.Size(16, 16);
+            this.fileLockedPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
+            this.fileLockedPictureBox.TabIndex = 12;
+            this.fileLockedPictureBox.TabStop = false;
             // 
             // fileLockedLabel
             // 
             this.fileLockedLabel.AutoEllipsis = true;
             this.fileLockedLabel.AutoSize = true;
             this.fileLockedLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.fileLockedLabel.Location = new System.Drawing.Point(95, 3);
+            this.fileLockedLabel.Location = new System.Drawing.Point(34, 11);
             this.fileLockedLabel.Name = "fileLockedLabel";
             this.fileLockedLabel.Size = new System.Drawing.Size(71, 17);
             this.fileLockedLabel.TabIndex = 7;
@@ -1707,6 +1717,7 @@
         protected internal System.Windows.Forms.Panel fileLockedPanel;
         protected internal System.Windows.Forms.Label fileLockedLabel;
         protected internal Crypto_Notepad.ScaledPictureBox fileLockedShowKey;
+        private Crypto_Notepad.ScaledPictureBox fileLockedPictureBox;
         protected internal System.Windows.Forms.Button fileLockedOkButton;
         protected internal System.Windows.Forms.Button fileLockedCloseButton;
         protected internal System.Windows.Forms.ToolStripMenuItem alwaysOnTopMainMenu;

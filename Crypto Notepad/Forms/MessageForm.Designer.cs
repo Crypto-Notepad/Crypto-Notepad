@@ -30,6 +30,7 @@
             // layoutPanel
             // 
             this.layoutPanel.AutoSize = true;
+            this.layoutPanel.Margin = new System.Windows.Forms.Padding(0);
             this.layoutPanel.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.layoutPanel.ColumnCount = 1;
             this.layoutPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
@@ -85,7 +86,7 @@
             this.buttonsPanel.Anchor = System.Windows.Forms.AnchorStyles.Right;
             this.buttonsPanel.AutoSize = true;
             this.buttonsPanel.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            this.buttonsPanel.Margin = new System.Windows.Forms.Padding(12, 10, 12, 10);
+            this.buttonsPanel.Margin = new System.Windows.Forms.Padding(12, 10, 16, 10);
             this.buttonsPanel.Name = "buttonsPanel";
             this.buttonsPanel.TabIndex = 1;
             this.buttonsPanel.WrapContents = false;

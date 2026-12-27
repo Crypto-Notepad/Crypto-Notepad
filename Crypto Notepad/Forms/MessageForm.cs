@@ -63,7 +63,7 @@ namespace Crypto_Notepad
         {
             foreach (Button button in buttonsPanel.Controls)
             {
-                button.Size = HighDpi.Scale(new Size(80, 25), HighDpi.StandardDpi, DeviceDpi);
+                button.Size = HighDpi.Scale(new Size(84, 26), HighDpi.StandardDpi, DeviceDpi);
                 button.Margin = new Padding(HighDpi.Scale(6, HighDpi.StandardDpi, DeviceDpi), 0, 0, 0);
             }
             CenterToParent();

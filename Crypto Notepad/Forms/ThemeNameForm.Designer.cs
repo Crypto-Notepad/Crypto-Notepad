@@ -25,26 +25,26 @@ namespace Crypto_Notepad
             // 
             // nameTextBox
             // 
-            this.nameTextBox.Location = new System.Drawing.Point(12, 14);
+            this.nameTextBox.Location = new System.Drawing.Point(16, 16);
             this.nameTextBox.Name = "nameTextBox";
-            this.nameTextBox.Size = new System.Drawing.Size(256, 23);
+            this.nameTextBox.Size = new System.Drawing.Size(264, 23);
             this.nameTextBox.TabIndex = 0;
             this.nameTextBox.TextChanged += new System.EventHandler(this.NameTextBox_TextChanged);
             // 
             // errorLabel
             // 
             this.errorLabel.ForeColor = System.Drawing.Color.Red;
-            this.errorLabel.Location = new System.Drawing.Point(9, 40);
+            this.errorLabel.Location = new System.Drawing.Point(13, 43);
             this.errorLabel.Name = "errorLabel";
-            this.errorLabel.Size = new System.Drawing.Size(259, 17);
+            this.errorLabel.Size = new System.Drawing.Size(267, 17);
             this.errorLabel.TabIndex = 1;
             // 
             // okButton
             // 
             this.okButton.DialogResult = System.Windows.Forms.DialogResult.OK;
-            this.okButton.Location = new System.Drawing.Point(110, 64);
+            this.okButton.Location = new System.Drawing.Point(106, 68);
             this.okButton.Name = "okButton";
-            this.okButton.Size = new System.Drawing.Size(76, 25);
+            this.okButton.Size = new System.Drawing.Size(84, 26);
             this.okButton.TabIndex = 2;
             this.okButton.Text = "OK";
             this.okButton.UseVisualStyleBackColor = true;
@@ -52,9 +52,9 @@ namespace Crypto_Notepad
             // cancelButton
             // 
             this.cancelButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.cancelButton.Location = new System.Drawing.Point(192, 64);
+            this.cancelButton.Location = new System.Drawing.Point(196, 68);
             this.cancelButton.Name = "cancelButton";
-            this.cancelButton.Size = new System.Drawing.Size(76, 25);
+            this.cancelButton.Size = new System.Drawing.Size(84, 26);
             this.cancelButton.TabIndex = 3;
             this.cancelButton.Text = "Cancel";
             this.cancelButton.UseVisualStyleBackColor = true;
@@ -65,7 +65,7 @@ namespace Crypto_Notepad
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.CancelButton = this.cancelButton;
-            this.ClientSize = new System.Drawing.Size(280, 101);
+            this.ClientSize = new System.Drawing.Size(296, 108);
             this.Controls.Add(this.nameTextBox);
             this.Controls.Add(this.errorLabel);
             this.Controls.Add(this.okButton);

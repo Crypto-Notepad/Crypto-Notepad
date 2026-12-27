@@ -24,24 +24,24 @@
             // 
             // messageLabel
             // 
-            this.messageLabel.Location = new System.Drawing.Point(9, 14);
+            this.messageLabel.Location = new System.Drawing.Point(13, 14);
             this.messageLabel.Name = "messageLabel";
-            this.messageLabel.Size = new System.Drawing.Size(302, 17);
+            this.messageLabel.Size = new System.Drawing.Size(291, 17);
             this.messageLabel.TabIndex = 0;
             // 
             // progressBar
             // 
-            this.progressBar.Location = new System.Drawing.Point(12, 38);
+            this.progressBar.Location = new System.Drawing.Point(16, 40);
             this.progressBar.Name = "progressBar";
-            this.progressBar.Size = new System.Drawing.Size(296, 20);
+            this.progressBar.Size = new System.Drawing.Size(288, 20);
             this.progressBar.TabIndex = 1;
             // 
             // cancelButton
             // 
             this.cancelButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.cancelButton.Location = new System.Drawing.Point(232, 72);
+            this.cancelButton.Location = new System.Drawing.Point(220, 74);
             this.cancelButton.Name = "cancelButton";
-            this.cancelButton.Size = new System.Drawing.Size(76, 23);
+            this.cancelButton.Size = new System.Drawing.Size(84, 26);
             this.cancelButton.TabIndex = 2;
             this.cancelButton.Text = "Cancel";
             this.cancelButton.UseVisualStyleBackColor = true;
@@ -51,7 +51,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.CancelButton = this.cancelButton;
-            this.ClientSize = new System.Drawing.Size(320, 107);
+            this.ClientSize = new System.Drawing.Size(320, 114);
             this.Controls.Add(this.cancelButton);
             this.Controls.Add(this.progressBar);
             this.Controls.Add(this.messageLabel);
