@@ -66,7 +66,12 @@
             this.insertDateTimeMainMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.mainMenuSeparator7 = new System.Windows.Forms.ToolStripSeparator();
             this.clearMainMenu = new System.Windows.Forms.ToolStripMenuItem();
+            this.viewMainMenu = new System.Windows.Forms.ToolStripMenuItem();
+            this.rightToLeftMainMenu = new System.Windows.Forms.ToolStripMenuItem();
+            this.mainMenuSeparator9 = new System.Windows.Forms.ToolStripSeparator();
             this.toolsMainMenu = new System.Windows.Forms.ToolStripMenuItem();
+            this.mainMenuSeparator10 = new System.Windows.Forms.ToolStripSeparator();
+            this.mainMenuSeparator11 = new System.Windows.Forms.ToolStripSeparator();
             this.alwaysOnTopMainMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.passwordGeneratorMainMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.changePasswordMainMenu = new System.Windows.Forms.ToolStripMenuItem();
@@ -90,6 +95,7 @@
             this.pasteContextMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.deleteContextMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.contextMenuSeparator2 = new System.Windows.Forms.ToolStripSeparator();
+            this.contextMenuSeparator3 = new System.Windows.Forms.ToolStripSeparator();
             this.selectAllContextMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.rightToLeftContextMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.clearContextMenu = new System.Windows.Forms.ToolStripMenuItem();
@@ -139,6 +145,7 @@
             this.showWindowTrayMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.hideWindowTrayMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
+            this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
             this.exitTrayMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.fileLockedPanel = new System.Windows.Forms.Panel();
             this.fileLockedCloseButton = new System.Windows.Forms.Button();
@@ -185,6 +192,7 @@
             this.mainMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.fileMainMenu,
             this.editMainMenu,
+            this.viewMainMenu,
             this.toolsMainMenu,
             this.helpMainMenu,
             this.debugMainMenu});
@@ -214,7 +222,7 @@
             this.fileMainMenu.ForeColor = System.Drawing.SystemColors.ControlText;
             this.fileMainMenu.Name = "fileMainMenu";
             this.fileMainMenu.Size = new System.Drawing.Size(37, 24);
-            this.fileMainMenu.Text = "File";
+            this.fileMainMenu.Text = "&File";
             this.fileMainMenu.DropDownOpening += new System.EventHandler(this.FileMainMenu_DropDownOpening);
             // 
             // newMainMenu
@@ -223,7 +231,7 @@
             this.newMainMenu.ShortcutKeyDisplayString = "";
             this.newMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.N)));
             this.newMainMenu.Size = new System.Drawing.Size(248, 22);
-            this.newMainMenu.Text = "New";
+            this.newMainMenu.Text = "&New";
             this.newMainMenu.Click += new System.EventHandler(this.NewMainMenu_Click);
             // 
             // openMainMenu
@@ -231,14 +239,14 @@
             this.openMainMenu.Name = "openMainMenu";
             this.openMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.O)));
             this.openMainMenu.Size = new System.Drawing.Size(248, 22);
-            this.openMainMenu.Text = "Open...";
+            this.openMainMenu.Text = "&Open...";
             this.openMainMenu.Click += new System.EventHandler(this.OpenMainMenu_Click);
             // 
             // recentFilesMainMenu
             // 
             this.recentFilesMainMenu.Name = "recentFilesMainMenu";
             this.recentFilesMainMenu.Size = new System.Drawing.Size(248, 22);
-            this.recentFilesMainMenu.Text = "Recent Files";
+            this.recentFilesMainMenu.Text = "&Recent Files";
             // 
             // mainMenuSeparator1
             // 
@@ -250,7 +258,7 @@
             this.saveMainMenu.Name = "saveMainMenu";
             this.saveMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.S)));
             this.saveMainMenu.Size = new System.Drawing.Size(248, 22);
-            this.saveMainMenu.Text = "Save";
+            this.saveMainMenu.Text = "&Save";
             this.saveMainMenu.Click += new System.EventHandler(this.SaveMainMenu_Click);
             // 
             // saveAsMainMenu
@@ -259,7 +267,7 @@
             this.saveAsMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)(((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift) 
             | System.Windows.Forms.Keys.S)));
             this.saveAsMainMenu.Size = new System.Drawing.Size(248, 22);
-            this.saveAsMainMenu.Text = "Save As...";
+            this.saveAsMainMenu.Text = "Save &As...";
             this.saveAsMainMenu.Click += new System.EventHandler(this.SaveAsMainMenu_Click);
             // 
             // saveCloseFileMainMenu
@@ -268,7 +276,7 @@
             this.saveCloseFileMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)(((System.Windows.Forms.Keys.Alt | System.Windows.Forms.Keys.Shift) 
             | System.Windows.Forms.Keys.S)));
             this.saveCloseFileMainMenu.Size = new System.Drawing.Size(248, 22);
-            this.saveCloseFileMainMenu.Text = "Save && Close File";
+            this.saveCloseFileMainMenu.Text = "Save && &Close File";
             this.saveCloseFileMainMenu.Click += new System.EventHandler(this.SaveCloseFileMainMenu_Click);
             // 
             // mainMenuSeparator2
@@ -282,7 +290,7 @@
             this.openFileLocationMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)(((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift) 
             | System.Windows.Forms.Keys.O)));
             this.openFileLocationMainMenu.Size = new System.Drawing.Size(248, 22);
-            this.openFileLocationMainMenu.Text = "Open File Location";
+            this.openFileLocationMainMenu.Text = "Open File &Location";
             this.openFileLocationMainMenu.Click += new System.EventHandler(this.OpenFileLocationMainMenu_Click);
             // 
             // deleteFileMainMenu
@@ -291,7 +299,7 @@
             this.deleteFileMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)(((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift) 
             | System.Windows.Forms.Keys.D)));
             this.deleteFileMainMenu.Size = new System.Drawing.Size(248, 22);
-            this.deleteFileMainMenu.Text = "Delete File";
+            this.deleteFileMainMenu.Text = "&Delete File";
             this.deleteFileMainMenu.Click += new System.EventHandler(this.DeleteFileToolStripMenuItem_Click);
             // 
             // tryToDecryptMainMenu
@@ -300,7 +308,7 @@
             this.tryToDecryptMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)(((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift) 
             | System.Windows.Forms.Keys.E)));
             this.tryToDecryptMainMenu.Size = new System.Drawing.Size(248, 22);
-            this.tryToDecryptMainMenu.Text = "Try to Decrypt";
+            this.tryToDecryptMainMenu.Text = "&Try to Decrypt";
             this.tryToDecryptMainMenu.Click += new System.EventHandler(this.TryToDecryptMainMenu_Click);
             // 
             // mainMenuSeparator3
@@ -313,7 +321,7 @@
             this.exitMainMenu.Name = "exitMainMenu";
             this.exitMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Q)));
             this.exitMainMenu.Size = new System.Drawing.Size(248, 22);
-            this.exitMainMenu.Text = "Exit";
+            this.exitMainMenu.Text = "E&xit";
             this.exitMainMenu.Click += new System.EventHandler(this.ExitMainMenu_Click);
             // 
             // editMainMenu
@@ -326,6 +334,7 @@
             this.copyMainMenu,
             this.pasteMainMenu,
             this.deleteMainMenu,
+            this.clearClipboardMainMenu,
             this.mainMenuSeparator5,
             this.findMainMenu,
             this.findNextMainMenu,
@@ -333,16 +342,14 @@
             this.replaceMainMenu,
             this.mainMenuSeparator6,
             this.selectAllMainMenu,
-            this.clearClipboardMainMenu,
-            this.wordWrapMainMenu,
-            this.readOnlyMainMenu,
             this.insertDateTimeMainMenu,
+            this.clearMainMenu,
             this.mainMenuSeparator7,
-            this.clearMainMenu});
+            this.readOnlyMainMenu});
             this.editMainMenu.ForeColor = System.Drawing.SystemColors.ControlText;
             this.editMainMenu.Name = "editMainMenu";
             this.editMainMenu.Size = new System.Drawing.Size(39, 24);
-            this.editMainMenu.Text = "Edit";
+            this.editMainMenu.Text = "&Edit";
             this.editMainMenu.DropDownOpening += new System.EventHandler(this.EditMainMenu_DropDownOpening);
             this.editMainMenu.DropDownOpened += new System.EventHandler(this.EditMainMenu_DropDownOpened);
             // 
@@ -351,7 +358,7 @@
             this.undoMainMenu.Name = "undoMainMenu";
             this.undoMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Z)));
             this.undoMainMenu.Size = new System.Drawing.Size(198, 22);
-            this.undoMainMenu.Text = "Undo";
+            this.undoMainMenu.Text = "&Undo";
             this.undoMainMenu.Click += new System.EventHandler(this.UndoMainMenu_Click);
             // 
             // redoMainMenu
@@ -359,7 +366,7 @@
             this.redoMainMenu.Name = "redoMainMenu";
             this.redoMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Y)));
             this.redoMainMenu.Size = new System.Drawing.Size(198, 22);
-            this.redoMainMenu.Text = "Redo";
+            this.redoMainMenu.Text = "&Redo";
             this.redoMainMenu.Click += new System.EventHandler(this.RedoMainMenu_Click);
             // 
             // mainMenuSeparator4
@@ -373,7 +380,7 @@
             this.cutMainMenu.Name = "cutMainMenu";
             this.cutMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.X)));
             this.cutMainMenu.Size = new System.Drawing.Size(198, 22);
-            this.cutMainMenu.Text = "Cut";
+            this.cutMainMenu.Text = "Cu&t";
             this.cutMainMenu.Click += new System.EventHandler(this.CutMainMenu_Click);
             // 
             // copyMainMenu
@@ -382,7 +389,7 @@
             this.copyMainMenu.Name = "copyMainMenu";
             this.copyMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.C)));
             this.copyMainMenu.Size = new System.Drawing.Size(198, 22);
-            this.copyMainMenu.Text = "Copy";
+            this.copyMainMenu.Text = "&Copy";
             this.copyMainMenu.Click += new System.EventHandler(this.CopyMainMenu_Click);
             // 
             // pasteMainMenu
@@ -390,7 +397,7 @@
             this.pasteMainMenu.Name = "pasteMainMenu";
             this.pasteMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.V)));
             this.pasteMainMenu.Size = new System.Drawing.Size(198, 22);
-            this.pasteMainMenu.Text = "Paste";
+            this.pasteMainMenu.Text = "&Paste";
             this.pasteMainMenu.Click += new System.EventHandler(this.PasteMainMenu_Click);
             // 
             // deleteMainMenu
@@ -399,7 +406,7 @@
             this.deleteMainMenu.Name = "deleteMainMenu";
             this.deleteMainMenu.ShortcutKeyDisplayString = "Del";
             this.deleteMainMenu.Size = new System.Drawing.Size(198, 22);
-            this.deleteMainMenu.Text = "Delete";
+            this.deleteMainMenu.Text = "&Delete";
             this.deleteMainMenu.Click += new System.EventHandler(this.DeleteMainMenu_Click);
             // 
             // mainMenuSeparator5
@@ -412,7 +419,7 @@
             this.findMainMenu.Name = "findMainMenu";
             this.findMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.F)));
             this.findMainMenu.Size = new System.Drawing.Size(198, 22);
-            this.findMainMenu.Text = "Find";
+            this.findMainMenu.Text = "&Find...";
             this.findMainMenu.Click += new System.EventHandler(this.FindMainMenu_Click);
             // 
             // findNextMainMenu
@@ -420,7 +427,7 @@
             this.findNextMainMenu.Name = "findNextMainMenu";
             this.findNextMainMenu.ShortcutKeys = System.Windows.Forms.Keys.F3;
             this.findNextMainMenu.Size = new System.Drawing.Size(198, 22);
-            this.findNextMainMenu.Text = "Find Next";
+            this.findNextMainMenu.Text = "Find &Next";
             this.findNextMainMenu.Click += new System.EventHandler(this.FindNextMainMenu_Click);
             // 
             // findPreviousMainMenu
@@ -428,7 +435,7 @@
             this.findPreviousMainMenu.Name = "findPreviousMainMenu";
             this.findPreviousMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.F3)));
             this.findPreviousMainMenu.Size = new System.Drawing.Size(198, 22);
-            this.findPreviousMainMenu.Text = "Find Previous";
+            this.findPreviousMainMenu.Text = "Find Pre&vious";
             this.findPreviousMainMenu.Click += new System.EventHandler(this.FindPreviousMainMenu_Click);
             // 
             // replaceMainMenu
@@ -436,7 +443,7 @@
             this.replaceMainMenu.Name = "replaceMainMenu";
             this.replaceMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.H)));
             this.replaceMainMenu.Size = new System.Drawing.Size(198, 22);
-            this.replaceMainMenu.Text = "Replace";
+            this.replaceMainMenu.Text = "R&eplace...";
             this.replaceMainMenu.Click += new System.EventHandler(this.ReplaceMainMenu_Click);
             // 
             // mainMenuSeparator6
@@ -450,7 +457,7 @@
             this.selectAllMainMenu.ShortcutKeyDisplayString = "";
             this.selectAllMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.A)));
             this.selectAllMainMenu.Size = new System.Drawing.Size(198, 22);
-            this.selectAllMainMenu.Text = "Select All";
+            this.selectAllMainMenu.Text = "Select &All";
             this.selectAllMainMenu.Click += new System.EventHandler(this.SelectAllMainMenu_Click);
             // 
             // clearClipboardMainMenu
@@ -458,7 +465,7 @@
             this.clearClipboardMainMenu.Name = "clearClipboardMainMenu";
             this.clearClipboardMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.D)));
             this.clearClipboardMainMenu.Size = new System.Drawing.Size(198, 22);
-            this.clearClipboardMainMenu.Text = "Clear Clipboard";
+            this.clearClipboardMainMenu.Text = "Clear Clip&board";
             this.clearClipboardMainMenu.Click += new System.EventHandler(this.ClearClipboardMainMenu_Click);
             // 
             // wordWrapMainMenu
@@ -469,7 +476,7 @@
             this.wordWrapMainMenu.Name = "wordWrapMainMenu";
             this.wordWrapMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.W)));
             this.wordWrapMainMenu.Size = new System.Drawing.Size(198, 22);
-            this.wordWrapMainMenu.Text = "Word Wrap";
+            this.wordWrapMainMenu.Text = "&Word Wrap";
             this.wordWrapMainMenu.Click += new System.EventHandler(this.WordWrapMainMenu_Click);
             // 
             // readOnlyMainMenu
@@ -478,7 +485,7 @@
             this.readOnlyMainMenu.Name = "readOnlyMainMenu";
             this.readOnlyMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.R)));
             this.readOnlyMainMenu.Size = new System.Drawing.Size(198, 22);
-            this.readOnlyMainMenu.Text = "Readonly";
+            this.readOnlyMainMenu.Text = "Read-&Only";
             this.readOnlyMainMenu.Click += new System.EventHandler(this.ReadOnlyMainMenu_Click);
             // 
             // insertDateTimeMainMenu
@@ -486,7 +493,7 @@
             this.insertDateTimeMainMenu.Name = "insertDateTimeMainMenu";
             this.insertDateTimeMainMenu.ShortcutKeys = System.Windows.Forms.Keys.F5;
             this.insertDateTimeMainMenu.Size = new System.Drawing.Size(198, 22);
-            this.insertDateTimeMainMenu.Text = "Insert Date Time";
+            this.insertDateTimeMainMenu.Text = "&Insert Date Time";
             this.insertDateTimeMainMenu.Click += new System.EventHandler(this.InsertDateTimeMainMenu_Click);
             // 
             // mainMenuSeparator7
@@ -499,22 +506,47 @@
             this.clearMainMenu.Name = "clearMainMenu";
             this.clearMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Delete)));
             this.clearMainMenu.Size = new System.Drawing.Size(198, 22);
-            this.clearMainMenu.Text = "Clear";
+            this.clearMainMenu.Text = "Clear Te&xt";
             this.clearMainMenu.Click += new System.EventHandler(this.ClearMainMenu_Click);
+            // 
+            // viewMainMenu
+            // 
+            this.viewMainMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.wordWrapMainMenu,
+            this.rightToLeftMainMenu,
+            this.mainMenuSeparator9,
+            this.alwaysOnTopMainMenu});
+            this.viewMainMenu.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.viewMainMenu.Name = "viewMainMenu";
+            this.viewMainMenu.Size = new System.Drawing.Size(44, 24);
+            this.viewMainMenu.Text = "&View";
+            // 
+            // rightToLeftMainMenu
+            // 
+            this.rightToLeftMainMenu.Name = "rightToLeftMainMenu";
+            this.rightToLeftMainMenu.Size = new System.Drawing.Size(198, 22);
+            this.rightToLeftMainMenu.Text = "&Right-to-Left Reading";
+            this.rightToLeftMainMenu.Click += new System.EventHandler(this.RightToLeftMainMenu_Click);
+            // 
+            // mainMenuSeparator9
+            // 
+            this.mainMenuSeparator9.Name = "mainMenuSeparator9";
+            this.mainMenuSeparator9.Size = new System.Drawing.Size(195, 6);
             // 
             // toolsMainMenu
             // 
             this.toolsMainMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.alwaysOnTopMainMenu,
             this.passwordGeneratorMainMenu,
             this.changePasswordMainMenu,
             this.lockMainMenu,
-            this.settingsMainMenu,
-            this.pasteBoardMainMenu});
+            this.mainMenuSeparator10,
+            this.pasteBoardMainMenu,
+            this.mainMenuSeparator11,
+            this.settingsMainMenu});
             this.toolsMainMenu.ForeColor = System.Drawing.SystemColors.ControlText;
             this.toolsMainMenu.Name = "toolsMainMenu";
             this.toolsMainMenu.Size = new System.Drawing.Size(46, 24);
-            this.toolsMainMenu.Text = "Tools";
+            this.toolsMainMenu.Text = "&Tools";
             this.toolsMainMenu.DropDownOpening += new System.EventHandler(this.ToolsMainMenu_DropDownOpening);
             // 
             // alwaysOnTopMainMenu
@@ -523,7 +555,7 @@
             this.alwaysOnTopMainMenu.Name = "alwaysOnTopMainMenu";
             this.alwaysOnTopMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.T)));
             this.alwaysOnTopMainMenu.Size = new System.Drawing.Size(245, 22);
-            this.alwaysOnTopMainMenu.Text = "Always on Top";
+            this.alwaysOnTopMainMenu.Text = "Always on &Top";
             this.alwaysOnTopMainMenu.Click += new System.EventHandler(this.AlwaysOnTopMainMenu_Click);
             // 
             // passwordGeneratorMainMenu
@@ -531,7 +563,7 @@
             this.passwordGeneratorMainMenu.Name = "passwordGeneratorMainMenu";
             this.passwordGeneratorMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.P)));
             this.passwordGeneratorMainMenu.Size = new System.Drawing.Size(245, 22);
-            this.passwordGeneratorMainMenu.Text = "Password Generator";
+            this.passwordGeneratorMainMenu.Text = "Password &Generator";
             this.passwordGeneratorMainMenu.Click += new System.EventHandler(this.PasswordGeneratorMainMenu_Click);
             // 
             // changePasswordMainMenu
@@ -540,7 +572,7 @@
             this.changePasswordMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)(((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift) 
             | System.Windows.Forms.Keys.P)));
             this.changePasswordMainMenu.Size = new System.Drawing.Size(245, 22);
-            this.changePasswordMainMenu.Text = "Change Password";
+            this.changePasswordMainMenu.Text = "&Change Password...";
             this.changePasswordMainMenu.Click += new System.EventHandler(this.ChangePasswordMainMenu_Click);
             // 
             // lockMainMenu
@@ -548,7 +580,7 @@
             this.lockMainMenu.Name = "lockMainMenu";
             this.lockMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.L)));
             this.lockMainMenu.Size = new System.Drawing.Size(245, 22);
-            this.lockMainMenu.Text = "Lock";
+            this.lockMainMenu.Text = "&Lock";
             this.lockMainMenu.Click += new System.EventHandler(this.LockMainMenu_Click);
             // 
             // settingsMainMenu
@@ -558,7 +590,7 @@
             this.settingsMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)(((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift) 
             | System.Windows.Forms.Keys.T)));
             this.settingsMainMenu.Size = new System.Drawing.Size(245, 22);
-            this.settingsMainMenu.Text = "Settings";
+            this.settingsMainMenu.Text = "&Settings";
             this.settingsMainMenu.Click += new System.EventHandler(this.SettingsMainMenu_Click);
             // 
             // pasteBoardMainMenu
@@ -566,8 +598,18 @@
             this.pasteBoardMainMenu.CheckOnClick = true;
             this.pasteBoardMainMenu.Name = "pasteBoardMainMenu";
             this.pasteBoardMainMenu.Size = new System.Drawing.Size(245, 22);
-            this.pasteBoardMainMenu.Text = "Use as Paste Board";
+            this.pasteBoardMainMenu.Text = "Use as Paste &Board";
             this.pasteBoardMainMenu.Click += new System.EventHandler(this.PasteBoardMainMenu_Click);
+            // 
+            // mainMenuSeparator10
+            // 
+            this.mainMenuSeparator10.Name = "mainMenuSeparator10";
+            this.mainMenuSeparator10.Size = new System.Drawing.Size(242, 6);
+            // 
+            // mainMenuSeparator11
+            // 
+            this.mainMenuSeparator11.Name = "mainMenuSeparator11";
+            this.mainMenuSeparator11.Size = new System.Drawing.Size(242, 6);
             // 
             // helpMainMenu
             // 
@@ -579,14 +621,14 @@
             this.helpMainMenu.ForeColor = System.Drawing.SystemColors.ControlText;
             this.helpMainMenu.Name = "helpMainMenu";
             this.helpMainMenu.Size = new System.Drawing.Size(44, 24);
-            this.helpMainMenu.Text = "Help";
+            this.helpMainMenu.Text = "&Help";
             // 
             // documentationMainMenu
             // 
             this.documentationMainMenu.Name = "documentationMainMenu";
             this.documentationMainMenu.ShortcutKeys = System.Windows.Forms.Keys.F1;
             this.documentationMainMenu.Size = new System.Drawing.Size(222, 22);
-            this.documentationMainMenu.Text = "Documentation";
+            this.documentationMainMenu.Text = "&Documentation";
             this.documentationMainMenu.Click += new System.EventHandler(this.DocumentationMainMenu_Click);
             // 
             // checkForUpdatesMainMenu
@@ -595,7 +637,7 @@
             this.checkForUpdatesMainMenu.RightToLeftAutoMirrorImage = true;
             this.checkForUpdatesMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.U)));
             this.checkForUpdatesMainMenu.Size = new System.Drawing.Size(222, 22);
-            this.checkForUpdatesMainMenu.Text = "Сheck for Updates...";
+            this.checkForUpdatesMainMenu.Text = "&Check for Updates...";
             this.checkForUpdatesMainMenu.Click += new System.EventHandler(this.CheckForUpdatesMainMenu_Click);
             // 
             // mainMenuSeparator8
@@ -612,7 +654,7 @@
             this.aboutMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)(((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift) 
             | System.Windows.Forms.Keys.A)));
             this.aboutMainMenu.Size = new System.Drawing.Size(222, 22);
-            this.aboutMainMenu.Text = "About";
+            this.aboutMainMenu.Text = "&About";
             this.aboutMainMenu.Click += new System.EventHandler(this.AboutMainMenu_Click);
             // 
             // debugMainMenu
@@ -655,8 +697,9 @@
             this.deleteContextMenu,
             this.contextMenuSeparator2,
             this.selectAllContextMenu,
-            this.rightToLeftContextMenu,
-            this.clearContextMenu});
+            this.clearContextMenu,
+            this.contextMenuSeparator3,
+            this.rightToLeftContextMenu});
             this.contextMenu.Name = "contextMenuStrip1";
             this.contextMenu.Size = new System.Drawing.Size(185, 214);
             this.contextMenu.Opening += new System.ComponentModel.CancelEventHandler(this.ContextMenu_Opening);
@@ -666,7 +709,7 @@
             this.undoContextMenu.ForeColor = System.Drawing.SystemColors.ControlText;
             this.undoContextMenu.Name = "undoContextMenu";
             this.undoContextMenu.Size = new System.Drawing.Size(184, 22);
-            this.undoContextMenu.Text = "Undo";
+            this.undoContextMenu.Text = "&Undo";
             this.undoContextMenu.Click += new System.EventHandler(this.UndoContextMenu_Click);
             // 
             // redoContextMenu
@@ -674,7 +717,7 @@
             this.redoContextMenu.ForeColor = System.Drawing.SystemColors.ControlText;
             this.redoContextMenu.Name = "redoContextMenu";
             this.redoContextMenu.Size = new System.Drawing.Size(184, 22);
-            this.redoContextMenu.Text = "Redo";
+            this.redoContextMenu.Text = "&Redo";
             this.redoContextMenu.Click += new System.EventHandler(this.RedoContextMenu_Click);
             // 
             // contextMenuSeparator1
@@ -687,7 +730,7 @@
             this.cutContextMenu.ForeColor = System.Drawing.SystemColors.ControlText;
             this.cutContextMenu.Name = "cutContextMenu";
             this.cutContextMenu.Size = new System.Drawing.Size(184, 22);
-            this.cutContextMenu.Text = "Cut";
+            this.cutContextMenu.Text = "Cu&t";
             this.cutContextMenu.Click += new System.EventHandler(this.CutContextMenu_Click);
             // 
             // copyContextMenu
@@ -695,7 +738,7 @@
             this.copyContextMenu.ForeColor = System.Drawing.SystemColors.ControlText;
             this.copyContextMenu.Name = "copyContextMenu";
             this.copyContextMenu.Size = new System.Drawing.Size(184, 22);
-            this.copyContextMenu.Text = "Copy";
+            this.copyContextMenu.Text = "&Copy";
             this.copyContextMenu.Click += new System.EventHandler(this.CopyContextMenu_Click);
             // 
             // pasteContextMenu
@@ -703,7 +746,7 @@
             this.pasteContextMenu.ForeColor = System.Drawing.SystemColors.ControlText;
             this.pasteContextMenu.Name = "pasteContextMenu";
             this.pasteContextMenu.Size = new System.Drawing.Size(184, 22);
-            this.pasteContextMenu.Text = "Paste";
+            this.pasteContextMenu.Text = "&Paste";
             this.pasteContextMenu.Click += new System.EventHandler(this.PasteContextMenu_Click);
             // 
             // deleteContextMenu
@@ -711,7 +754,7 @@
             this.deleteContextMenu.ForeColor = System.Drawing.SystemColors.ControlText;
             this.deleteContextMenu.Name = "deleteContextMenu";
             this.deleteContextMenu.Size = new System.Drawing.Size(184, 22);
-            this.deleteContextMenu.Text = "Delete";
+            this.deleteContextMenu.Text = "&Delete";
             this.deleteContextMenu.Click += new System.EventHandler(this.DeleteContextMenu_Click);
             // 
             // contextMenuSeparator2
@@ -719,21 +762,25 @@
             this.contextMenuSeparator2.Name = "contextMenuSeparator2";
             this.contextMenuSeparator2.Size = new System.Drawing.Size(181, 6);
             // 
+            // contextMenuSeparator3
+            // 
+            this.contextMenuSeparator3.Name = "contextMenuSeparator3";
+            this.contextMenuSeparator3.Size = new System.Drawing.Size(181, 6);
+            // 
             // selectAllContextMenu
             // 
             this.selectAllContextMenu.ForeColor = System.Drawing.SystemColors.ControlText;
             this.selectAllContextMenu.Name = "selectAllContextMenu";
             this.selectAllContextMenu.Size = new System.Drawing.Size(184, 22);
-            this.selectAllContextMenu.Text = "Select All";
+            this.selectAllContextMenu.Text = "Select &All";
             this.selectAllContextMenu.Click += new System.EventHandler(this.SelectAllContextMenu_Click);
             // 
             // rightToLeftContextMenu
             // 
-            this.rightToLeftContextMenu.CheckOnClick = true;
             this.rightToLeftContextMenu.ForeColor = System.Drawing.SystemColors.ControlText;
             this.rightToLeftContextMenu.Name = "rightToLeftContextMenu";
             this.rightToLeftContextMenu.Size = new System.Drawing.Size(184, 22);
-            this.rightToLeftContextMenu.Text = "Right-to-left reading";
+            this.rightToLeftContextMenu.Text = "Right-to-&Left Reading";
             this.rightToLeftContextMenu.Click += new System.EventHandler(this.RightToLeftContextMenu_Click);
             // 
             // clearContextMenu
@@ -741,7 +788,7 @@
             this.clearContextMenu.ForeColor = System.Drawing.SystemColors.ControlText;
             this.clearContextMenu.Name = "clearContextMenu";
             this.clearContextMenu.Size = new System.Drawing.Size(184, 22);
-            this.clearContextMenu.Text = "Clear";
+            this.clearContextMenu.Text = "Clear Te&xt";
             this.clearContextMenu.Click += new System.EventHandler(this.ClearContextMenu_Click);
             // 
             // openFileDialog
@@ -1278,7 +1325,7 @@
             this.statusPanelReadonlyLabel.Name = "statusPanelReadonlyLabel";
             this.statusPanelReadonlyLabel.Padding = new System.Windows.Forms.Padding(5, 0, 0, 0);
             this.statusPanelReadonlyLabel.Size = new System.Drawing.Size(64, 17);
-            this.statusPanelReadonlyLabel.Text = "Readonly";
+            this.statusPanelReadonlyLabel.Text = "Read-Only";
             // 
             // statusPanelWordwrapLabel
             // 
@@ -1320,10 +1367,11 @@
             // trayMenu
             // 
             this.trayMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.settingsToolStripMenuItem,
-            this.resetWindowLocationTrayMenu,
             this.showWindowTrayMenu,
             this.hideWindowTrayMenu,
+            this.resetWindowLocationTrayMenu,
+            this.toolStripSeparator2,
+            this.settingsToolStripMenuItem,
             this.toolStripSeparator1,
             this.exitTrayMenu});
             this.trayMenu.Name = "mnuTray";
@@ -1335,7 +1383,7 @@
             this.settingsToolStripMenuItem.Image = global::Crypto_Notepad.Properties.Resources.gear;
             this.settingsToolStripMenuItem.Name = "settingsToolStripMenuItem";
             this.settingsToolStripMenuItem.Size = new System.Drawing.Size(198, 22);
-            this.settingsToolStripMenuItem.Text = "Settings";
+            this.settingsToolStripMenuItem.Text = "S&ettings";
             this.settingsToolStripMenuItem.Click += new System.EventHandler(this.SettingsToolStripMenuItem_Click);
             // 
             // resetWindowLocationTrayMenu
@@ -1343,7 +1391,7 @@
             this.resetWindowLocationTrayMenu.Image = global::Crypto_Notepad.Properties.Resources.application_dock_180;
             this.resetWindowLocationTrayMenu.Name = "resetWindowLocationTrayMenu";
             this.resetWindowLocationTrayMenu.Size = new System.Drawing.Size(198, 22);
-            this.resetWindowLocationTrayMenu.Text = "Reset Window Location";
+            this.resetWindowLocationTrayMenu.Text = "&Reset Window Location";
             this.resetWindowLocationTrayMenu.Click += new System.EventHandler(this.ResetWindowLocationTrayMenu_Click);
             // 
             // showWindowTrayMenu
@@ -1351,7 +1399,7 @@
             this.showWindowTrayMenu.Image = global::Crypto_Notepad.Properties.Resources.application_blue;
             this.showWindowTrayMenu.Name = "showWindowTrayMenu";
             this.showWindowTrayMenu.Size = new System.Drawing.Size(198, 22);
-            this.showWindowTrayMenu.Text = "Show Window";
+            this.showWindowTrayMenu.Text = "&Show Window";
             this.showWindowTrayMenu.Click += new System.EventHandler(this.ShowWindowTrayMenu_Click);
             // 
             // hideWindowTrayMenu
@@ -1359,7 +1407,7 @@
             this.hideWindowTrayMenu.Image = global::Crypto_Notepad.Properties.Resources.application;
             this.hideWindowTrayMenu.Name = "hideWindowTrayMenu";
             this.hideWindowTrayMenu.Size = new System.Drawing.Size(198, 22);
-            this.hideWindowTrayMenu.Text = "Hide Window";
+            this.hideWindowTrayMenu.Text = "&Hide Window";
             this.hideWindowTrayMenu.Click += new System.EventHandler(this.HideWindowTrayMenu_Click);
             // 
             // toolStripSeparator1
@@ -1367,12 +1415,17 @@
             this.toolStripSeparator1.Name = "toolStripSeparator1";
             this.toolStripSeparator1.Size = new System.Drawing.Size(195, 6);
             // 
+            // toolStripSeparator2
+            // 
+            this.toolStripSeparator2.Name = "toolStripSeparator2";
+            this.toolStripSeparator2.Size = new System.Drawing.Size(195, 6);
+            // 
             // exitTrayMenu
             // 
             this.exitTrayMenu.Image = global::Crypto_Notepad.Properties.Resources.cross_button;
             this.exitTrayMenu.Name = "exitTrayMenu";
             this.exitTrayMenu.Size = new System.Drawing.Size(198, 22);
-            this.exitTrayMenu.Text = "Exit";
+            this.exitTrayMenu.Text = "E&xit";
             this.exitTrayMenu.Click += new System.EventHandler(this.ExitTrayMenu_Click);
             // 
             // fileLockedPanel
@@ -1594,6 +1647,11 @@
         protected internal System.Windows.Forms.OpenFileDialog openFileDialog;
         protected internal System.Windows.Forms.SaveFileDialog saveFileDialog;
         protected internal System.Windows.Forms.ToolStripMenuItem toolsMainMenu;
+        protected internal System.Windows.Forms.ToolStripMenuItem viewMainMenu;
+        protected internal System.Windows.Forms.ToolStripMenuItem rightToLeftMainMenu;
+        protected internal System.Windows.Forms.ToolStripSeparator mainMenuSeparator9;
+        protected internal System.Windows.Forms.ToolStripSeparator mainMenuSeparator10;
+        protected internal System.Windows.Forms.ToolStripSeparator mainMenuSeparator11;
         protected internal System.Windows.Forms.ToolStripMenuItem clearMainMenu;
         protected internal System.Windows.Forms.ToolStripMenuItem openMainMenu;
         protected internal System.Windows.Forms.ToolStripSeparator mainMenuSeparator3;
@@ -1613,6 +1671,7 @@
         protected internal System.Windows.Forms.ToolStripMenuItem undoMainMenu;
         protected internal System.Windows.Forms.ToolStripSeparator mainMenuSeparator7;
         protected internal System.Windows.Forms.ToolStripSeparator contextMenuSeparator2;
+        protected internal System.Windows.Forms.ToolStripSeparator contextMenuSeparator3;
         protected internal System.Windows.Forms.ToolStripMenuItem cutContextMenu;
         protected internal System.Windows.Forms.ToolStripMenuItem copyContextMenu;
         protected internal System.Windows.Forms.ToolStripMenuItem pasteContextMenu;
@@ -1702,6 +1761,7 @@
         private Crypto_Notepad.ScaledPictureBox tryToDecryptToolbarButton;
         private System.Windows.Forms.ToolStripMenuItem settingsToolStripMenuItem;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
+        private System.Windows.Forms.ToolStripSeparator toolStripSeparator2;
         private System.Windows.Forms.ToolStripMenuItem resetWindowLocationTrayMenu;
         private System.Windows.Forms.ToolStripMenuItem hideWindowTrayMenu;
         private System.Windows.Forms.ToolStripMenuItem pasteBoardMainMenu;

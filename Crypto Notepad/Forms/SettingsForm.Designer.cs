@@ -545,7 +545,7 @@
             this.statusPanelReadonlyCheckBox.Name = "statusPanelReadonlyCheckBox";
             this.statusPanelReadonlyCheckBox.Size = new System.Drawing.Size(75, 19);
             this.statusPanelReadonlyCheckBox.TabIndex = 4;
-            this.statusPanelReadonlyCheckBox.Text = "Readonly";
+            this.statusPanelReadonlyCheckBox.Text = "Read-Only";
             this.statusPanelReadonlyCheckBox.UseVisualStyleBackColor = true;
             this.statusPanelReadonlyCheckBox.Click += new System.EventHandler(this.StatusPanelReadonlyCheckBox_Click);
             // 
