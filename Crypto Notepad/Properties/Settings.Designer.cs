@@ -378,6 +378,19 @@ namespace Crypto_Notepad.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Configuration.SettingsProviderAttribute(typeof(PortableSettingsProvider))]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("HEX")]
+        public string colorFormat {
+            get {
+                return ((string)(this["colorFormat"]));
+            }
+            set {
+                this["colorFormat"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Configuration.SettingsProviderAttribute(typeof(PortableSettingsProvider))]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("5")]
         public string editorPaddingLeft {
             get {
@@ -1152,6 +1165,32 @@ namespace Crypto_Notepad.Properties {
             }
             set {
                 this["statusPanelPasteboard"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Configuration.SettingsProviderAttribute(typeof(PortableSettingsProvider))]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("New,Open,Save,-SaveAs,-SaveAndClose,FileLocation,DeleteFile,-Undo,-Redo,Cut,Copy,Paste,-Find,-SelectAll,-DateTime,-ClearText,-ReadOnly,-WordWrap,Decrypt,Key,Lock,AlwaysOnTop,-PasswordGenerator,-ClearClipboard,-PasteBoard,Settings")]
+        public string toolbarItems {
+            get {
+                return ((string)(this["toolbarItems"]));
+            }
+            set {
+                this["toolbarItems"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Configuration.SettingsProviderAttribute(typeof(PortableSettingsProvider))]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Length,Lines,Modified,Size,ReadOnly,WordWrap,PasteBoard,Clipboard")]
+        public string statusPanelItems {
+            get {
+                return ((string)(this["statusPanelItems"]));
+            }
+            set {
+                this["statusPanelItems"] = value;
             }
         }
     }

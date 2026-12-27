@@ -144,6 +144,10 @@ namespace Crypto_Notepad
             {
                 original.Border = new BorderPainter(control);
             }
+            if (control is ListBox)
+            {
+                control.HandleCreated += (sender, e) => SetDarkMode(control, IsDark); // the control can lose it when its page is shown
+            }
             if (control is TabControl)
             {
                 control.SizeChanged += (sender, e) => UpdateRegion(control as TabControl);
@@ -286,11 +290,37 @@ namespace Crypto_Notepad
             {
                 e.Graphics.FillRectangle(brush, Rectangle.Inflate(bounds, 1, 1));
             }
-            float radius = button is RadioButton ? size - 1 : HighDpi.Scale(5, HighDpi.StandardDpi, button.DeviceDpi);
+            DrawMark(e.Graphics, bounds, button is RadioButton ? size - 1 : size * 5 / 13f, Theme.Blend(back, Color.Black, 0.3), Theme.Blend(back, button.ForeColor, button.Enabled ? 0.55 : 0.25));
+        }
+
+        /// <summary>
+        /// A check box for lists, looks like the ones of Windows
+        /// </summary>
+        public static void DrawCheckBox(Graphics graphics, Rectangle bounds, bool isChecked, Color back, Color fore)
+        {
+            Color fill = isChecked ? SystemInformation.HighContrast ? SystemColors.Highlight : Theme.Blend(SystemColors.Highlight, Color.Black, 0.14) : Theme.IsDark(back) ? Theme.Blend(back, Color.Black, 0.3) : back;
+            DrawMark(graphics, bounds, bounds.Width * 5 / 13f, fill, isChecked ? fill : Theme.Blend(back, fore, 0.55));
+            if (!isChecked)
+            {
+                return;
+            }
+            SmoothingMode smoothing = graphics.SmoothingMode;
+            graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            float unit = (bounds.Width - 1) / 12f;
+            using (Pen pen = new Pen(SystemColors.HighlightText, 1.4f * unit))
+            {
+                graphics.DrawLines(pen, new[] { new PointF(bounds.X + 3 * unit, bounds.Y + 6.2f * unit), new PointF(bounds.X + 5.2f * unit, bounds.Y + 8.4f * unit), new PointF(bounds.X + 9.2f * unit, bounds.Y + 3.8f * unit) });
+            }
+            graphics.SmoothingMode = smoothing;
+        }
+
+        private static void DrawMark(Graphics graphics, Rectangle bounds, float radius, Color fill, Color border)
+        {
             RectangleF corner = new RectangleF(bounds.X, bounds.Y, radius, radius);
+            SmoothingMode smoothing = graphics.SmoothingMode;
             using (GraphicsPath path = new GraphicsPath())
-            using (SolidBrush brush = new SolidBrush(Theme.Blend(back, Color.Black, 0.3)))
-            using (Pen pen = new Pen(Theme.Blend(back, button.ForeColor, button.Enabled ? 0.55 : 0.25), (float)button.DeviceDpi / HighDpi.StandardDpi))
+            using (SolidBrush brush = new SolidBrush(fill))
+            using (Pen pen = new Pen(border, bounds.Width / 13f))
             {
                 path.AddArc(corner, 180, 90);
                 corner.X = bounds.Right - 1 - radius;
@@ -300,10 +330,11 @@ namespace Crypto_Notepad
                 corner.X = bounds.X;
                 path.AddArc(corner, 90, 90);
                 path.CloseFigure();
-                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                e.Graphics.FillPath(brush, path);
-                e.Graphics.DrawPath(pen, path);
+                graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                graphics.FillPath(brush, path);
+                graphics.DrawPath(pen, path);
             }
+            graphics.SmoothingMode = smoothing;
         }
 
         // Windows has pictures only for some scalings and takes the nearest smaller one

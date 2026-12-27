@@ -19,6 +19,19 @@ namespace Crypto_Notepad
     public partial class MainForm : PrivateForm
     {
         Settings settings = Settings.Default;
+        private readonly Dictionary<string, ScaledPictureBox> toolbarButtons = new Dictionary<string, ScaledPictureBox>();
+        // The names, the texts for the user and the settings that show them
+        internal static readonly Dictionary<string, (string Text, string Setting)> StatusPanelParts = new Dictionary<string, (string, string)>
+        {
+            ["Length"] = ("Length", nameof(Properties.Settings.statusPanelLength)),
+            ["Lines"] = ("Lines", nameof(Properties.Settings.statusPanelLines)),
+            ["Modified"] = ("Modified", nameof(Properties.Settings.statusPanelModified)),
+            ["Size"] = ("Size", nameof(Properties.Settings.statusPanelSize)),
+            ["ReadOnly"] = ("Read-Only", nameof(Properties.Settings.statusPanelReadonly)),
+            ["WordWrap"] = ("Word Wrap", nameof(Properties.Settings.statusPanelWordWrap)),
+            ["PasteBoard"] = ("Paste Board", nameof(Properties.Settings.statusPanelPasteboard)),
+            ["Clipboard"] = ("Clipboard timer", nameof(Properties.Settings.statusPanelClipboard))
+        };
         readonly string[] args = Environment.GetCommandLineArgs();
         string filePath = "";
         FileSnapshot fileSnapshot; // content of the current file when it was opened or saved
@@ -756,6 +769,76 @@ namespace Crypto_Notepad
             }
         }
 
+        /// <summary>
+        /// All parts of the status bar, in the order of the user
+        /// </summary>
+        internal List<PanelItem> GetStatusPanelItems()
+        {
+            List<PanelItem> items = PanelItem.Parse(settings.statusPanelItems, (string)settings.Properties[nameof(settings.statusPanelItems)].DefaultValue);
+            foreach (PanelItem item in items)
+            {
+                item.Text = StatusPanelParts[item.Name].Text;
+                item.IsVisible = (bool)settings[StatusPanelParts[item.Name].Setting];
+            }
+            return items;
+        }
+
+        internal void SetStatusPanelItems(List<PanelItem> items)
+        {
+            foreach (PanelItem item in items)
+            {
+                settings[StatusPanelParts[item.Name].Setting] = item.IsVisible;
+            }
+            settings.statusPanelItems = string.Join(",", items.Select(item => item.Name));
+            UpdateStatusPanelItems();
+            StatusPanelTextInfo();
+            StatusPanelFileInfo();
+        }
+
+        private void UpdateStatusPanelItems()
+        {
+            List<ToolStripItem> parts = new List<ToolStripItem> { statusPanelLabel };
+            foreach (PanelItem item in GetStatusPanelItems())
+            {
+                ToolStripItem part = GetStatusPanelPart(item.Name);
+                if (part != statusPanelClipboardProgressBar) // it's visible only while the clipboard has the copied text
+                {
+                    part.Visible = item.IsVisible;
+                }
+                parts.Add(part);
+            }
+            if (!statusPanel.Items.Cast<ToolStripItem>().SequenceEqual(parts))
+            {
+                statusPanel.SuspendLayout();
+                statusPanel.Items.Clear();
+                statusPanel.Items.AddRange(parts.ToArray());
+                statusPanel.ResumeLayout();
+            }
+        }
+
+        private ToolStripItem GetStatusPanelPart(string name)
+        {
+            switch (name)
+            {
+                case "Length":
+                    return statusPanelLengthLabel;
+                case "Lines":
+                    return statusPanelLinesLabel;
+                case "Modified":
+                    return statusPanelModifiedLabel;
+                case "Size":
+                    return statusPanelSizeLabel;
+                case "ReadOnly":
+                    return statusPanelReadonlyLabel;
+                case "WordWrap":
+                    return statusPanelWordwrapLabel;
+                case "PasteBoard":
+                    return statusPanelPasteboardLabel;
+                default:
+                    return statusPanelClipboardProgressBar;
+            }
+        }
+
         private void StatusPanelTimer_Tick(object sender, EventArgs e)
         {
             StatusPanelTextInfo();
@@ -1091,13 +1174,8 @@ namespace Crypto_Notepad
             closeToolbarButton.Visible = settings.toolbarCloseButton;
             mainMenu.Visible = settings.mainMenuVisible;
             statusPanel.Visible = settings.statusPanelVisible;
-            statusPanelLengthLabel.Visible = settings.statusPanelLength;
-            statusPanelLinesLabel.Visible = settings.statusPanelLines;
-            statusPanelModifiedLabel.Visible = settings.statusPanelModified;
-            statusPanelSizeLabel.Visible = settings.statusPanelSize;
-            statusPanelReadonlyLabel.Visible = settings.statusPanelReadonly;
-            statusPanelWordwrapLabel.Visible = settings.statusPanelWordWrap;
-            statusPanelPasteboardLabel.Visible = settings.statusPanelPasteboard;
+            UpdateToolbarItems();
+            UpdateStatusPanelItems();
             UpdateEditorFont();
             int.TryParse(settings.editorTabWidth, out int tabWidth);
             richTextBox.TabWidth = tabWidth;
@@ -1163,26 +1241,6 @@ namespace Crypto_Notepad
             };
         }
 
-        private Dictionary<ScaledPictureBox, AppIcon> GetToolbarIcons()
-        {
-            return new Dictionary<ScaledPictureBox, AppIcon>
-            {
-                [newToolbarButton] = AppIcon.New,
-                [openToolbarButton] = AppIcon.Open,
-                [saveToolbarButton] = AppIcon.Save,
-                [fileLocationToolbarButton] = AppIcon.FileLocation,
-                [deleteFileToolbarButton] = AppIcon.DeleteFile,
-                [cutToolbarButton] = AppIcon.Cut,
-                [copyToolbarButton] = AppIcon.Copy,
-                [pasteToolbarButton] = AppIcon.Paste,
-                [tryToDecryptToolbarButton] = AppIcon.Decrypt,
-                [changePasswordToolbarButton] = AppIcon.Key,
-                [lockToolbarButton] = AppIcon.Lock,
-                [alwaysOnTopToolbarButton] = AppIcon.AlwaysOnTop,
-                [settingsToolbarButton] = AppIcon.Settings
-            };
-        }
-
         /// <summary>
         /// The modern icons depend on the theme and on the scaling
         /// </summary>
@@ -1192,9 +1250,9 @@ namespace Crypto_Notepad
             Icons.Show(fileLockedShowKey, fileLockedKeyTextBox.UseSystemPasswordChar ? AppIcon.EyeOff : AppIcon.Eye, fileLockedPanel.BackColor, WindowTheme.ForeColor);
             int size = HighDpi.Scale(Icons.StandardSize, HighDpi.StandardDpi, DeviceDpi);
             string menuSet = settings.iconSet == Icons.Old ? Icons.Classic : settings.iconSet; // the menus never had the old icons
-            foreach (KeyValuePair<ScaledPictureBox, AppIcon> item in GetToolbarIcons())
+            foreach (ScaledPictureBox button in toolbarPanel.Buttons)
             {
-                Icons.Show(item.Key, item.Value, settings.toolbarBackColor, settings.menuForeColor);
+                Icons.Show(button, (AppIcon)button.Tag, settings.toolbarBackColor, settings.menuForeColor);
             }
             foreach (KeyValuePair<ToolStripItem, AppIcon> item in GetMenuIcons())
             {
@@ -1731,16 +1789,7 @@ namespace Crypto_Notepad
 
         private void RichTextBox_SelectionChanged(object sender, EventArgs e)
         {
-            if (richTextBox.SelectionLength != 0)
-            {
-                cutToolbarButton.Enabled = true;
-                copyToolbarButton.Enabled = true;
-            }
-            else
-            {
-                cutToolbarButton.Enabled = false;
-                copyToolbarButton.Enabled = false;
-            }
+            UpdateToolbarButtons();
         }
 
         private void RichTextBox_KeyDown(object sender, KeyEventArgs e)
@@ -2064,11 +2113,8 @@ namespace Crypto_Notepad
                         richTextBox.Clear();
                         PublicVar.SetPassword(null, null);
                         plainTextEncoding = null;
-                        fileLocationToolbarButton.Enabled = false;
-                        deleteFileToolbarButton.Enabled = false;
-                        changePasswordToolbarButton.Enabled = false;
-                        lockToolbarButton.Enabled = false;
                         filePath = "";
+                        UpdateToolbarButtons();
                         PublicVar.openFileName = "";
                         Text = PublicVar.appName;
                         StatusPanelTextInfo();
@@ -2545,64 +2591,95 @@ namespace Crypto_Notepad
 
 
         #region Toolbar
-        private void NewToolbarButton_Click(object sender, EventArgs e)
+        private Dictionary<string, ToolStripMenuItem> GetToolbarCommands()
         {
-            NewMainMenu_Click(this, new EventArgs());
+            return new[]
+            {
+                newMainMenu, openMainMenu, saveMainMenu, saveAsMainMenu, saveCloseFileMainMenu, openFileLocationMainMenu, deleteFileMainMenu, tryToDecryptMainMenu,
+                undoMainMenu, redoMainMenu, cutMainMenu, copyMainMenu, pasteMainMenu, findMainMenu, selectAllMainMenu, clearClipboardMainMenu,
+                insertDateTimeMainMenu, clearMainMenu, readOnlyMainMenu, wordWrapMainMenu, alwaysOnTopMainMenu, passwordGeneratorMainMenu,
+                changePasswordMainMenu, lockMainMenu, pasteBoardMainMenu, settingsMainMenu
+            }.ToDictionary(item => GetMenuIcons()[item].ToString());
         }
 
-        private void OpenToolbarButton_Click(object sender, EventArgs e)
+        /// <summary>
+        /// All buttons that can be shown in the toolbar, in the order of the user
+        /// </summary>
+        internal List<PanelItem> GetToolbarItems()
         {
-            OpenMainMenu_Click(this, new EventArgs());
+            Dictionary<string, ToolStripMenuItem> commands = GetToolbarCommands();
+            List<PanelItem> items = PanelItem.Parse(settings.toolbarItems, (string)settings.Properties[nameof(settings.toolbarItems)].DefaultValue);
+            foreach (PanelItem item in items)
+            {
+                item.Text = commands[item.Name].Text.Replace("&&", "\n").Replace("&", "").Replace("\n", "&").TrimEnd('.');
+                item.Icon = (AppIcon)Enum.Parse(typeof(AppIcon), item.Name);
+            }
+            return items;
         }
 
-        private void SaveToolbarButton_Click(object sender, EventArgs e)
+        internal void UpdateToolbarItems()
         {
-            SaveMainMenu_Click(this, new EventArgs());
+            toolbarPanel.SetButtons(GetToolbarItems().Where(item => item.IsVisible).Select(GetToolbarButton));
+            UpdateIcons();
+            UpdateToolbarButtons();
         }
 
-        private void FileLocationToolbarButton_Click(object sender, EventArgs e)
+        // The buttons are not created again, because one of them can be the one that has opened the settings
+        private ScaledPictureBox GetToolbarButton(PanelItem item)
         {
-            OpenFileLocationMainMenu_Click(this, new EventArgs());
+            if (!toolbarButtons.TryGetValue(item.Name, out ScaledPictureBox button))
+            {
+                button = new ScaledPictureBox
+                {
+                    Name = char.ToLowerInvariant(item.Name[0]) + item.Name.Substring(1) + "ToolbarButton",
+                    AccessibleName = item.Text,
+                    Cursor = Cursors.Hand,
+                    SizeMode = PictureBoxSizeMode.CenterImage,
+                    Tag = item.Icon
+                };
+                ToolStripMenuItem command = GetToolbarCommands()[item.Name];
+                button.Click += (sender, e) =>
+                {
+                    command.Enabled = true; // it's updated only when the menu is opened
+                    command.PerformClick();
+                };
+                button.MouseEnter += ToolbarPanel_MouseEnter;
+                toolTip.SetToolTip(button, item.Text);
+                toolbarButtons.Add(item.Name, button);
+            }
+            return button;
         }
 
-        private void DeleteFileToolbarButton_Click(object sender, EventArgs e)
+        private void UpdateToolbarButtons()
         {
-            DeleteFileToolStripMenuItem_Click(this, new EventArgs());
+            foreach (ScaledPictureBox button in toolbarPanel.Buttons)
+            {
+                button.Enabled = IsCommandAvailable((AppIcon)button.Tag);
+            }
         }
 
-        private void CutToolbarButton_Click(object sender, EventArgs e)
+        private bool IsCommandAvailable(AppIcon command)
         {
-            CutMainMenu_Click(this, new EventArgs());
-        }
-
-        private void CopyToolbarButton_Click(object sender, EventArgs e)
-        {
-            CopyMainMenu_Click(this, new EventArgs());
-        }
-
-        private void PasteToolbarButton_Click(object sender, EventArgs e)
-        {
-            PasteMainMenu_Click(this, new EventArgs());
-        }
-
-        private void ChangePasswordToolbarButton_Click(object sender, EventArgs e)
-        {
-            ChangePasswordMainMenu_Click(this, new EventArgs());
-        }
-
-        private void SettingsToolbarButton_Click(object sender, EventArgs e)
-        {
-            SettingsMainMenu_Click(this, new EventArgs());
-        }
-
-        private void LockToolbarButton_Click(object sender, EventArgs e)
-        {
-            LockMainMenu_Click(this, new EventArgs());
-        }
-
-        private void TryToDecryptToolbarButton_Click(object sender, EventArgs e)
-        {
-            TryToDecryptMainMenu_Click(this, new EventArgs());
+            bool hasPassword = !string.IsNullOrEmpty(PublicVar.password.Get());
+            bool hasFile = !string.IsNullOrEmpty(filePath);
+            switch (command)
+            {
+                case AppIcon.Cut:
+                case AppIcon.Copy:
+                    return (GetFocusedSearchTextBox()?.SelectionLength ?? richTextBox.SelectionLength) != 0;
+                case AppIcon.FileLocation:
+                case AppIcon.DeleteFile:
+                    return hasFile;
+                case AppIcon.Key:
+                case AppIcon.Lock:
+                    return hasPassword;
+                case AppIcon.SaveAndClose:
+                    return hasPassword && hasFile || IsPlainTextFile();
+                case AppIcon.Decrypt:
+                    return !hasPassword && hasFile && richTextBox.TextLength > 0;
+                default:
+                    return true;
+            }
         }
 
         private void CloseToolbarButton_Click(object sender, EventArgs e)
@@ -2632,61 +2709,9 @@ namespace Crypto_Notepad
             closeToolbarButton.ForeColor = Color.DarkGray;
         }
 
-        private void AlwaysOnTopToolbarButton_Click(object sender, EventArgs e)
-        {
-            if (settings.alwaysOnTop)
-            {
-                settings.alwaysOnTop = false;
-                TopMost = settings.alwaysOnTop;
-                alwaysOnTopMainMenu.Checked = settings.alwaysOnTop;
-                StatusPanelMessage("always-top-off");
-            }
-            else
-            {
-                settings.alwaysOnTop = true;
-                TopMost = settings.alwaysOnTop;
-                alwaysOnTopMainMenu.Checked = settings.alwaysOnTop;
-                StatusPanelMessage("always-top-on");
-            }
-        }
-
         private void ToolbarPanel_MouseEnter(object sender, EventArgs e)
         {
-            if (richTextBox.SelectionLength != 0)
-            {
-                cutToolbarButton.Enabled = true;
-                copyToolbarButton.Enabled = true;
-            }
-            else
-            {
-                cutToolbarButton.Enabled = false;
-                copyToolbarButton.Enabled = false;
-            }
-
-            if (string.IsNullOrEmpty(PublicVar.password.Get()))
-            {
-                fileLocationToolbarButton.Enabled = false;
-                deleteFileToolbarButton.Enabled = false;
-                changePasswordToolbarButton.Enabled = false;
-                lockToolbarButton.Enabled = false;
-            }
-            else
-            {
-                fileLocationToolbarButton.Enabled = true;
-                deleteFileToolbarButton.Enabled = true;
-                changePasswordToolbarButton.Enabled = true;
-                lockToolbarButton.Enabled = true;
-            }
-
-            if (string.IsNullOrEmpty(PublicVar.password.Get()) && richTextBox.TextLength > 0 && !string.IsNullOrEmpty(filePath))
-            {
-                tryToDecryptToolbarButton.Enabled = true;
-            }
-            else
-            {
-                tryToDecryptToolbarButton.Enabled = false;
-            }
-
+            UpdateToolbarButtons();
         }
         #endregion
 

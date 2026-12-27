@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -36,6 +35,10 @@ namespace Crypto_Notepad
             Text = title;
             this.oldColor = shownColor = color = Color.FromArgb(255, oldColor);
             this.showColor = showColor;
+            isUpdating = true;
+            formatComboBox.Items.AddRange(ColorCode.Formats);
+            formatComboBox.SelectedItem = ColorCode.Formats.Contains(Settings.Default.colorFormat) ? Settings.Default.colorFormat : ColorCode.Formats[0];
+            isUpdating = false;
             currentColorButton.BackColor = this.oldColor;
             foreach (int number in standardColors)
             {
@@ -74,7 +77,7 @@ namespace Crypto_Notepad
             ColorButton button = new ColorButton
             {
                 BackColor = buttonColor,
-                AccessibleName = GetHex(buttonColor),
+                AccessibleName = GetName(buttonColor),
                 Bounds = new Rectangle(new Point(HighDpi.Scale(location, HighDpi.StandardDpi, DeviceDpi)), HighDpi.Scale(new Size(width, height), HighDpi.StandardDpi, DeviceDpi)),
                 TabIndex = index
             };
@@ -91,32 +94,27 @@ namespace Crypto_Notepad
                 button.Enabled = i < savedColors.Count;
                 button.BackColor = button.Enabled ? savedColors[i] : WindowTheme.BackColor;
                 button.FlatAppearance.BorderSize = button.Enabled ? 1 : 0;
-                button.AccessibleName = button.Enabled ? GetHex(savedColors[i]) : "Empty";
+                button.AccessibleName = button.Enabled ? GetName(savedColors[i]) : "Empty";
                 colorToolTip.SetToolTip(button, button.Enabled ? "Right click to delete" : null);
             }
             Settings.Default.customColor = SavedColors.ToString(savedColors);
         }
 
-        private static string GetHex(Color value)
+        // For screen readers
+        private static string GetName(Color value)
         {
-            return "#" + (value.ToArgb() & 0xFFFFFF).ToString("X6");
+            return ColorCode.ToString(value, "HEX");
         }
 
-        internal static Color? ParseHex(string text)
-        {
-            string digits = text.Trim().TrimStart('#');
-            return digits.Length == 6 && int.TryParse(digits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int number) ? Color.FromArgb(255, Color.FromArgb(number)) : (Color?)null;
-        }
-
-        private void SelectColor(Color newColor, HsvColor hsv, bool updateHex = true)
+        private void SelectColor(Color newColor, HsvColor hsv, bool updateCode = true)
         {
             color = newColor;
             shadePicker.Color = huePicker.Color = hsv;
             newColorButton.BackColor = newColor;
-            if (updateHex)
+            if (updateCode)
             {
                 isUpdating = true;
-                hexTextBox.Text = GetHex(newColor);
+                codeTextBox.Text = ColorCode.ToString(newColor, formatComboBox.Text);
                 isUpdating = false;
             }
             okButton.Enabled = true;
@@ -126,7 +124,7 @@ namespace Crypto_Notepad
         internal override void ApplyTheme()
         {
             base.ApplyTheme();
-            foreach (Label label in new[] { newLabel, currentLabel, hexLabel, hintLabel })
+            foreach (Label label in new[] { newLabel, currentLabel, hintLabel })
             {
                 label.ForeColor = Theme.Blend(WindowTheme.BackColor, WindowTheme.ForeColor, 0.65);
             }
@@ -154,7 +152,7 @@ namespace Crypto_Notepad
         private void ColorForm_Load(object sender, EventArgs e)
         {
             MoveFromOwner();
-            hexTextBox.SelectAll();
+            codeTextBox.SelectAll();
         }
 
         // Not for each movement of the mouse, because changing the color of a long text takes time
@@ -183,19 +181,32 @@ namespace Crypto_Notepad
             SelectColor(newColor, HsvColor.FromColor(newColor, shadePicker.Color));
         }
 
-        private void HexTextBox_TextChanged(object sender, EventArgs e)
+        private void CodeTextBox_TextChanged(object sender, EventArgs e)
         {
             if (isUpdating)
             {
                 return;
             }
-            Color? newColor = ParseHex(hexTextBox.Text);
+            string format = formatComboBox.Text;
+            Color? newColor = ColorCode.Parse(codeTextBox.Text, ref format);
             if (newColor == null)
             {
                 okButton.Enabled = false;
                 return;
             }
+            isUpdating = true;
+            formatComboBox.SelectedItem = format;
+            isUpdating = false;
             SelectColor(newColor.Value, HsvColor.FromColor(newColor.Value, shadePicker.Color), false);
+        }
+
+        private void FormatComboBox_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            Settings.Default.colorFormat = formatComboBox.Text;
+            if (!isUpdating)
+            {
+                SelectColor(color, shadePicker.Color);
+            }
         }
 
         private void SaveLinkLabel_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)

@@ -84,14 +84,6 @@ namespace Crypto_Notepad
             iconSetComboBox.SelectedItem = settings.iconSet;
             toolbarCloseButtonCheckBox.Checked = settings.toolbarCloseButton;
             statusPanelVisibleCheckBox.Checked = settings.statusPanelVisible;
-            statusPanelLengthCheckBox.Checked = settings.statusPanelLength;
-            statusPanelLinesCheckBox.Checked = settings.statusPanelLines;
-            statusPanelModifiedCheckBox.Checked = settings.statusPanelModified;
-            statusPanelSizeCheckBox.Checked = settings.statusPanelSize;
-            statusPanelReadonlyCheckBox.Checked = settings.statusPanelReadonly;
-            statusPanelWordwrapCheckBox.Checked = settings.statusPanelWordWrap;
-            statusPanelPasteboardCheckBox.Checked = settings.statusPanelPasteboard;
-            statusPanelClipboardCheckBox.Checked = settings.statusPanelClipboard;
             encryptionHintLabel.Visible = settings.encryptionHint;
             ShowTheme();
         }
@@ -126,6 +118,7 @@ namespace Crypto_Notepad
         private void ShowIcons()
         {
             settingsNavigation.Invalidate();
+            toolbarItemsListBox.Invalidate();
             AppIcon[] icons = { AppIcon.New, AppIcon.Open, AppIcon.Save, AppIcon.Cut, AppIcon.Copy, AppIcon.Paste, AppIcon.Lock, AppIcon.Settings };
             int size = HighDpi.Scale(Icons.StandardSize, HighDpi.StandardDpi, DeviceDpi);
             Bitmap image = new Bitmap(iconsPictureBox.Width, iconsPictureBox.Height);
@@ -165,6 +158,7 @@ namespace Crypto_Notepad
             LoadSettings();
             MainForm main = Owner as MainForm;
             main.ApplySettings();
+            ShowPanelItems();
             main.StatusPanelTextInfo();
             main.StatusPanelFileInfo();
             PrivateForm.UpdateOpenForms();
@@ -245,6 +239,13 @@ namespace Crypto_Notepad
             renameThemeButton.Enabled = deleteThemeButton.Enabled = current.IsCustom;
         }
 
+        private void ShowPanelItems()
+        {
+            MainForm main = Owner as MainForm;
+            toolbarItemsListBox.SetItems(main.GetToolbarItems());
+            statusPanelItemsListBox.SetItems(main.GetStatusPanelItems());
+        }
+
         private void UpdateTheme(bool onlyChanged = false)
         {
             WindowTheme.UpdateOpenForms(settings, onlyChanged);
@@ -274,6 +275,7 @@ namespace Crypto_Notepad
             TopMost = settings.alwaysOnTop;
             settingsTabControl.TabStop = false;
             LoadSettings();
+            ShowPanelItems();
             settings.PropertyChanged += Settings_PropertyChanged;
         }
 
@@ -766,67 +768,50 @@ namespace Crypto_Notepad
             settings.singleInstance = singleInstanceCheckBox.Checked;
         }
 
-        private void StatusPanelLengthCheckBox_Click(object sender, EventArgs e)
+        private void ToolbarItemsListBox_ItemsChanged(object sender, EventArgs e)
         {
-            MainForm main = Owner as MainForm;
-            main.statusPanelLengthLabel.Visible = statusPanelLengthCheckBox.Checked;
-            settings.statusPanelLength = statusPanelLengthCheckBox.Checked;
-            main.StatusPanelTextInfo();
+            settings.toolbarItems = PanelItem.ToString(toolbarItemsListBox.GetItems());
+            (Owner as MainForm).UpdateToolbarItems();
         }
 
-        private void StatusPanelLinesCheckBox_Click(object sender, EventArgs e)
+        private void ToolbarUpButton_Click(object sender, EventArgs e)
         {
-            MainForm main = Owner as MainForm;
-            main.statusPanelLinesLabel.Visible = statusPanelLinesCheckBox.Checked;
-            settings.statusPanelLines = statusPanelLinesCheckBox.Checked;
-            main.StatusPanelTextInfo();
+            toolbarItemsListBox.MoveSelected(-1);
         }
 
-        private void StatusPanelModifiedCheckBox_Click(object sender, EventArgs e)
+        private void ToolbarDownButton_Click(object sender, EventArgs e)
         {
-            MainForm main = Owner as MainForm;
-            main.statusPanelModifiedLabel.Visible = statusPanelModifiedCheckBox.Checked;
-            settings.statusPanelModified = statusPanelModifiedCheckBox.Checked;
-            main.StatusPanelFileInfo();
+            toolbarItemsListBox.MoveSelected(1);
         }
 
-        private void StatusPanelSizeCheckBox_Click(object sender, EventArgs e)
+        private void ToolbarResetButton_Click(object sender, EventArgs e)
         {
-            MainForm main = Owner as MainForm;
-            main.statusPanelSizeLabel.Visible = statusPanelSizeCheckBox.Checked;
-            settings.statusPanelSize = statusPanelSizeCheckBox.Checked;
-            main.StatusPanelFileInfo();
+            DefaultSettings.Restore(settings, nameof(settings.toolbarItems));
+            (Owner as MainForm).UpdateToolbarItems();
+            ShowPanelItems();
         }
 
-        #endregion
-
-        private void StatusPanelReadonlyCheckBox_Click(object sender, EventArgs e)
+        private void StatusPanelItemsListBox_ItemsChanged(object sender, EventArgs e)
         {
-            MainForm main = Owner as MainForm;
-            main.statusPanelReadonlyLabel.Visible = statusPanelReadonlyCheckBox.Checked;
-            settings.statusPanelReadonly = statusPanelReadonlyCheckBox.Checked;
-            main.StatusPanelFileInfo();
+            (Owner as MainForm).SetStatusPanelItems(statusPanelItemsListBox.GetItems());
         }
 
-        private void StatusPanelWordwrapCheckBox_Click(object sender, EventArgs e)
+        private void StatusPanelUpButton_Click(object sender, EventArgs e)
         {
-            MainForm main = Owner as MainForm;
-            main.statusPanelWordwrapLabel.Visible = statusPanelWordwrapCheckBox.Checked;
-            settings.statusPanelWordWrap = statusPanelWordwrapCheckBox.Checked;
-            main.StatusPanelFileInfo();
+            statusPanelItemsListBox.MoveSelected(-1);
         }
 
-        private void StatusPanelPasteboardCheckBox_Click(object sender, EventArgs e)
+        private void StatusPanelDownButton_Click(object sender, EventArgs e)
         {
-            MainForm main = Owner as MainForm;
-            main.statusPanelPasteboardLabel.Visible = statusPanelPasteboardCheckBox.Checked;
-            settings.statusPanelPasteboard = statusPanelPasteboardCheckBox.Checked;
-            main.StatusPanelFileInfo();
+            statusPanelItemsListBox.MoveSelected(1);
         }
 
-        private void StatusPanelClipboardCheckBox_Click(object sender, EventArgs e)
+        private void StatusPanelResetButton_Click(object sender, EventArgs e)
         {
-            settings.statusPanelClipboard = statusPanelClipboardCheckBox.Checked;
+            MainForm main = Owner as MainForm;
+            DefaultSettings.Restore(settings, MainForm.StatusPanelParts.Values.Select(part => part.Setting).Concat(new[] { nameof(settings.statusPanelItems) }).ToArray());
+            main.SetStatusPanelItems(main.GetStatusPanelItems());
+            ShowPanelItems();
         }
 
         private void ClearClipboardTextBox_TextChanged(object sender, EventArgs e)
@@ -881,7 +866,6 @@ namespace Crypto_Notepad
         {
             settings.saveUnencrypted = saveUnencryptedCheckBox.Checked;
         }
-
-
+        #endregion
     }
 }
