@@ -85,7 +85,6 @@
             // 
             this.lockPictureBox.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.lockPictureBox.Cursor = System.Windows.Forms.Cursors.Default;
-            this.lockPictureBox.Image = global::Crypto_Notepad.Properties.Resources.key_solid;
             this.lockPictureBox.Location = new System.Drawing.Point(8, 14);
             this.lockPictureBox.Name = "lockPictureBox";
             this.lockPictureBox.Size = new System.Drawing.Size(48, 48);
@@ -138,8 +137,6 @@
             // 
             this.showKeyPictureBox.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.showKeyPictureBox.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.showKeyPictureBox.Image = global::Crypto_Notepad.Properties.Resources.eye_half;
-            this.showKeyPictureBox.InitialImage = global::Crypto_Notepad.Properties.Resources.eye_half;
             this.showKeyPictureBox.Location = new System.Drawing.Point(269, 39);
             this.showKeyPictureBox.Name = "showKeyPictureBox";
             this.showKeyPictureBox.Size = new System.Drawing.Size(19, 23);
@@ -196,7 +193,6 @@
             // 
             // passwordGeneratorButton
             // 
-            this.passwordGeneratorButton.Image = global::Crypto_Notepad.Properties.Resources.key_plus;
             this.passwordGeneratorButton.Location = new System.Drawing.Point(266, 130);
             this.passwordGeneratorButton.Name = "passwordGeneratorButton";
             this.passwordGeneratorButton.Size = new System.Drawing.Size(25, 25);

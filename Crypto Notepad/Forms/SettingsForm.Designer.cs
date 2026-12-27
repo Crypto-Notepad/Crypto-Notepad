@@ -78,6 +78,8 @@
             this.searchPanelGroupBox = new System.Windows.Forms.GroupBox();
             this.themeGroupBox = new System.Windows.Forms.GroupBox();
             this.themeComboBox = new Crypto_Notepad.ThemeComboBox();
+            this.iconsGroupBox = new System.Windows.Forms.GroupBox();
+            this.iconSetComboBox = new Crypto_Notepad.ThemeComboBox();
             this.newThemeButton = new System.Windows.Forms.Button();
             this.renameThemeButton = new System.Windows.Forms.Button();
             this.deleteThemeButton = new System.Windows.Forms.Button();
@@ -87,7 +89,6 @@
             this.toolbarGroupBox = new System.Windows.Forms.GroupBox();
             this.toolbarCloseButtonCheckBox = new System.Windows.Forms.CheckBox();
             this.toolbarBorderCheckBox = new System.Windows.Forms.CheckBox();
-            this.toolbarOldIconsCheckBox = new System.Windows.Forms.CheckBox();
             this.toolbarVisibleCheckBox = new System.Windows.Forms.CheckBox();
             this.mainMenuGroupBox = new System.Windows.Forms.GroupBox();
             this.shortcutKeysCheckBox = new System.Windows.Forms.CheckBox();
@@ -142,6 +143,7 @@
             this.statusPanelLabelsGroupBox.SuspendLayout();
             this.searchPanelGroupBox.SuspendLayout();
             this.themeGroupBox.SuspendLayout();
+            this.iconsGroupBox.SuspendLayout();
             this.toolbarGroupBox.SuspendLayout();
             this.mainMenuGroupBox.SuspendLayout();
             this.editorTabPage.SuspendLayout();
@@ -467,6 +469,7 @@
             // 
             this.themesTabPage.BackColor = System.Drawing.SystemColors.Window;
             this.themesTabPage.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.themesTabPage.Controls.Add(this.iconsGroupBox);
             this.themesTabPage.Controls.Add(this.themeColorsGroupBox);
             this.themesTabPage.Controls.Add(this.themeGroupBox);
             this.themesTabPage.Location = new System.Drawing.Point(4, 24);
@@ -480,7 +483,7 @@
             // 
             this.statusPanelGroupBox.Controls.Add(this.statusPanelVisibleCheckBox);
             this.statusPanelGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
-            this.statusPanelGroupBox.Location = new System.Drawing.Point(6, 186);
+            this.statusPanelGroupBox.Location = new System.Drawing.Point(6, 164);
             this.statusPanelGroupBox.Name = "statusPanelGroupBox";
             this.statusPanelGroupBox.Size = new System.Drawing.Size(312, 52);
             this.statusPanelGroupBox.TabIndex = 3;
@@ -498,7 +501,7 @@
             this.statusPanelLabelsGroupBox.Controls.Add(this.statusPanelModifiedCheckBox);
             this.statusPanelLabelsGroupBox.Controls.Add(this.statusPanelLengthCheckBox);
             this.statusPanelLabelsGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
-            this.statusPanelLabelsGroupBox.Location = new System.Drawing.Point(6, 238);
+            this.statusPanelLabelsGroupBox.Location = new System.Drawing.Point(6, 216);
             this.statusPanelLabelsGroupBox.Name = "statusPanelLabelsGroupBox";
             this.statusPanelLabelsGroupBox.Size = new System.Drawing.Size(312, 124);
             this.statusPanelLabelsGroupBox.TabIndex = 4;
@@ -668,12 +671,33 @@
             this.themeComboBox.TabIndex = 0;
             this.themeComboBox.SelectedIndexChanged += new System.EventHandler(this.ThemeComboBox_SelectedIndexChanged);
             // 
+            // iconsGroupBox
+            // 
+            this.iconsGroupBox.Controls.Add(this.iconSetComboBox);
+            this.iconsGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
+            this.iconsGroupBox.Location = new System.Drawing.Point(6, 336);
+            this.iconsGroupBox.Name = "iconsGroupBox";
+            this.iconsGroupBox.Size = new System.Drawing.Size(312, 54);
+            this.iconsGroupBox.TabIndex = 2;
+            this.iconsGroupBox.TabStop = false;
+            this.iconsGroupBox.Text = "Icons";
+            // 
+            // iconSetComboBox
+            // 
+            this.iconSetComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.iconSetComboBox.FormattingEnabled = true;
+            this.iconSetComboBox.Location = new System.Drawing.Point(9, 21);
+            this.iconSetComboBox.Name = "iconSetComboBox";
+            this.iconSetComboBox.Size = new System.Drawing.Size(294, 23);
+            this.iconSetComboBox.TabIndex = 0;
+            this.iconSetComboBox.SelectedIndexChanged += new System.EventHandler(this.IconSetComboBox_SelectedIndexChanged);
+            // 
             // searchPanelGroupBox
             // 
             this.searchPanelGroupBox.Controls.Add(this.searchBorderComboBox);
             this.searchPanelGroupBox.Controls.Add(this.searchBorderLabel);
             this.searchPanelGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
-            this.searchPanelGroupBox.Location = new System.Drawing.Point(6, 132);
+            this.searchPanelGroupBox.Location = new System.Drawing.Point(6, 110);
             this.searchPanelGroupBox.Name = "searchPanelGroupBox";
             this.searchPanelGroupBox.Size = new System.Drawing.Size(312, 54);
             this.searchPanelGroupBox.TabIndex = 2;
@@ -706,12 +730,11 @@
             // 
             this.toolbarGroupBox.Controls.Add(this.toolbarCloseButtonCheckBox);
             this.toolbarGroupBox.Controls.Add(this.toolbarBorderCheckBox);
-            this.toolbarGroupBox.Controls.Add(this.toolbarOldIconsCheckBox);
             this.toolbarGroupBox.Controls.Add(this.toolbarVisibleCheckBox);
             this.toolbarGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.toolbarGroupBox.Location = new System.Drawing.Point(6, 58);
             this.toolbarGroupBox.Name = "toolbarGroupBox";
-            this.toolbarGroupBox.Size = new System.Drawing.Size(312, 74);
+            this.toolbarGroupBox.Size = new System.Drawing.Size(312, 52);
             this.toolbarGroupBox.TabIndex = 1;
             this.toolbarGroupBox.TabStop = false;
             this.toolbarGroupBox.Text = "Toolbar";
@@ -719,7 +742,7 @@
             // toolbarCloseButtonCheckBox
             // 
             this.toolbarCloseButtonCheckBox.AutoSize = true;
-            this.toolbarCloseButtonCheckBox.Location = new System.Drawing.Point(91, 45);
+            this.toolbarCloseButtonCheckBox.Location = new System.Drawing.Point(166, 22);
             this.toolbarCloseButtonCheckBox.Name = "toolbarCloseButtonCheckBox";
             this.toolbarCloseButtonCheckBox.Size = new System.Drawing.Size(94, 19);
             this.toolbarCloseButtonCheckBox.TabIndex = 6;
@@ -730,24 +753,13 @@
             // toolbarBorderCheckBox
             // 
             this.toolbarBorderCheckBox.AutoSize = true;
-            this.toolbarBorderCheckBox.Location = new System.Drawing.Point(91, 22);
+            this.toolbarBorderCheckBox.Location = new System.Drawing.Point(72, 22);
             this.toolbarBorderCheckBox.Name = "toolbarBorderCheckBox";
             this.toolbarBorderCheckBox.Size = new System.Drawing.Size(61, 19);
             this.toolbarBorderCheckBox.TabIndex = 4;
             this.toolbarBorderCheckBox.Text = "Border";
             this.toolbarBorderCheckBox.UseVisualStyleBackColor = true;
             this.toolbarBorderCheckBox.Click += new System.EventHandler(this.ToolbarBorderCheckBox_Click);
-            // 
-            // toolbarOldIconsCheckBox
-            // 
-            this.toolbarOldIconsCheckBox.AutoSize = true;
-            this.toolbarOldIconsCheckBox.Location = new System.Drawing.Point(6, 45);
-            this.toolbarOldIconsCheckBox.Name = "toolbarOldIconsCheckBox";
-            this.toolbarOldIconsCheckBox.Size = new System.Drawing.Size(76, 19);
-            this.toolbarOldIconsCheckBox.TabIndex = 5;
-            this.toolbarOldIconsCheckBox.Text = "Old icons";
-            this.toolbarOldIconsCheckBox.UseVisualStyleBackColor = true;
-            this.toolbarOldIconsCheckBox.Click += new System.EventHandler(this.ToolbarOldIconsCheckBox_Click);
             // 
             // toolbarVisibleCheckBox
             // 
@@ -1266,6 +1278,7 @@
             this.statusPanelLabelsGroupBox.PerformLayout();
             this.searchPanelGroupBox.ResumeLayout(false);
             this.themeGroupBox.ResumeLayout(false);
+            this.iconsGroupBox.ResumeLayout(false);
             this.searchPanelGroupBox.PerformLayout();
             this.toolbarGroupBox.ResumeLayout(false);
             this.toolbarGroupBox.PerformLayout();
@@ -1340,7 +1353,8 @@
         private Crypto_Notepad.ThemeComboBox editorOpenLinksWithComboBox;
         private System.Windows.Forms.Label editorOpenLinksWithLabel;
         private System.Windows.Forms.CheckBox mainMenuCheckBox;
-        private System.Windows.Forms.CheckBox toolbarOldIconsCheckBox;
+        private System.Windows.Forms.GroupBox iconsGroupBox;
+        private Crypto_Notepad.ThemeComboBox iconSetComboBox;
         private System.Windows.Forms.CheckBox closeToTrayCheckBox;
         private System.Windows.Forms.CheckBox minimizeToTrayCheckBox;
         private Crypto_Notepad.ThemeComboBox editorBorderComboBox;

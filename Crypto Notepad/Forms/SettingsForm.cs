@@ -75,7 +75,8 @@ namespace Crypto_Notepad
             searchBorderComboBox.Text = settings.searchPanelBorder;
             toolbarBorderCheckBox.Checked = settings.toolbarBorder;
             toolbarVisibleCheckBox.Checked = settings.toolbarVisible;
-            toolbarOldIconsCheckBox.Checked = settings.oldToolbarIcons;
+            iconSetComboBox.Items.AddRange(Icons.Sets);
+            iconSetComboBox.SelectedItem = settings.iconSet;
             toolbarCloseButtonCheckBox.Checked = settings.toolbarCloseButton;
             statusPanelVisibleCheckBox.Checked = settings.statusPanelVisible;
             statusPanelLengthCheckBox.Checked = settings.statusPanelLength;
@@ -387,7 +388,7 @@ namespace Crypto_Notepad
         {
             MainForm main = Owner as MainForm;
             settings.menuIcons = menuIconsCheckBox.Checked;
-            main.MenuIcons(settings.menuIcons);
+            main.UpdateIcons();
         }
 
         private void EditorFontLabel_Click(object sender, EventArgs e)
@@ -473,11 +474,14 @@ namespace Crypto_Notepad
             settings.mainMenuVisible = mainMenuCheckBox.Checked;
         }
 
-        private void ToolbarOldIconsCheckBox_Click(object sender, EventArgs e)
+        private void IconSetComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            settings.oldToolbarIcons = toolbarOldIconsCheckBox.Checked;
-            MainForm main = Owner as MainForm;
-            main.ToolbarIcons(settings.oldToolbarIcons);
+            string iconSet = iconSetComboBox.SelectedItem as string;
+            if (iconSet != null && iconSet != settings.iconSet)
+            {
+                settings.iconSet = iconSet;
+                (Owner as MainForm).UpdateIcons();
+            }
         }
 
         private void EditorOpenLinksWithComboBox_SelectedIndexChanged(object sender, EventArgs e)

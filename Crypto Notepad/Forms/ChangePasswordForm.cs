@@ -138,34 +138,36 @@ namespace Crypto_Notepad
             changeKeyFormToolTip.Show("Copied", copyPasswordButton, 0, -copyPasswordButton.Height, 1000);
         }
 
+        internal override void ApplyTheme()
+        {
+            base.ApplyTheme();
+            UpdateIcons();
+        }
+
+        protected override void OnScaled()
+        {
+            base.OnScaled();
+            UpdateIcons();
+        }
+
+        private void UpdateIcons()
+        {
+            Icons.Show(lockPictureBox, AppIcon.LargeKeys, lockPictureBox.BackColor, WindowTheme.ForeColor, Icons.LargeSize);
+            Icons.Show(showOldKeyPictureBox, oldKeyTextBox.UseSystemPasswordChar ? AppIcon.EyeOff : AppIcon.Eye, showOldKeyPictureBox.BackColor, WindowTheme.ForeColor);
+            Icons.Show(showNewKeyPictureBox, newKeyTextBox.UseSystemPasswordChar ? AppIcon.EyeOff : AppIcon.Eye, showNewKeyPictureBox.BackColor, WindowTheme.ForeColor);
+            Icons.Show(passwordGeneratorButton, AppIcon.PasswordGenerator);
+        }
+
         private void ShowOldKeyPictureBox_Click(object sender, EventArgs e)
         {
-            if (oldKeyTextBox.UseSystemPasswordChar)
-            {
-                oldKeyTextBox.UseSystemPasswordChar = false;
-                showOldKeyPictureBox.Image = Properties.Resources.eye;
-            }
-            else
-            {
-                oldKeyTextBox.UseSystemPasswordChar = true;
-                showOldKeyPictureBox.Image = Properties.Resources.eye_half;
-            }
+            oldKeyTextBox.UseSystemPasswordChar = !oldKeyTextBox.UseSystemPasswordChar;
+            UpdateIcons();
         }
 
         private void ShowNewKeyPictureBox_Click(object sender, EventArgs e)
         {
-            if (newKeyTextBox.UseSystemPasswordChar)
-            {
-                newKeyTextBox.UseSystemPasswordChar = false;
-                confirmKeyTextBox.UseSystemPasswordChar = false;
-                showNewKeyPictureBox.Image = Properties.Resources.eye;
-            }
-            else
-            {
-                newKeyTextBox.UseSystemPasswordChar = true;
-                confirmKeyTextBox.UseSystemPasswordChar = true;
-                showNewKeyPictureBox.Image = Properties.Resources.eye_half;
-            }
+            newKeyTextBox.UseSystemPasswordChar = confirmKeyTextBox.UseSystemPasswordChar = !newKeyTextBox.UseSystemPasswordChar;
+            UpdateIcons();
         }
 
         private void OldKeyTextBox_TextChanged(object sender, EventArgs e)

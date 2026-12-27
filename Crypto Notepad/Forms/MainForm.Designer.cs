@@ -1052,7 +1052,6 @@
             // newToolbarButton
             // 
             this.newToolbarButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.newToolbarButton.Image = ((System.Drawing.Image)(resources.GetObject("newToolbarButton.Image")));
             this.newToolbarButton.ImeMode = System.Windows.Forms.ImeMode.NoControl;
             this.newToolbarButton.Location = new System.Drawing.Point(3, 3);
             this.newToolbarButton.Name = "newToolbarButton";
@@ -1066,7 +1065,6 @@
             // openToolbarButton
             // 
             this.openToolbarButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.openToolbarButton.Image = ((System.Drawing.Image)(resources.GetObject("openToolbarButton.Image")));
             this.openToolbarButton.ImeMode = System.Windows.Forms.ImeMode.NoControl;
             this.openToolbarButton.Location = new System.Drawing.Point(27, 3);
             this.openToolbarButton.Name = "openToolbarButton";
@@ -1080,7 +1078,6 @@
             // pasteToolbarButton
             // 
             this.pasteToolbarButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.pasteToolbarButton.Image = ((System.Drawing.Image)(resources.GetObject("pasteToolbarButton.Image")));
             this.pasteToolbarButton.ImeMode = System.Windows.Forms.ImeMode.NoControl;
             this.pasteToolbarButton.Location = new System.Drawing.Point(171, 3);
             this.pasteToolbarButton.Name = "pasteToolbarButton";
@@ -1094,7 +1091,6 @@
             // saveToolbarButton
             // 
             this.saveToolbarButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.saveToolbarButton.Image = ((System.Drawing.Image)(resources.GetObject("saveToolbarButton.Image")));
             this.saveToolbarButton.ImeMode = System.Windows.Forms.ImeMode.NoControl;
             this.saveToolbarButton.Location = new System.Drawing.Point(51, 3);
             this.saveToolbarButton.Name = "saveToolbarButton";
@@ -1108,7 +1104,6 @@
             // copyToolbarButton
             // 
             this.copyToolbarButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.copyToolbarButton.Image = ((System.Drawing.Image)(resources.GetObject("copyToolbarButton.Image")));
             this.copyToolbarButton.ImeMode = System.Windows.Forms.ImeMode.NoControl;
             this.copyToolbarButton.Location = new System.Drawing.Point(147, 3);
             this.copyToolbarButton.Name = "copyToolbarButton";
@@ -1122,7 +1117,6 @@
             // fileLocationToolbarButton
             // 
             this.fileLocationToolbarButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.fileLocationToolbarButton.Image = ((System.Drawing.Image)(resources.GetObject("fileLocationToolbarButton.Image")));
             this.fileLocationToolbarButton.ImeMode = System.Windows.Forms.ImeMode.NoControl;
             this.fileLocationToolbarButton.Location = new System.Drawing.Point(75, 3);
             this.fileLocationToolbarButton.Name = "fileLocationToolbarButton";
@@ -1136,7 +1130,6 @@
             // cutToolbarButton
             // 
             this.cutToolbarButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.cutToolbarButton.Image = ((System.Drawing.Image)(resources.GetObject("cutToolbarButton.Image")));
             this.cutToolbarButton.ImeMode = System.Windows.Forms.ImeMode.NoControl;
             this.cutToolbarButton.Location = new System.Drawing.Point(123, 3);
             this.cutToolbarButton.Name = "cutToolbarButton";
@@ -1150,7 +1143,6 @@
             // deleteFileToolbarButton
             // 
             this.deleteFileToolbarButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.deleteFileToolbarButton.Image = ((System.Drawing.Image)(resources.GetObject("deleteFileToolbarButton.Image")));
             this.deleteFileToolbarButton.ImeMode = System.Windows.Forms.ImeMode.NoControl;
             this.deleteFileToolbarButton.Location = new System.Drawing.Point(99, 3);
             this.deleteFileToolbarButton.Name = "deleteFileToolbarButton";
@@ -1164,7 +1156,6 @@
             // tryToDecryptToolbarButton
             // 
             this.tryToDecryptToolbarButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.tryToDecryptToolbarButton.Image = global::Crypto_Notepad.Properties.Resources.lock_pencil;
             this.tryToDecryptToolbarButton.Location = new System.Drawing.Point(195, 3);
             this.tryToDecryptToolbarButton.Name = "tryToDecryptToolbarButton";
             this.tryToDecryptToolbarButton.Size = new System.Drawing.Size(16, 16);
@@ -1177,7 +1168,6 @@
             // changePasswordToolbarButton
             // 
             this.changePasswordToolbarButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.changePasswordToolbarButton.Image = ((System.Drawing.Image)(resources.GetObject("changePasswordToolbarButton.Image")));
             this.changePasswordToolbarButton.ImeMode = System.Windows.Forms.ImeMode.NoControl;
             this.changePasswordToolbarButton.Location = new System.Drawing.Point(219, 3);
             this.changePasswordToolbarButton.Name = "changePasswordToolbarButton";
@@ -1191,7 +1181,6 @@
             // lockToolbarButton
             // 
             this.lockToolbarButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.lockToolbarButton.Image = ((System.Drawing.Image)(resources.GetObject("lockToolbarButton.Image")));
             this.lockToolbarButton.ImeMode = System.Windows.Forms.ImeMode.NoControl;
             this.lockToolbarButton.Location = new System.Drawing.Point(243, 3);
             this.lockToolbarButton.Name = "lockToolbarButton";
@@ -1205,7 +1194,6 @@
             // alwaysOnTopToolbarButton
             // 
             this.alwaysOnTopToolbarButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.alwaysOnTopToolbarButton.Image = global::Crypto_Notepad.Properties.Resources.applications_blue;
             this.alwaysOnTopToolbarButton.ImeMode = System.Windows.Forms.ImeMode.NoControl;
             this.alwaysOnTopToolbarButton.Location = new System.Drawing.Point(267, 3);
             this.alwaysOnTopToolbarButton.Name = "alwaysOnTopToolbarButton";
@@ -1219,7 +1207,6 @@
             // settingsToolbarButton
             // 
             this.settingsToolbarButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.settingsToolbarButton.Image = ((System.Drawing.Image)(resources.GetObject("settingsToolbarButton.Image")));
             this.settingsToolbarButton.ImeMode = System.Windows.Forms.ImeMode.NoControl;
             this.settingsToolbarButton.Location = new System.Drawing.Point(291, 3);
             this.settingsToolbarButton.Name = "settingsToolbarButton";
@@ -1380,7 +1367,6 @@
             // 
             // settingsToolStripMenuItem
             // 
-            this.settingsToolStripMenuItem.Image = global::Crypto_Notepad.Properties.Resources.gear;
             this.settingsToolStripMenuItem.Name = "settingsToolStripMenuItem";
             this.settingsToolStripMenuItem.Size = new System.Drawing.Size(198, 22);
             this.settingsToolStripMenuItem.Text = "S&ettings";
@@ -1388,7 +1374,6 @@
             // 
             // resetWindowLocationTrayMenu
             // 
-            this.resetWindowLocationTrayMenu.Image = global::Crypto_Notepad.Properties.Resources.application_dock_180;
             this.resetWindowLocationTrayMenu.Name = "resetWindowLocationTrayMenu";
             this.resetWindowLocationTrayMenu.Size = new System.Drawing.Size(198, 22);
             this.resetWindowLocationTrayMenu.Text = "&Reset Window Location";
@@ -1396,7 +1381,6 @@
             // 
             // showWindowTrayMenu
             // 
-            this.showWindowTrayMenu.Image = global::Crypto_Notepad.Properties.Resources.application_blue;
             this.showWindowTrayMenu.Name = "showWindowTrayMenu";
             this.showWindowTrayMenu.Size = new System.Drawing.Size(198, 22);
             this.showWindowTrayMenu.Text = "&Show Window";
@@ -1404,7 +1388,6 @@
             // 
             // hideWindowTrayMenu
             // 
-            this.hideWindowTrayMenu.Image = global::Crypto_Notepad.Properties.Resources.application;
             this.hideWindowTrayMenu.Name = "hideWindowTrayMenu";
             this.hideWindowTrayMenu.Size = new System.Drawing.Size(198, 22);
             this.hideWindowTrayMenu.Text = "&Hide Window";
@@ -1422,7 +1405,6 @@
             // 
             // exitTrayMenu
             // 
-            this.exitTrayMenu.Image = global::Crypto_Notepad.Properties.Resources.cross_button;
             this.exitTrayMenu.Name = "exitTrayMenu";
             this.exitTrayMenu.Size = new System.Drawing.Size(198, 22);
             this.exitTrayMenu.Text = "E&xit";
@@ -1497,8 +1479,6 @@
             // 
             this.fileLockedShowKey.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.fileLockedShowKey.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.fileLockedShowKey.Image = global::Crypto_Notepad.Properties.Resources.eye_half;
-            this.fileLockedShowKey.InitialImage = global::Crypto_Notepad.Properties.Resources.eye_half;
             this.fileLockedShowKey.Location = new System.Drawing.Point(239, 34);
             this.fileLockedShowKey.Name = "fileLockedShowKey";
             this.fileLockedShowKey.Size = new System.Drawing.Size(18, 22);

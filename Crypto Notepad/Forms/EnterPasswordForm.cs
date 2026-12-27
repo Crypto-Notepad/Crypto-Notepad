@@ -148,20 +148,29 @@ namespace Crypto_Notepad
             }
         }
 
+        internal override void ApplyTheme()
+        {
+            base.ApplyTheme();
+            UpdateIcons();
+        }
+
+        protected override void OnScaled()
+        {
+            base.OnScaled();
+            UpdateIcons();
+        }
+
+        private void UpdateIcons()
+        {
+            Icons.Show(lockPictureBox, AppIcon.LargeKey, lockPictureBox.BackColor, WindowTheme.ForeColor, Icons.LargeSize);
+            Icons.Show(showKeyPictureBox, keyTextBox.UseSystemPasswordChar ? AppIcon.EyeOff : AppIcon.Eye, showKeyPictureBox.BackColor, WindowTheme.ForeColor);
+            Icons.Show(passwordGeneratorButton, AppIcon.PasswordGenerator);
+        }
+
         private void ShowKeyPictureBox_Click(object sender, EventArgs e)
         {
-            if (keyTextBox.UseSystemPasswordChar)
-            {
-                keyTextBox.UseSystemPasswordChar = false;
-                confirmKeyTextBox.UseSystemPasswordChar = false;
-                showKeyPictureBox.Image = Properties.Resources.eye;
-            }
-            else
-            {
-                keyTextBox.UseSystemPasswordChar = true;
-                confirmKeyTextBox.UseSystemPasswordChar = true;
-                showKeyPictureBox.Image = Properties.Resources.eye_half;
-            }
+            keyTextBox.UseSystemPasswordChar = confirmKeyTextBox.UseSystemPasswordChar = !keyTextBox.UseSystemPasswordChar;
+            UpdateIcons();
         }
         /*Enter key area*/
 
