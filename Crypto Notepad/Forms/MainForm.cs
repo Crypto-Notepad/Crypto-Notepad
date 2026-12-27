@@ -542,7 +542,7 @@ namespace Crypto_Notepad
                 recentFilesMainMenu.DropDownItems.Add(item);
             }
             recentFilesMainMenu.DropDownItems.Add(new ToolStripSeparator());
-            recentFilesMainMenu.DropDownItems.Add("Clear List", null, ClearRecentFiles_Click);
+            recentFilesMainMenu.DropDownItems.Add("&Clear List", null, ClearRecentFiles_Click);
         }
 
         private void SaveConfirm()
@@ -737,7 +737,7 @@ namespace Crypto_Notepad
                         StatusPanelTextInfo();
                     }
                 }
-                statusPanelReadonlyLabel.Text = "Readonly: " + readOnlyMainMenu.Checked.ToString();
+                statusPanelReadonlyLabel.Text = "Read-Only: " + readOnlyMainMenu.Checked.ToString();
                 statusPanelWordwrapLabel.Text = "Word Wrap: " + wordWrapMainMenu.Checked.ToString();
             }
         }
@@ -1032,16 +1032,7 @@ namespace Crypto_Notepad
 
         private void LoadSettings()
         {
-            if (settings.editorRightToLeft)
-            {
-                richTextBox.RightToLeft = RightToLeft.Yes;
-                rightToLeftContextMenu.Checked = true;
-            }
-            else
-            {
-                richTextBox.RightToLeft = RightToLeft.No;
-                rightToLeftContextMenu.Checked = false;
-            }
+            richTextBox.RightToLeft = settings.editorRightToLeft ? RightToLeft.Yes : RightToLeft.No;
             if (settings.insertKey == "Disable")
             {
                 insertMainMenu.ShortcutKeys = Keys.Insert;
@@ -1079,7 +1070,7 @@ namespace Crypto_Notepad
             toolbarPanel.Visible = settings.toolbarVisible;
             closeToolbarButton.Visible = settings.toolbarCloseButton;
             mainMenu.Visible = settings.mainMenuVisible;
-            rightToLeftContextMenu.Checked = settings.editorRightToLeft;
+            rightToLeftMainMenu.Checked = rightToLeftContextMenu.Checked = settings.editorRightToLeft;
             statusPanel.Visible = settings.statusPanelVisible;
             statusPanelLengthLabel.Visible = settings.statusPanelLength;
             statusPanelLinesLabel.Visible = settings.statusPanelLines;
@@ -1687,7 +1678,7 @@ namespace Crypto_Notepad
             MenuIcons(settings.menuIcons);
             ToolbarIcons(settings.oldToolbarIcons);
             ShortcutKeys(settings.shortcutKeys);
-            statusPanelReadonlyLabel.Text = "Readonly: " + readOnlyMainMenu.Checked.ToString();
+            statusPanelReadonlyLabel.Text = "Read-Only: " + readOnlyMainMenu.Checked.ToString();
             statusPanelWordwrapLabel.Text = "Word Wrap: " + wordWrapMainMenu.Checked.ToString();
             statusPanelPasteboardLabel.Text = "Paste Board: " + pasteBoardMainMenu.Checked.ToString();
             if (args.Length == 1 && settings.openLastFile && GetRecentFiles().FirstOrDefault() is string lastFile)
@@ -2281,7 +2272,7 @@ namespace Crypto_Notepad
         private void ReadOnlyMainMenu_Click(object sender, EventArgs e)
         {
             richTextBox.ReadOnly = readOnlyMainMenu.Checked;
-            statusPanelReadonlyLabel.Text = "Readonly: " + readOnlyMainMenu.Checked.ToString();
+            statusPanelReadonlyLabel.Text = "Read-Only: " + readOnlyMainMenu.Checked.ToString();
         }
 
         private void InsertDateTimeMainMenu_Click(object sender, EventArgs e)
@@ -2502,9 +2493,16 @@ namespace Crypto_Notepad
 
         private void RightToLeftContextMenu_Click(object sender, EventArgs e)
         {
+            RightToLeftMainMenu_Click(this, new EventArgs());
+        }
+
+        private void RightToLeftMainMenu_Click(object sender, EventArgs e)
+        {
             bool modified = richTextBox.Modified;
             string title = Text;
-            if (rightToLeftContextMenu.Checked)
+            bool rightToLeft = !settings.editorRightToLeft;
+            rightToLeftMainMenu.Checked = rightToLeftContextMenu.Checked = rightToLeft;
+            if (rightToLeft)
             {
                 string rtbTxt = richTextBox.Text;
                 richTextBox.Clear();
@@ -2516,7 +2514,7 @@ namespace Crypto_Notepad
             {
                 richTextBox.RightToLeft = RightToLeft.No;
             }
-            settings.editorRightToLeft = rightToLeftContextMenu.Checked;
+            settings.editorRightToLeft = rightToLeft;
             richTextBox.Modified = modified;
             Text = title;
             settings.Save();
