@@ -178,9 +178,7 @@
     </Compile>
     <Compile Include="External Libraries\ClipboardHelper.cs" />
     <Compile Include="External Libraries\EncryptedString.cs" />
-    <Compile Include="External Libraries\HideCaretRichTextBox.cs">
-      <SubType>Component</SubType>
-    </Compile>
+    <Compile Include="External Libraries\Icons.cs" />
     <Compile Include="Forms\MainForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -256,6 +254,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\PasswordGeneratorFrom.resx">
       <DependentUpon>PasswordGeneratorFrom.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\icons.txt">
+      <LogicalName>icons.txt</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="Resources\words.txt">
       <LogicalName>words.txt</LogicalName>

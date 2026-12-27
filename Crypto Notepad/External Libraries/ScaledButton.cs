@@ -10,6 +10,15 @@ namespace Crypto_Notepad
     public class ScaledButton : Button
     {
         private Image originalImage;
+        private int originalDpi = HighDpi.StandardDpi;
+
+        /// <param name="dpi">The scaling the picture was drawn for</param>
+        public void SetImage(Image image, int dpi)
+        {
+            originalImage = Image = image;
+            originalDpi = dpi;
+            UpdateImage();
+        }
 
         protected override void OnHandleCreated(EventArgs e)
         {
@@ -30,7 +39,7 @@ namespace Crypto_Notepad
             {
                 return;
             }
-            Size size = HighDpi.Scale(originalImage.Size, HighDpi.StandardDpi, DeviceDpi);
+            Size size = HighDpi.Scale(originalImage.Size, originalDpi, DeviceDpi);
             if (size == Image.Size)
             {
                 return;

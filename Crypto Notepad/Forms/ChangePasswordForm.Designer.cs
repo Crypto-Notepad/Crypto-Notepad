@@ -88,7 +88,6 @@
             // 
             this.lockPictureBox.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.lockPictureBox.Cursor = System.Windows.Forms.Cursors.Default;
-            this.lockPictureBox.Image = global::Crypto_Notepad.Properties.Resources.gnupg_keys;
             this.lockPictureBox.Location = new System.Drawing.Point(8, 14);
             this.lockPictureBox.Name = "lockPictureBox";
             this.lockPictureBox.Size = new System.Drawing.Size(48, 48);
@@ -100,7 +99,6 @@
             // 
             this.showNewKeyPictureBox.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.showNewKeyPictureBox.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.showNewKeyPictureBox.Image = global::Crypto_Notepad.Properties.Resources.eye_half;
             this.showNewKeyPictureBox.Location = new System.Drawing.Point(269, 39);
             this.showNewKeyPictureBox.Name = "showNewKeyPictureBox";
             this.showNewKeyPictureBox.Size = new System.Drawing.Size(19, 23);
@@ -113,7 +111,6 @@
             // 
             this.showOldKeyPictureBox.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.showOldKeyPictureBox.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.showOldKeyPictureBox.Image = global::Crypto_Notepad.Properties.Resources.eye_half;
             this.showOldKeyPictureBox.Location = new System.Drawing.Point(269, 14);
             this.showOldKeyPictureBox.Name = "showOldKeyPictureBox";
             this.showOldKeyPictureBox.Size = new System.Drawing.Size(19, 23);
@@ -171,7 +168,6 @@
             // 
             // passwordGeneratorButton
             // 
-            this.passwordGeneratorButton.Image = global::Crypto_Notepad.Properties.Resources.key_plus;
             this.passwordGeneratorButton.Location = new System.Drawing.Point(266, 130);
             this.passwordGeneratorButton.Name = "passwordGeneratorButton";
             this.passwordGeneratorButton.Size = new System.Drawing.Size(25, 25);

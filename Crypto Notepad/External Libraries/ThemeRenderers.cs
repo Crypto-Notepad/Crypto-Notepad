@@ -119,12 +119,14 @@ namespace Crypto_Notepad
             private readonly Color background;
             private readonly Color selected;
             private readonly Color border;
+            private readonly Color checkedBorder;
 
             public ThemeColorTable(Color background, Color font)
             {
                 this.background = background;
                 selected = Theme.Blend(background, font, 0.17);
                 border = Theme.Blend(background, font, 0.3);
+                checkedBorder = Theme.Blend(background, font, 0.5);
                 UseSystemColors = false;
             }
 
@@ -140,6 +142,11 @@ namespace Crypto_Notepad
             public override Color MenuItemPressedGradientBegin => selected;
             public override Color MenuItemPressedGradientMiddle => selected;
             public override Color MenuItemPressedGradientEnd => selected;
+            // The square behind the picture of a checked item
+            public override Color CheckBackground => selected;
+            public override Color CheckSelectedBackground => border;
+            public override Color CheckPressedBackground => border;
+            public override Color ButtonSelectedBorder => checkedBorder;
             public override Color SeparatorDark => border;
             public override Color SeparatorLight => background;
         }

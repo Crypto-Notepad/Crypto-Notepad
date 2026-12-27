@@ -30,67 +30,197 @@
         {
             this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(AboutFrom));
-            this.appVersionLabel = new System.Windows.Forms.Label();
             this.randomColorTimer = new System.Windows.Forms.Timer(this.components);
             this.aboutToolTip = new Crypto_Notepad.ThemeToolTip(this.components);
-            this.appInfoRichTextBox = new Crypto_Notepad.HideCaretRichTextBox();
+            this.appIconPictureBox = new System.Windows.Forms.PictureBox();
+            this.appNameLabel = new System.Windows.Forms.Label();
+            this.appVersionLabel = new System.Windows.Forms.Label();
+            this.copyInfoButton = new System.Windows.Forms.Button();
+            this.descriptionLabel = new System.Windows.Forms.Label();
+            this.appLinksLabel = new System.Windows.Forms.LinkLabel();
+            this.thanksGroupBox = new System.Windows.Forms.GroupBox();
+            this.contributorsLabel = new System.Windows.Forms.Label();
+            this.contributorsLinksLabel = new System.Windows.Forms.LinkLabel();
+            this.iconsLabel = new System.Windows.Forms.Label();
+            this.iconsLinksLabel = new System.Windows.Forms.LinkLabel();
+            this.librariesLabel = new System.Windows.Forms.Label();
+            this.librariesLinksLabel = new System.Windows.Forms.LinkLabel();
+            this.wordsLabel = new System.Windows.Forms.Label();
+            this.wordsLinksLabel = new System.Windows.Forms.LinkLabel();
+            ((System.ComponentModel.ISupportInitialize)(this.appIconPictureBox)).BeginInit();
+            this.thanksGroupBox.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // appVersionLabel
-            // 
-            this.appVersionLabel.AutoSize = true;
-            this.appVersionLabel.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.appVersionLabel.Font = new System.Drawing.Font("Consolas", 14.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.appVersionLabel.ForeColor = System.Drawing.SystemColors.HotTrack;
-            this.appVersionLabel.Location = new System.Drawing.Point(4, 10);
-            this.appVersionLabel.Name = "appVersionLabel";
-            this.appVersionLabel.Size = new System.Drawing.Size(210, 22);
-            this.appVersionLabel.TabIndex = 1;
-            this.appVersionLabel.Text = "Crypto Notepad 1.0.0";
-            this.appVersionLabel.MouseClick += new System.Windows.Forms.MouseEventHandler(this.AppVersionLabel_MouseClick);
-            this.appVersionLabel.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.AppVersionLabel_MouseDoubleClick);
-            this.appVersionLabel.MouseEnter += new System.EventHandler(this.appVersionLabel_MouseEnter);
             // 
             // randomColorTimer
             // 
             this.randomColorTimer.Interval = 200;
             this.randomColorTimer.Tick += new System.EventHandler(this.RandomColorTimer_Tick);
             // 
-            // aboutToolTip
+            // appIconPictureBox
             // 
-            this.aboutToolTip.AutoPopDelay = 5000;
-            this.aboutToolTip.InitialDelay = 100;
-            this.aboutToolTip.ReshowDelay = 100;
+            this.appIconPictureBox.Location = new System.Drawing.Point(16, 14);
+            this.appIconPictureBox.Name = "appIconPictureBox";
+            this.appIconPictureBox.Size = new System.Drawing.Size(48, 48);
+            this.appIconPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
+            this.appIconPictureBox.TabIndex = 0;
+            this.appIconPictureBox.TabStop = false;
             // 
-            // appInfoRichTextBox
+            // appNameLabel
             // 
-            this.appInfoRichTextBox.BackColor = System.Drawing.Color.White;
-            this.appInfoRichTextBox.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.appInfoRichTextBox.Cursor = System.Windows.Forms.Cursors.IBeam;
-            this.appInfoRichTextBox.Font = new System.Drawing.Font("Consolas", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.appInfoRichTextBox.ForeColor = System.Drawing.Color.Black;
-            this.appInfoRichTextBox.Location = new System.Drawing.Point(0, 44);
-            this.appInfoRichTextBox.Name = "appInfoRichTextBox";
-            this.appInfoRichTextBox.ReadOnly = true;
-            this.appInfoRichTextBox.RightMargin = 700;
-            this.appInfoRichTextBox.ScrollBars = System.Windows.Forms.RichTextBoxScrollBars.None;
-            this.appInfoRichTextBox.ShowSelectionMargin = true;
-            this.appInfoRichTextBox.Size = new System.Drawing.Size(439, 285);
-            this.appInfoRichTextBox.TabIndex = 2;
-            this.appInfoRichTextBox.TabStop = false;
-            this.appInfoRichTextBox.Text = resources.GetString("appInfoRichTextBox.Text");
-            this.appInfoRichTextBox.WordWrap = false;
-            this.appInfoRichTextBox.LinkClicked += new System.Windows.Forms.LinkClickedEventHandler(this.AppInfoRichTextBox_LinkClicked);
+            this.appNameLabel.AutoSize = true;
+            this.appNameLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.appNameLabel.Location = new System.Drawing.Point(74, 12);
+            this.appNameLabel.Name = "appNameLabel";
+            this.appNameLabel.Size = new System.Drawing.Size(160, 30);
+            this.appNameLabel.TabIndex = 1;
+            this.appNameLabel.Text = "Crypto Notepad";
+            this.appNameLabel.MouseClick += new System.Windows.Forms.MouseEventHandler(this.AppNameLabel_MouseClick);
+            // 
+            // appVersionLabel
+            // 
+            this.appVersionLabel.AutoSize = true;
+            this.appVersionLabel.Location = new System.Drawing.Point(77, 43);
+            this.appVersionLabel.Name = "appVersionLabel";
+            this.appVersionLabel.Size = new System.Drawing.Size(75, 15);
+            this.appVersionLabel.TabIndex = 2;
+            this.appVersionLabel.Text = "Version 1.0.0";
+            // 
+            // copyInfoButton
+            // 
+            this.copyInfoButton.Location = new System.Drawing.Point(270, 24);
+            this.copyInfoButton.Name = "copyInfoButton";
+            this.copyInfoButton.Size = new System.Drawing.Size(124, 25);
+            this.copyInfoButton.TabIndex = 0;
+            this.copyInfoButton.Text = "Copy version info";
+            this.copyInfoButton.UseVisualStyleBackColor = true;
+            this.copyInfoButton.Click += new System.EventHandler(this.CopyInfoButton_Click);
+            // 
+            // descriptionLabel
+            // 
+            this.descriptionLabel.Location = new System.Drawing.Point(14, 76);
+            this.descriptionLabel.Name = "descriptionLabel";
+            this.descriptionLabel.Size = new System.Drawing.Size(380, 34);
+            this.descriptionLabel.TabIndex = 3;
+            this.descriptionLabel.Text = "Simple notepad that saves files encrypted with a password.\r\nFree and open source app by Sigmanor, MIT license.";
+            // 
+            // appLinksLabel
+            // 
+            this.appLinksLabel.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
+            this.appLinksLabel.Location = new System.Drawing.Point(14, 118);
+            this.appLinksLabel.Name = "appLinksLabel";
+            this.appLinksLabel.Size = new System.Drawing.Size(380, 20);
+            this.appLinksLabel.TabIndex = 4;
+            this.appLinksLabel.TabStop = true;
+            this.appLinksLabel.Text = "Links";
+            this.appLinksLabel.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.LinksLabel_LinkClicked);
+            // 
+            // thanksGroupBox
+            // 
+            this.thanksGroupBox.Controls.Add(this.contributorsLabel);
+            this.thanksGroupBox.Controls.Add(this.contributorsLinksLabel);
+            this.thanksGroupBox.Controls.Add(this.iconsLabel);
+            this.thanksGroupBox.Controls.Add(this.iconsLinksLabel);
+            this.thanksGroupBox.Controls.Add(this.librariesLabel);
+            this.thanksGroupBox.Controls.Add(this.librariesLinksLabel);
+            this.thanksGroupBox.Controls.Add(this.wordsLabel);
+            this.thanksGroupBox.Controls.Add(this.wordsLinksLabel);
+            this.thanksGroupBox.Location = new System.Drawing.Point(14, 148);
+            this.thanksGroupBox.Name = "thanksGroupBox";
+            this.thanksGroupBox.Size = new System.Drawing.Size(380, 136);
+            this.thanksGroupBox.TabIndex = 5;
+            this.thanksGroupBox.TabStop = false;
+            this.thanksGroupBox.Text = "Thanks to";
+            // 
+            // contributorsLabel
+            // 
+            this.contributorsLabel.Location = new System.Drawing.Point(10, 24);
+            this.contributorsLabel.Name = "contributorsLabel";
+            this.contributorsLabel.Size = new System.Drawing.Size(80, 20);
+            this.contributorsLabel.TabIndex = 0;
+            this.contributorsLabel.Text = "Contributors";
+            // 
+            // contributorsLinksLabel
+            // 
+            this.contributorsLinksLabel.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
+            this.contributorsLinksLabel.Location = new System.Drawing.Point(96, 24);
+            this.contributorsLinksLabel.Name = "contributorsLinksLabel";
+            this.contributorsLinksLabel.Size = new System.Drawing.Size(276, 20);
+            this.contributorsLinksLabel.TabIndex = 1;
+            this.contributorsLinksLabel.TabStop = true;
+            this.contributorsLinksLabel.Text = "Links";
+            this.contributorsLinksLabel.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.LinksLabel_LinkClicked);
+            // 
+            // iconsLabel
+            // 
+            this.iconsLabel.Location = new System.Drawing.Point(10, 46);
+            this.iconsLabel.Name = "iconsLabel";
+            this.iconsLabel.Size = new System.Drawing.Size(80, 20);
+            this.iconsLabel.TabIndex = 2;
+            this.iconsLabel.Text = "Icons";
+            // 
+            // iconsLinksLabel
+            // 
+            this.iconsLinksLabel.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
+            this.iconsLinksLabel.Location = new System.Drawing.Point(96, 46);
+            this.iconsLinksLabel.Name = "iconsLinksLabel";
+            this.iconsLinksLabel.Size = new System.Drawing.Size(276, 20);
+            this.iconsLinksLabel.TabIndex = 3;
+            this.iconsLinksLabel.TabStop = true;
+            this.iconsLinksLabel.Text = "Links";
+            this.iconsLinksLabel.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.LinksLabel_LinkClicked);
+            // 
+            // librariesLabel
+            // 
+            this.librariesLabel.Location = new System.Drawing.Point(10, 68);
+            this.librariesLabel.Name = "librariesLabel";
+            this.librariesLabel.Size = new System.Drawing.Size(80, 20);
+            this.librariesLabel.TabIndex = 4;
+            this.librariesLabel.Text = "Libraries";
+            // 
+            // librariesLinksLabel
+            // 
+            this.librariesLinksLabel.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
+            this.librariesLinksLabel.Location = new System.Drawing.Point(96, 68);
+            this.librariesLinksLabel.Name = "librariesLinksLabel";
+            this.librariesLinksLabel.Size = new System.Drawing.Size(276, 36);
+            this.librariesLinksLabel.TabIndex = 5;
+            this.librariesLinksLabel.TabStop = true;
+            this.librariesLinksLabel.Text = "Links";
+            this.librariesLinksLabel.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.LinksLabel_LinkClicked);
+            // 
+            // wordsLabel
+            // 
+            this.wordsLabel.Location = new System.Drawing.Point(10, 106);
+            this.wordsLabel.Name = "wordsLabel";
+            this.wordsLabel.Size = new System.Drawing.Size(80, 20);
+            this.wordsLabel.TabIndex = 6;
+            this.wordsLabel.Text = "Words";
+            // 
+            // wordsLinksLabel
+            // 
+            this.wordsLinksLabel.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
+            this.wordsLinksLabel.Location = new System.Drawing.Point(96, 106);
+            this.wordsLinksLabel.Name = "wordsLinksLabel";
+            this.wordsLinksLabel.Size = new System.Drawing.Size(276, 20);
+            this.wordsLinksLabel.TabIndex = 7;
+            this.wordsLinksLabel.TabStop = true;
+            this.wordsLinksLabel.Text = "Links";
+            this.wordsLinksLabel.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.LinksLabel_LinkClicked);
             // 
             // AboutFrom
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.Color.White;
-            this.ClientSize = new System.Drawing.Size(435, 323);
-            this.Controls.Add(this.appInfoRichTextBox);
+            this.ClientSize = new System.Drawing.Size(408, 298);
+            this.Controls.Add(this.thanksGroupBox);
+            this.Controls.Add(this.appLinksLabel);
+            this.Controls.Add(this.descriptionLabel);
+            this.Controls.Add(this.copyInfoButton);
             this.Controls.Add(this.appVersionLabel);
-            this.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.Controls.Add(this.appNameLabel);
+            this.Controls.Add(this.appIconPictureBox);
+            this.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
@@ -100,6 +230,8 @@
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "About";
             this.Load += new System.EventHandler(this.AboutWindow_Load);
+            ((System.ComponentModel.ISupportInitialize)(this.appIconPictureBox)).EndInit();
+            this.thanksGroupBox.ResumeLayout(false);
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -107,9 +239,22 @@
 
         #endregion
 
-        private System.Windows.Forms.Label appVersionLabel;
-        private HideCaretRichTextBox appInfoRichTextBox;
         private System.Windows.Forms.Timer randomColorTimer;
-        private System.Windows.Forms.ToolTip aboutToolTip;
+        private Crypto_Notepad.ThemeToolTip aboutToolTip;
+        private System.Windows.Forms.PictureBox appIconPictureBox;
+        private System.Windows.Forms.Label appNameLabel;
+        private System.Windows.Forms.Label appVersionLabel;
+        private System.Windows.Forms.Button copyInfoButton;
+        private System.Windows.Forms.Label descriptionLabel;
+        private System.Windows.Forms.LinkLabel appLinksLabel;
+        private System.Windows.Forms.GroupBox thanksGroupBox;
+        private System.Windows.Forms.Label contributorsLabel;
+        private System.Windows.Forms.LinkLabel contributorsLinksLabel;
+        private System.Windows.Forms.Label iconsLabel;
+        private System.Windows.Forms.LinkLabel iconsLinksLabel;
+        private System.Windows.Forms.Label librariesLabel;
+        private System.Windows.Forms.LinkLabel librariesLinksLabel;
+        private System.Windows.Forms.Label wordsLabel;
+        private System.Windows.Forms.LinkLabel wordsLinksLabel;
     }
 }

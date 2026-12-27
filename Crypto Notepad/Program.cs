@@ -24,6 +24,7 @@ namespace Crypto_Notepad
             Methods.WarnIfDotNetOutdated();
             Settings settings = Settings.Default;
             Theme.Upgrade(settings);
+            Icons.Upgrade(settings);
             WindowTheme.Load(settings);
             using (Mutex mutex = new Mutex(true, PublicVar.appName, out bool createdNew))
             {

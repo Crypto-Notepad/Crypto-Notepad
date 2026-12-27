@@ -840,6 +840,7 @@ namespace Crypto_Notepad
             SetTitleBar();
             WindowTheme.SetDarkMode(richTextBox, Theme.IsDark(settings.editorBackColor));
             WindowTheme.Apply(fileLockedPanel);
+            UpdateIcons();
         }
 
         protected internal void UpdateSearchPanelColors()
@@ -869,6 +870,7 @@ namespace Crypto_Notepad
             base.OnScaled();
             MinimumSize = HighDpi.Scale(new Size(500, 300), HighDpi.StandardDpi, DeviceDpi);
             statusPanelLabel.Font = new Font(statusPanel.Font, FontStyle.Bold); // fonts of separate items are not scaled
+            UpdateIcons();
             BeginInvoke(new Action(UpdateEditorPadding)); // the editor resets it while the window is being resized
         }
 
@@ -1104,52 +1106,95 @@ namespace Crypto_Notepad
             }
         }
 
-        public void MenuIcons(bool menuIcons)
+        private Dictionary<ToolStripItem, AppIcon> GetMenuIcons()
         {
-            if (menuIcons)
+            return new Dictionary<ToolStripItem, AppIcon>
             {
-                newMainMenu.Image = Resources.document_plus;
-                openMainMenu.Image = Resources.folder_open_document;
-                saveMainMenu.Image = Resources.disk_return_black;
-                saveAsMainMenu.Image = Resources.disks_black;
-                openFileLocationMainMenu.Image = Resources.folder_horizontal;
-                deleteFileMainMenu.Image = Resources.document_minus;
-                tryToDecryptMainMenu.Image = Resources.lock_pencil;
-                exitMainMenu.Image = Resources.cross_button;
-                undoMainMenu.Image = Resources.arrow_left;
-                redoMainMenu.Image = Resources.arrow_right;
-                cutMainMenu.Image = Resources.scissors;
-                copyMainMenu.Image = Resources.document_copy;
-                pasteMainMenu.Image = Resources.clipboard;
-                deleteMainMenu.Image = Resources.minus;
-                findMainMenu.Image = Resources.magnifier;
-                selectAllMainMenu.Image = Resources.selection_input;
-                clearClipboardMainMenu.Image = Resources.clipboard_minus;
-                wordWrapMainMenu.Image = Resources.wrap_option;
-                readOnlyMainMenu.Image = Resources.document_pencil;
-                insertDateTimeMainMenu.Image = Resources.clock_plus;
-                clearMainMenu.Image = Resources.document;
-                changePasswordMainMenu.Image = Resources.key;
-                lockMainMenu.Image = Resources.lock_warning;
-                settingsMainMenu.Image = Resources.gear;
-                pasteBoardMainMenu.Image = Resources.clipboard_text;
-                documentationMainMenu.Image = Resources.document_text;
-                checkForUpdatesMainMenu.Image = Resources.upload_cloud;
-                aboutMainMenu.Image = Resources.information;
-                alwaysOnTopMainMenu.Image = Resources.applications_blue;
-                saveCloseFileMainMenu.Image = Resources.disk_minus;
-                passwordGeneratorMainMenu.Image = Resources.key_plus;
+                [newMainMenu] = AppIcon.New,
+                [openMainMenu] = AppIcon.Open,
+                [saveMainMenu] = AppIcon.Save,
+                [saveAsMainMenu] = AppIcon.SaveAs,
+                [saveCloseFileMainMenu] = AppIcon.SaveAndClose,
+                [openFileLocationMainMenu] = AppIcon.FileLocation,
+                [deleteFileMainMenu] = AppIcon.DeleteFile,
+                [tryToDecryptMainMenu] = AppIcon.Decrypt,
+                [exitMainMenu] = AppIcon.Exit,
+                [undoMainMenu] = AppIcon.Undo,
+                [redoMainMenu] = AppIcon.Redo,
+                [cutMainMenu] = AppIcon.Cut,
+                [copyMainMenu] = AppIcon.Copy,
+                [pasteMainMenu] = AppIcon.Paste,
+                [deleteMainMenu] = AppIcon.Delete,
+                [clearClipboardMainMenu] = AppIcon.ClearClipboard,
+                [findMainMenu] = AppIcon.Find,
+                [selectAllMainMenu] = AppIcon.SelectAll,
+                [insertDateTimeMainMenu] = AppIcon.DateTime,
+                [clearMainMenu] = AppIcon.ClearText,
+                [readOnlyMainMenu] = AppIcon.ReadOnly,
+                [wordWrapMainMenu] = AppIcon.WordWrap,
+                [alwaysOnTopMainMenu] = AppIcon.AlwaysOnTop,
+                [passwordGeneratorMainMenu] = AppIcon.PasswordGenerator,
+                [changePasswordMainMenu] = AppIcon.Key,
+                [lockMainMenu] = AppIcon.Lock,
+                [pasteBoardMainMenu] = AppIcon.PasteBoard,
+                [settingsMainMenu] = AppIcon.Settings,
+                [documentationMainMenu] = AppIcon.Documentation,
+                [checkForUpdatesMainMenu] = AppIcon.Update,
+                [aboutMainMenu] = AppIcon.About
+            };
+        }
+
+        private Dictionary<ToolStripItem, AppIcon> GetTrayIcons()
+        {
+            return new Dictionary<ToolStripItem, AppIcon>
+            {
+                [showWindowTrayMenu] = AppIcon.ShowWindow,
+                [hideWindowTrayMenu] = AppIcon.HideWindow,
+                [resetWindowLocationTrayMenu] = AppIcon.ResetLocation,
+                [settingsToolStripMenuItem] = AppIcon.Settings,
+                [exitTrayMenu] = AppIcon.Exit
+            };
+        }
+
+        private Dictionary<ScaledPictureBox, AppIcon> GetToolbarIcons()
+        {
+            return new Dictionary<ScaledPictureBox, AppIcon>
+            {
+                [newToolbarButton] = AppIcon.New,
+                [openToolbarButton] = AppIcon.Open,
+                [saveToolbarButton] = AppIcon.Save,
+                [fileLocationToolbarButton] = AppIcon.FileLocation,
+                [deleteFileToolbarButton] = AppIcon.DeleteFile,
+                [cutToolbarButton] = AppIcon.Cut,
+                [copyToolbarButton] = AppIcon.Copy,
+                [pasteToolbarButton] = AppIcon.Paste,
+                [tryToDecryptToolbarButton] = AppIcon.Decrypt,
+                [changePasswordToolbarButton] = AppIcon.Key,
+                [lockToolbarButton] = AppIcon.Lock,
+                [alwaysOnTopToolbarButton] = AppIcon.AlwaysOnTop,
+                [settingsToolbarButton] = AppIcon.Settings
+            };
+        }
+
+        /// <summary>
+        /// The modern icons depend on the theme and on the scaling
+        /// </summary>
+        protected internal void UpdateIcons()
+        {
+            Icons.Show(fileLockedShowKey, fileLockedKeyTextBox.UseSystemPasswordChar ? AppIcon.EyeOff : AppIcon.Eye, fileLockedPanel.BackColor, WindowTheme.ForeColor);
+            int size = HighDpi.Scale(Icons.StandardSize, HighDpi.StandardDpi, DeviceDpi);
+            string menuSet = settings.iconSet == Icons.Old ? Icons.Classic : settings.iconSet; // the menus never had the old icons
+            foreach (KeyValuePair<ScaledPictureBox, AppIcon> item in GetToolbarIcons())
+            {
+                Icons.Show(item.Key, item.Value, settings.toolbarBackColor, settings.menuForeColor);
             }
-            else
+            foreach (KeyValuePair<ToolStripItem, AppIcon> item in GetMenuIcons())
             {
-                foreach (ToolStripItem item in mainMenu.Items)
-                {
-                    if (item is ToolStripDropDownItem)
-                        foreach (ToolStripItem dropDownItem in ((ToolStripDropDownItem)item).DropDownItems)
-                        {
-                            dropDownItem.Image = null;
-                        }
-                }
+                item.Key.Image = settings.menuIcons ? Icons.Get(menuSet, item.Value, size, settings.toolbarBackColor, settings.menuForeColor) : null;
+            }
+            foreach (KeyValuePair<ToolStripItem, AppIcon> item in GetTrayIcons())
+            {
+                item.Key.Image = Icons.Get(menuSet, item.Value, size, settings.toolbarBackColor, settings.menuForeColor);
             }
         }
 
@@ -1226,43 +1271,6 @@ namespace Crypto_Notepad
                 checkForUpdatesMainMenu.ShortcutKeys = Keys.None;
                 aboutMainMenu.ShortcutKeys = Keys.None;
             }
-        }
-
-        public void ToolbarIcons(bool oldIcons)
-        {
-            if (oldIcons)
-            {
-                newToolbarButton.Image = Resources.old_page_white_add;
-                openToolbarButton.Image = Resources.old_folder_vertical_document;
-                saveToolbarButton.Image = Resources.old_diskette;
-                fileLocationToolbarButton.Image = Resources.old_folder_stand;
-                deleteFileToolbarButton.Image = Resources.old_page_white_delete;
-                cutToolbarButton.Image = Resources.old_cut_red;
-                copyToolbarButton.Image = Resources.old_page_white_copy;
-                pasteToolbarButton.Image = Resources.old_paste_plain;
-                changePasswordToolbarButton.Image = Resources.old_page_white_key;
-                lockToolbarButton.Image = Resources.old_lock;
-                tryToDecryptToolbarButton.Image = Resources.old_lock_edit;
-                settingsToolbarButton.Image = Resources.old_setting_tools;
-                alwaysOnTopToolbarButton.Image = Resources.old_application_double;
-            }
-            else
-            {
-                newToolbarButton.Image = Resources.document_plus;
-                openToolbarButton.Image = Resources.folder_open_document;
-                saveToolbarButton.Image = Resources.disk_return_black;
-                fileLocationToolbarButton.Image = Resources.folder_horizontal;
-                deleteFileToolbarButton.Image = Resources.document_minus;
-                cutToolbarButton.Image = Resources.scissors;
-                copyToolbarButton.Image = Resources.document_copy;
-                pasteToolbarButton.Image = Resources.clipboard;
-                changePasswordToolbarButton.Image = Resources.key;
-                lockToolbarButton.Image = Resources.lock_warning;
-                tryToDecryptToolbarButton.Image = Resources.lock_pencil;
-                settingsToolbarButton.Image = Resources.gear;
-                alwaysOnTopToolbarButton.Image = Resources.applications_blue;
-            }
-
         }
 
         public void ClipboardProgressbar()
@@ -1675,8 +1683,6 @@ namespace Crypto_Notepad
             Visible = false;
             LoadSettings();
             _ = AppUpdate.DeletePreviousVersion(Application.ExecutablePath);
-            MenuIcons(settings.menuIcons);
-            ToolbarIcons(settings.oldToolbarIcons);
             ShortcutKeys(settings.shortcutKeys);
             statusPanelReadonlyLabel.Text = "Read-Only: " + readOnlyMainMenu.Checked.ToString();
             statusPanelWordwrapLabel.Text = "Word Wrap: " + wordWrapMainMenu.Checked.ToString();
@@ -2973,16 +2979,8 @@ namespace Crypto_Notepad
 
         private void FileLockedShowKey_Click(object sender, EventArgs e)
         {
-            if (fileLockedKeyTextBox.UseSystemPasswordChar)
-            {
-                fileLockedKeyTextBox.UseSystemPasswordChar = false;
-                fileLockedShowKey.Image = Resources.eye;
-            }
-            else
-            {
-                fileLockedKeyTextBox.UseSystemPasswordChar = true;
-                fileLockedShowKey.Image = Resources.eye_half;
-            }
+            fileLockedKeyTextBox.UseSystemPasswordChar = !fileLockedKeyTextBox.UseSystemPasswordChar;
+            UpdateIcons();
         }
 
         private void FileLockedKeyTextBox_KeyDown(object sender, KeyEventArgs e)
