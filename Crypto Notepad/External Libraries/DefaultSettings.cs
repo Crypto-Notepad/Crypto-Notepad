@@ -19,6 +19,7 @@ namespace Crypto_Notepad
             nameof(Settings.statusPanelVisible), nameof(Settings.statusPanelLength), nameof(Settings.statusPanelLines), nameof(Settings.statusPanelModified),
             nameof(Settings.statusPanelSize), nameof(Settings.statusPanelReadonly), nameof(Settings.statusPanelWordWrap),
             nameof(Settings.statusPanelPasteboard), nameof(Settings.statusPanelClipboard),
+            nameof(Settings.toolbarItems), nameof(Settings.statusPanelItems),
             nameof(Settings.editorFont), nameof(Settings.editorBorder), nameof(Settings.editorPaddingLeft),
             nameof(Settings.editorTabWidth), nameof(Settings.openLinks), nameof(Settings.insertKey),
             nameof(Settings.autoLock), nameof(Settings.lockTimeout), nameof(Settings.clearClipboardAtClose), nameof(Settings.clipboardClearTime),
@@ -28,12 +29,17 @@ namespace Crypto_Notepad
 
         public static void Restore(Settings settings)
         {
+            Restore(settings, names);
+            settings.iconSet = Icons.Classic;
+            Theme.Select(settings, Theme.Light.Name);
+        }
+
+        public static void Restore(Settings settings, params string[] names)
+        {
             foreach (string name in names)
             {
                 settings[name] = new SettingsPropertyValue(settings.Properties[name]).PropertyValue;
             }
-            settings.iconSet = Icons.Classic;
-            Theme.Select(settings, Theme.Light.Name);
         }
     }
 }

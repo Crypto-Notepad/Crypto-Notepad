@@ -64,14 +64,6 @@
             this.themesTabPage = new System.Windows.Forms.TabPage();
             this.interfaceTabPage = new System.Windows.Forms.TabPage();
             this.statusPanelGroupBox = new Crypto_Notepad.HeadingGroupBox();
-            this.statusPanelPasteboardCheckBox = new System.Windows.Forms.CheckBox();
-            this.statusPanelClipboardCheckBox = new System.Windows.Forms.CheckBox();
-            this.statusPanelWordwrapCheckBox = new System.Windows.Forms.CheckBox();
-            this.statusPanelReadonlyCheckBox = new System.Windows.Forms.CheckBox();
-            this.statusPanelSizeCheckBox = new System.Windows.Forms.CheckBox();
-            this.statusPanelLinesCheckBox = new System.Windows.Forms.CheckBox();
-            this.statusPanelModifiedCheckBox = new System.Windows.Forms.CheckBox();
-            this.statusPanelLengthCheckBox = new System.Windows.Forms.CheckBox();
             this.statusPanelVisibleCheckBox = new System.Windows.Forms.CheckBox();
             this.searchPanelGroupBox = new Crypto_Notepad.HeadingGroupBox();
             this.themeGroupBox = new Crypto_Notepad.HeadingGroupBox();
@@ -88,6 +80,14 @@
             this.searchBorderComboBox = new Crypto_Notepad.ThemeComboBox();
             this.searchBorderLabel = new System.Windows.Forms.Label();
             this.toolbarGroupBox = new Crypto_Notepad.HeadingGroupBox();
+            this.toolbarItemsListBox = new Crypto_Notepad.PanelItemsListBox();
+            this.toolbarUpButton = new System.Windows.Forms.Button();
+            this.toolbarDownButton = new System.Windows.Forms.Button();
+            this.toolbarResetButton = new System.Windows.Forms.Button();
+            this.statusPanelItemsListBox = new Crypto_Notepad.PanelItemsListBox();
+            this.statusPanelUpButton = new System.Windows.Forms.Button();
+            this.statusPanelDownButton = new System.Windows.Forms.Button();
+            this.statusPanelResetButton = new System.Windows.Forms.Button();
             this.toolbarCloseButtonCheckBox = new System.Windows.Forms.CheckBox();
             this.toolbarBorderCheckBox = new System.Windows.Forms.CheckBox();
             this.toolbarVisibleCheckBox = new System.Windows.Forms.CheckBox();
@@ -472,111 +472,18 @@
             // 
             // statusPanelGroupBox
             // 
+            this.statusPanelGroupBox.Controls.Add(this.statusPanelItemsListBox);
+            this.statusPanelGroupBox.Controls.Add(this.statusPanelUpButton);
+            this.statusPanelGroupBox.Controls.Add(this.statusPanelDownButton);
+            this.statusPanelGroupBox.Controls.Add(this.statusPanelResetButton);
             this.statusPanelGroupBox.Controls.Add(this.statusPanelVisibleCheckBox);
             this.statusPanelGroupBox.Controls.Add(this.statusPanelLabelsLabel);
-            this.statusPanelGroupBox.Controls.Add(this.statusPanelPasteboardCheckBox);
-            this.statusPanelGroupBox.Controls.Add(this.statusPanelClipboardCheckBox);
-            this.statusPanelGroupBox.Controls.Add(this.statusPanelWordwrapCheckBox);
-            this.statusPanelGroupBox.Controls.Add(this.statusPanelReadonlyCheckBox);
-            this.statusPanelGroupBox.Controls.Add(this.statusPanelSizeCheckBox);
-            this.statusPanelGroupBox.Controls.Add(this.statusPanelLinesCheckBox);
-            this.statusPanelGroupBox.Controls.Add(this.statusPanelModifiedCheckBox);
-            this.statusPanelGroupBox.Controls.Add(this.statusPanelLengthCheckBox);
-            this.statusPanelGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
-            this.statusPanelGroupBox.Location = new System.Drawing.Point(6, 164);
+            this.statusPanelGroupBox.Location = new System.Drawing.Point(210, 122);
             this.statusPanelGroupBox.Name = "statusPanelGroupBox";
-            this.statusPanelGroupBox.Size = new System.Drawing.Size(370, 190);
+            this.statusPanelGroupBox.Size = new System.Drawing.Size(180, 316);
             this.statusPanelGroupBox.TabIndex = 3;
             this.statusPanelGroupBox.TabStop = false;
             this.statusPanelGroupBox.Text = "Status bar";
-            // 
-            // statusPanelPasteboardCheckBox
-            // 
-            this.statusPanelPasteboardCheckBox.AutoSize = true;
-            this.statusPanelPasteboardCheckBox.Location = new System.Drawing.Point(190, 136);
-            this.statusPanelPasteboardCheckBox.Name = "statusPanelPasteboardCheckBox";
-            this.statusPanelPasteboardCheckBox.Size = new System.Drawing.Size(88, 19);
-            this.statusPanelPasteboardCheckBox.TabIndex = 8;
-            this.statusPanelPasteboardCheckBox.Text = "Paste Board";
-            this.statusPanelPasteboardCheckBox.UseVisualStyleBackColor = true;
-            this.statusPanelPasteboardCheckBox.Click += new System.EventHandler(this.StatusPanelPasteboardCheckBox_Click);
-            // 
-            // statusPanelClipboardCheckBox
-            // 
-            this.statusPanelClipboardCheckBox.AutoSize = true;
-            this.statusPanelClipboardCheckBox.Location = new System.Drawing.Point(190, 161);
-            this.statusPanelClipboardCheckBox.Name = "statusPanelClipboardCheckBox";
-            this.statusPanelClipboardCheckBox.Size = new System.Drawing.Size(78, 19);
-            this.statusPanelClipboardCheckBox.TabIndex = 9;
-            this.statusPanelClipboardCheckBox.Text = "Clipboard";
-            this.statusPanelClipboardCheckBox.UseVisualStyleBackColor = true;
-            this.statusPanelClipboardCheckBox.Click += new System.EventHandler(this.StatusPanelClipboardCheckBox_Click);
-            // 
-            // statusPanelWordwrapCheckBox
-            // 
-            this.statusPanelWordwrapCheckBox.AutoSize = true;
-            this.statusPanelWordwrapCheckBox.Location = new System.Drawing.Point(190, 111);
-            this.statusPanelWordwrapCheckBox.Name = "statusPanelWordwrapCheckBox";
-            this.statusPanelWordwrapCheckBox.Size = new System.Drawing.Size(86, 19);
-            this.statusPanelWordwrapCheckBox.TabIndex = 7;
-            this.statusPanelWordwrapCheckBox.Text = "Word Wrap";
-            this.statusPanelWordwrapCheckBox.UseVisualStyleBackColor = true;
-            this.statusPanelWordwrapCheckBox.Click += new System.EventHandler(this.StatusPanelWordwrapCheckBox_Click);
-            // 
-            // statusPanelReadonlyCheckBox
-            // 
-            this.statusPanelReadonlyCheckBox.AutoSize = true;
-            this.statusPanelReadonlyCheckBox.Location = new System.Drawing.Point(190, 86);
-            this.statusPanelReadonlyCheckBox.Name = "statusPanelReadonlyCheckBox";
-            this.statusPanelReadonlyCheckBox.Size = new System.Drawing.Size(75, 19);
-            this.statusPanelReadonlyCheckBox.TabIndex = 6;
-            this.statusPanelReadonlyCheckBox.Text = "Read-Only";
-            this.statusPanelReadonlyCheckBox.UseVisualStyleBackColor = true;
-            this.statusPanelReadonlyCheckBox.Click += new System.EventHandler(this.StatusPanelReadonlyCheckBox_Click);
-            // 
-            // statusPanelSizeCheckBox
-            // 
-            this.statusPanelSizeCheckBox.AutoSize = true;
-            this.statusPanelSizeCheckBox.Location = new System.Drawing.Point(0, 161);
-            this.statusPanelSizeCheckBox.Name = "statusPanelSizeCheckBox";
-            this.statusPanelSizeCheckBox.Size = new System.Drawing.Size(46, 19);
-            this.statusPanelSizeCheckBox.TabIndex = 5;
-            this.statusPanelSizeCheckBox.Text = "Size";
-            this.statusPanelSizeCheckBox.UseVisualStyleBackColor = true;
-            this.statusPanelSizeCheckBox.Click += new System.EventHandler(this.StatusPanelSizeCheckBox_Click);
-            // 
-            // statusPanelLinesCheckBox
-            // 
-            this.statusPanelLinesCheckBox.AutoSize = true;
-            this.statusPanelLinesCheckBox.Location = new System.Drawing.Point(0, 111);
-            this.statusPanelLinesCheckBox.Name = "statusPanelLinesCheckBox";
-            this.statusPanelLinesCheckBox.Size = new System.Drawing.Size(53, 19);
-            this.statusPanelLinesCheckBox.TabIndex = 3;
-            this.statusPanelLinesCheckBox.Text = "Lines";
-            this.statusPanelLinesCheckBox.UseVisualStyleBackColor = true;
-            this.statusPanelLinesCheckBox.Click += new System.EventHandler(this.StatusPanelLinesCheckBox_Click);
-            // 
-            // statusPanelModifiedCheckBox
-            // 
-            this.statusPanelModifiedCheckBox.AutoSize = true;
-            this.statusPanelModifiedCheckBox.Location = new System.Drawing.Point(0, 136);
-            this.statusPanelModifiedCheckBox.Name = "statusPanelModifiedCheckBox";
-            this.statusPanelModifiedCheckBox.Size = new System.Drawing.Size(74, 19);
-            this.statusPanelModifiedCheckBox.TabIndex = 4;
-            this.statusPanelModifiedCheckBox.Text = "Modified";
-            this.statusPanelModifiedCheckBox.UseVisualStyleBackColor = true;
-            this.statusPanelModifiedCheckBox.Click += new System.EventHandler(this.StatusPanelModifiedCheckBox_Click);
-            // 
-            // statusPanelLengthCheckBox
-            // 
-            this.statusPanelLengthCheckBox.AutoSize = true;
-            this.statusPanelLengthCheckBox.Location = new System.Drawing.Point(0, 86);
-            this.statusPanelLengthCheckBox.Name = "statusPanelLengthCheckBox";
-            this.statusPanelLengthCheckBox.Size = new System.Drawing.Size(63, 19);
-            this.statusPanelLengthCheckBox.TabIndex = 2;
-            this.statusPanelLengthCheckBox.Text = "Length";
-            this.statusPanelLengthCheckBox.UseVisualStyleBackColor = true;
-            this.statusPanelLengthCheckBox.Click += new System.EventHandler(this.StatusPanelLengthCheckBox_Click);
             // 
             // statusPanelVisibleCheckBox
             // 
@@ -690,8 +597,8 @@
             this.searchPanelGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.searchPanelGroupBox.Location = new System.Drawing.Point(6, 110);
             this.searchPanelGroupBox.Name = "searchPanelGroupBox";
-            this.searchPanelGroupBox.Size = new System.Drawing.Size(370, 64);
-            this.searchPanelGroupBox.TabIndex = 2;
+            this.searchPanelGroupBox.Size = new System.Drawing.Size(370, 58);
+            this.searchPanelGroupBox.TabIndex = 1;
             this.searchPanelGroupBox.TabStop = false;
             this.searchPanelGroupBox.Text = "Search panel";
             // 
@@ -719,21 +626,24 @@
             // 
             // toolbarGroupBox
             // 
+            this.toolbarGroupBox.Controls.Add(this.toolbarItemsListBox);
+            this.toolbarGroupBox.Controls.Add(this.toolbarUpButton);
+            this.toolbarGroupBox.Controls.Add(this.toolbarDownButton);
+            this.toolbarGroupBox.Controls.Add(this.toolbarResetButton);
             this.toolbarGroupBox.Controls.Add(this.toolbarCloseButtonCheckBox);
             this.toolbarGroupBox.Controls.Add(this.toolbarBorderCheckBox);
             this.toolbarGroupBox.Controls.Add(this.toolbarVisibleCheckBox);
-            this.toolbarGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
-            this.toolbarGroupBox.Location = new System.Drawing.Point(6, 58);
+            this.toolbarGroupBox.Location = new System.Drawing.Point(20, 122);
             this.toolbarGroupBox.Name = "toolbarGroupBox";
-            this.toolbarGroupBox.Size = new System.Drawing.Size(370, 60);
-            this.toolbarGroupBox.TabIndex = 1;
+            this.toolbarGroupBox.Size = new System.Drawing.Size(180, 316);
+            this.toolbarGroupBox.TabIndex = 2;
             this.toolbarGroupBox.TabStop = false;
             this.toolbarGroupBox.Text = "Toolbar";
             // 
             // toolbarCloseButtonCheckBox
             // 
             this.toolbarCloseButtonCheckBox.AutoSize = true;
-            this.toolbarCloseButtonCheckBox.Location = new System.Drawing.Point(140, 34);
+            this.toolbarCloseButtonCheckBox.Location = new System.Drawing.Point(0, 57);
             this.toolbarCloseButtonCheckBox.Name = "toolbarCloseButtonCheckBox";
             this.toolbarCloseButtonCheckBox.Size = new System.Drawing.Size(94, 19);
             this.toolbarCloseButtonCheckBox.TabIndex = 4;
@@ -744,7 +654,7 @@
             // toolbarBorderCheckBox
             // 
             this.toolbarBorderCheckBox.AutoSize = true;
-            this.toolbarBorderCheckBox.Location = new System.Drawing.Point(260, 34);
+            this.toolbarBorderCheckBox.Location = new System.Drawing.Point(112, 57);
             this.toolbarBorderCheckBox.Name = "toolbarBorderCheckBox";
             this.toolbarBorderCheckBox.Size = new System.Drawing.Size(61, 19);
             this.toolbarBorderCheckBox.TabIndex = 5;
@@ -1207,15 +1117,93 @@
             this.settingsNavigation.TabIndex = 0;
             this.settingsNavigation.SelectedIndexChanged += new System.EventHandler(this.SettingsNavigation_SelectedIndexChanged);
             // 
+            // toolbarItemsListBox
+            // 
+            this.toolbarItemsListBox.AccessibleName = "Toolbar";
+            this.toolbarItemsListBox.Location = new System.Drawing.Point(0, 82);
+            this.toolbarItemsListBox.Name = "toolbarItemsListBox";
+            this.toolbarItemsListBox.Size = new System.Drawing.Size(180, 200);
+            this.toolbarItemsListBox.TabIndex = 10;
+            this.toolbarItemsListBox.ItemsChanged += new System.EventHandler(this.ToolbarItemsListBox_ItemsChanged);
+            // 
+            // toolbarUpButton
+            // 
+            this.toolbarUpButton.Location = new System.Drawing.Point(0, 288);
+            this.toolbarUpButton.Name = "toolbarUpButton";
+            this.toolbarUpButton.Size = new System.Drawing.Size(56, 25);
+            this.toolbarUpButton.TabIndex = 11;
+            this.toolbarUpButton.Text = "Up";
+            this.toolbarUpButton.UseVisualStyleBackColor = true;
+            this.toolbarUpButton.Click += new System.EventHandler(this.ToolbarUpButton_Click);
+            // 
+            // toolbarDownButton
+            // 
+            this.toolbarDownButton.Location = new System.Drawing.Point(62, 288);
+            this.toolbarDownButton.Name = "toolbarDownButton";
+            this.toolbarDownButton.Size = new System.Drawing.Size(56, 25);
+            this.toolbarDownButton.TabIndex = 12;
+            this.toolbarDownButton.Text = "Down";
+            this.toolbarDownButton.UseVisualStyleBackColor = true;
+            this.toolbarDownButton.Click += new System.EventHandler(this.ToolbarDownButton_Click);
+            // 
+            // toolbarResetButton
+            // 
+            this.toolbarResetButton.Location = new System.Drawing.Point(124, 288);
+            this.toolbarResetButton.Name = "toolbarResetButton";
+            this.toolbarResetButton.Size = new System.Drawing.Size(56, 25);
+            this.toolbarResetButton.TabIndex = 13;
+            this.toolbarResetButton.Text = "Reset";
+            this.toolbarResetButton.UseVisualStyleBackColor = true;
+            this.toolbarResetButton.Click += new System.EventHandler(this.ToolbarResetButton_Click);
+            // 
+            // statusPanelItemsListBox
+            // 
+            this.statusPanelItemsListBox.AccessibleName = "Status bar";
+            this.statusPanelItemsListBox.Location = new System.Drawing.Point(0, 82);
+            this.statusPanelItemsListBox.Name = "statusPanelItemsListBox";
+            this.statusPanelItemsListBox.Size = new System.Drawing.Size(180, 200);
+            this.statusPanelItemsListBox.TabIndex = 10;
+            this.statusPanelItemsListBox.ItemsChanged += new System.EventHandler(this.StatusPanelItemsListBox_ItemsChanged);
+            // 
+            // statusPanelUpButton
+            // 
+            this.statusPanelUpButton.Location = new System.Drawing.Point(0, 288);
+            this.statusPanelUpButton.Name = "statusPanelUpButton";
+            this.statusPanelUpButton.Size = new System.Drawing.Size(56, 25);
+            this.statusPanelUpButton.TabIndex = 11;
+            this.statusPanelUpButton.Text = "Up";
+            this.statusPanelUpButton.UseVisualStyleBackColor = true;
+            this.statusPanelUpButton.Click += new System.EventHandler(this.StatusPanelUpButton_Click);
+            // 
+            // statusPanelDownButton
+            // 
+            this.statusPanelDownButton.Location = new System.Drawing.Point(62, 288);
+            this.statusPanelDownButton.Name = "statusPanelDownButton";
+            this.statusPanelDownButton.Size = new System.Drawing.Size(56, 25);
+            this.statusPanelDownButton.TabIndex = 12;
+            this.statusPanelDownButton.Text = "Down";
+            this.statusPanelDownButton.UseVisualStyleBackColor = true;
+            this.statusPanelDownButton.Click += new System.EventHandler(this.StatusPanelDownButton_Click);
+            // 
+            // statusPanelResetButton
+            // 
+            this.statusPanelResetButton.Location = new System.Drawing.Point(124, 288);
+            this.statusPanelResetButton.Name = "statusPanelResetButton";
+            this.statusPanelResetButton.Size = new System.Drawing.Size(56, 25);
+            this.statusPanelResetButton.TabIndex = 13;
+            this.statusPanelResetButton.Text = "Reset";
+            this.statusPanelResetButton.UseVisualStyleBackColor = true;
+            this.statusPanelResetButton.Click += new System.EventHandler(this.StatusPanelResetButton_Click);
+            // 
             // statusPanelLabelsLabel
             // 
             this.statusPanelLabelsLabel.AutoSize = true;
             this.statusPanelLabelsLabel.ForeColor = System.Drawing.Color.DimGray;
-            this.statusPanelLabelsLabel.Location = new System.Drawing.Point(-2, 64);
+            this.statusPanelLabelsLabel.Location = new System.Drawing.Point(-2, 58);
             this.statusPanelLabelsLabel.Name = "statusPanelLabelsLabel";
             this.statusPanelLabelsLabel.Size = new System.Drawing.Size(130, 15);
             this.statusPanelLabelsLabel.TabIndex = 1;
-            this.statusPanelLabelsLabel.Text = "Shown in the status bar";
+            this.statusPanelLabelsLabel.Text = "Drag to change the order";
             // 
             // resetLinkLabel
             // 
@@ -1376,10 +1364,6 @@
         private System.Windows.Forms.CheckBox openFromAppFolderCheckBox;
         private System.Windows.Forms.CheckBox openLastFileCheckBox;
         private System.Windows.Forms.CheckBox hideFromScreenshotsCheckBox;
-        private System.Windows.Forms.CheckBox statusPanelLengthCheckBox;
-        private System.Windows.Forms.CheckBox statusPanelLinesCheckBox;
-        private System.Windows.Forms.CheckBox statusPanelModifiedCheckBox;
-        private System.Windows.Forms.CheckBox statusPanelSizeCheckBox;
         private System.Windows.Forms.CheckBox rememberKeyFileCheckBox;
         private Crypto_Notepad.BorderLabel encryptionHintLabel;
         private System.Windows.Forms.ToolTip settingsToolTip;
@@ -1400,20 +1384,24 @@
         private Crypto_Notepad.HeadingGroupBox integrationGroupBox;
         private Crypto_Notepad.HeadingGroupBox statusPanelGroupBox;
         private Crypto_Notepad.HeadingGroupBox toolbarGroupBox;
+        private Crypto_Notepad.PanelItemsListBox toolbarItemsListBox;
+        private System.Windows.Forms.Button toolbarUpButton;
+        private System.Windows.Forms.Button toolbarDownButton;
+        private System.Windows.Forms.Button toolbarResetButton;
+        private Crypto_Notepad.PanelItemsListBox statusPanelItemsListBox;
+        private System.Windows.Forms.Button statusPanelUpButton;
+        private System.Windows.Forms.Button statusPanelDownButton;
+        private System.Windows.Forms.Button statusPanelResetButton;
         private Crypto_Notepad.HeadingGroupBox searchPanelGroupBox;
         private Crypto_Notepad.BorderLabel editorFontLabel;
         private System.Windows.Forms.Label autoLockMinutesLabel;
-        private System.Windows.Forms.CheckBox statusPanelWordwrapCheckBox;
-        private System.Windows.Forms.CheckBox statusPanelReadonlyCheckBox;
         private PrivateTextBox clearClipboardTextBox;
         private System.Windows.Forms.Label clearClipboardLabel;
         private System.Windows.Forms.Label clearClipboardSecondsLabel;
-        private System.Windows.Forms.CheckBox statusPanelClipboardCheckBox;
         private System.Windows.Forms.CheckBox clearClipboardCheckBox;
         private System.Windows.Forms.CheckBox shortcutKeysCheckBox;
         private System.Windows.Forms.CheckBox openTxtUnencryptedCheckBox;
         private System.Windows.Forms.CheckBox saveUnencryptedCheckBox;
         private System.Windows.Forms.CheckBox trayMenuCheckBox;
-        private System.Windows.Forms.CheckBox statusPanelPasteboardCheckBox;
     }
 }

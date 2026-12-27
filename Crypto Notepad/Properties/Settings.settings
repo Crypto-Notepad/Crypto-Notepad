@@ -266,5 +266,11 @@
     <Setting Name="statusPanelPasteboard" Provider="PortableSettingsProvider" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
+    <Setting Name="toolbarItems" Provider="PortableSettingsProvider" Type="System.String" Scope="User">
+      <Value Profile="(Default)">New,Open,Save,-SaveAs,-SaveAndClose,FileLocation,DeleteFile,-Undo,-Redo,Cut,Copy,Paste,-Find,-SelectAll,-DateTime,-ClearText,-ReadOnly,-WordWrap,Decrypt,Key,Lock,AlwaysOnTop,-PasswordGenerator,-ClearClipboard,-PasteBoard,Settings</Value>
+    </Setting>
+    <Setting Name="statusPanelItems" Provider="PortableSettingsProvider" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Length,Lines,Modified,Size,ReadOnly,WordWrap,PasteBoard,Clipboard</Value>
+    </Setting>
   </Settings>
 </SettingsFile>
