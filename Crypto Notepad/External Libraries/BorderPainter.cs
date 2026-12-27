@@ -51,6 +51,10 @@ namespace Crypto_Notepad
             if ((m.Msg == WM_NCPAINT || m.Msg == WM_SETFOCUS || m.Msg == WM_KILLFOCUS) && (WindowTheme.IsActive || !BorderColor.IsEmpty) && control.Size != control.ClientSize)
             {
                 Draw(m.Msg == WM_SETFOCUS || m.Msg != WM_KILLFOCUS && control.Focused);
+                if (m.Msg != WM_NCPAINT)
+                {
+                    Redraw(); // a window that is just being shown can lose a part of the border
+                }
             }
         }
 
