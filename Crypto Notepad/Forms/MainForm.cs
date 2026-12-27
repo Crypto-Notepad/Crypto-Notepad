@@ -2514,6 +2514,7 @@ namespace Crypto_Notepad
             {
                 richTextBox.RightToLeft = RightToLeft.No;
             }
+            UpdateEditorPadding(); // the editor is created again and loses it
             settings.editorRightToLeft = rightToLeft;
             richTextBox.Modified = modified;
             Text = title;
