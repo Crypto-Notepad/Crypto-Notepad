@@ -65,7 +65,6 @@ namespace Crypto_Notepad
             }
         }
 
-        // Changing the font is not a change of the text
         public override Font Font
         {
             get
@@ -74,18 +73,36 @@ namespace Crypto_Notepad
             }
             set
             {
-                const int tomSuspend = -9999995, tomResume = -9999994;
-                bool modified = IsHandleCreated && Modified;
-                bool undoSuspended = IsHandleCreated && TryUseTextDocument(document => document.Undo(tomSuspend));
-                base.Font = value;
-                if (undoSuspended)
-                {
-                    TryUseTextDocument(document => document.Undo(tomResume));
-                }
-                if (IsHandleCreated)
-                {
-                    Modified = modified;
-                }
+                ChangeLook(() => base.Font = value);
+            }
+        }
+
+        public override Color ForeColor
+        {
+            get
+            {
+                return base.ForeColor;
+            }
+            set
+            {
+                ChangeLook(() => base.ForeColor = value);
+            }
+        }
+
+        // It's not a change of the text, so it can't be undone and the file is not modified
+        private void ChangeLook(Action change)
+        {
+            const int tomSuspend = -9999995, tomResume = -9999994;
+            bool modified = IsHandleCreated && Modified;
+            bool undoSuspended = IsHandleCreated && TryUseTextDocument(document => document.Undo(tomSuspend));
+            change();
+            if (undoSuspended)
+            {
+                TryUseTextDocument(document => document.Undo(tomResume));
+            }
+            if (IsHandleCreated)
+            {
+                Modified = modified;
             }
         }
 

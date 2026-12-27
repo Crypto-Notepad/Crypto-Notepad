@@ -20,6 +20,7 @@ namespace Crypto_Notepad
         readonly string initialPasswordIterations = Properties.Settings.Default.PasswordIterations;
         readonly List<ColorButton> colorButtons = new List<ColorButton>();
         bool isSaving;
+        bool isSelectingColor; // the colors are saved when the window is closed
 
         public SettingsForm()
         {
@@ -244,9 +245,9 @@ namespace Crypto_Notepad
             renameThemeButton.Enabled = deleteThemeButton.Enabled = current.IsCustom;
         }
 
-        private void UpdateTheme()
+        private void UpdateTheme(bool onlyChanged = false)
         {
-            WindowTheme.UpdateOpenForms(settings);
+            WindowTheme.UpdateOpenForms(settings, onlyChanged);
             (Owner as MainForm).UpdateEditorPadding();
             ShowTheme();
         }
@@ -265,9 +266,6 @@ namespace Crypto_Notepad
         #region Event Handlers
         private void SettingsForm_Load(object sender, EventArgs e)
         {
-            string custom_colors = settings.customColor;
-            int[] array_of_colors = custom_colors.Split(';').Select(n => Convert.ToInt32(n)).ToArray();
-            colorDialog.CustomColors = array_of_colors;
             settingsTabControl.Appearance = TabAppearance.FlatButtons;
             settingsTabControl.ItemSize = new Size(0, 1);
             settingsTabControl.SizeMode = TabSizeMode.Fixed;
@@ -282,7 +280,7 @@ namespace Crypto_Notepad
         // One action can change several settings, they are saved together after it
         private void Settings_PropertyChanged(object sender, PropertyChangedEventArgs e)
         {
-            if (!isSaving)
+            if (!isSaving && !isSelectingColor)
             {
                 isSaving = true;
                 BeginInvoke(new Action(SaveSettings));
@@ -310,8 +308,6 @@ namespace Crypto_Notepad
         {
             settings.PropertyChanged -= Settings_PropertyChanged;
             MainForm main = Owner as MainForm;
-            string customColor = string.Join(";", colorDialog.CustomColors);
-            settings.customColor = customColor;
             if (!int.TryParse(passwordIterationsTextBox.Text, out int iterations) || iterations < 1)
             {
                 settings.PasswordIterations = int.TryParse(initialPasswordIterations, out iterations) && iterations > 0 ? initialPasswordIterations : "1000";
@@ -700,12 +696,23 @@ namespace Crypto_Notepad
                     return;
                 }
                 ColorButton button = (ColorButton)sender;
-                colorDialog.Color = button.BackColor;
-                if (colorDialog.ShowDialog() == DialogResult.OK)
+                ThemeColor themeColor = (ThemeColor)button.Tag;
+                Action undo = Theme.GetUndo(settings);
+                isSelectingColor = true;
+                Color? color = ColorForm.GetColor(this, button.AccessibleName, button.BackColor, newColor =>
                 {
-                    Theme.SetColor(settings, (ThemeColor)button.Tag, colorDialog.Color);
-                    UpdateTheme();
+                    undo();
+                    Theme.SetColor(settings, themeColor, newColor);
+                    UpdateTheme(true);
+                });
+                undo();
+                if (color != null)
+                {
+                    Theme.SetColor(settings, themeColor, color.Value);
                 }
+                UpdateTheme(true);
+                isSelectingColor = false;
+                SaveSettings();
             }
         }
 

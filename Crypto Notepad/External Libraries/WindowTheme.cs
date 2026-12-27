@@ -399,10 +399,13 @@ namespace Crypto_Notepad
         /// <summary>
         /// The theme was changed in the settings
         /// </summary>
-        public static void UpdateOpenForms(Settings settings)
+        /// <param name="onlyChanged">The windows that would look the same are not painted again</param>
+        public static void UpdateOpenForms(Settings settings, bool onlyChanged = false)
         {
+            Theme previous = theme;
             Load(settings);
-            foreach (ScaledForm form in Application.OpenForms.OfType<ScaledForm>().ToList())
+            bool isSame = onlyChanged && theme.HasSameColors(previous, ThemeColor.WindowBack, ThemeColor.WindowFore, ThemeColor.FieldBack, ThemeColor.ButtonBack);
+            foreach (ScaledForm form in Application.OpenForms.OfType<ScaledForm>().Where(form => !isSame || form is MainForm).ToList())
             {
                 form.ApplyTheme();
             }

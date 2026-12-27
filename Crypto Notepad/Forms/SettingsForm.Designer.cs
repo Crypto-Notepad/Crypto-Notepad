@@ -30,7 +30,6 @@
         {
             this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(SettingsForm));
-            this.colorDialog = new System.Windows.Forms.ColorDialog();
             this.settingsTabControl = new System.Windows.Forms.TabControl();
             this.generalTabPage = new System.Windows.Forms.TabPage();
             this.autoLockGroupBox = new Crypto_Notepad.HeadingGroupBox();
@@ -151,11 +150,6 @@
             this.encryptionTabPage.SuspendLayout();
             this.securityTabPage.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // colorDialog
-            // 
-            this.colorDialog.AnyColor = true;
-            this.colorDialog.FullOpen = true;
             // 
             // settingsTabControl
             // 
@@ -613,7 +607,7 @@
             // 
             this.newThemeButton.Location = new System.Drawing.Point(157, 33);
             this.newThemeButton.Name = "newThemeButton";
-            this.newThemeButton.Size = new System.Drawing.Size(67, 25);
+            this.newThemeButton.Size = new System.Drawing.Size(62, 25);
             this.newThemeButton.TabIndex = 1;
             this.newThemeButton.Text = "New...";
             this.newThemeButton.UseVisualStyleBackColor = true;
@@ -621,9 +615,9 @@
             // 
             // renameThemeButton
             // 
-            this.renameThemeButton.Location = new System.Drawing.Point(230, 33);
+            this.renameThemeButton.Location = new System.Drawing.Point(225, 33);
             this.renameThemeButton.Name = "renameThemeButton";
-            this.renameThemeButton.Size = new System.Drawing.Size(67, 25);
+            this.renameThemeButton.Size = new System.Drawing.Size(77, 25);
             this.renameThemeButton.TabIndex = 2;
             this.renameThemeButton.Text = "Rename...";
             this.renameThemeButton.UseVisualStyleBackColor = true;
@@ -631,9 +625,9 @@
             // 
             // deleteThemeButton
             // 
-            this.deleteThemeButton.Location = new System.Drawing.Point(303, 33);
+            this.deleteThemeButton.Location = new System.Drawing.Point(308, 33);
             this.deleteThemeButton.Name = "deleteThemeButton";
-            this.deleteThemeButton.Size = new System.Drawing.Size(67, 25);
+            this.deleteThemeButton.Size = new System.Drawing.Size(62, 25);
             this.deleteThemeButton.TabIndex = 3;
             this.deleteThemeButton.Text = "Delete";
             this.deleteThemeButton.UseVisualStyleBackColor = true;
@@ -1333,7 +1327,6 @@
         private System.Windows.Forms.TabPage generalTabPage;
         private System.Windows.Forms.CheckBox associateCheckBox;
         private System.Windows.Forms.CheckBox autoCheckUpdatesCheckBox;
-        private System.Windows.Forms.ColorDialog colorDialog;
         private Crypto_Notepad.ThemeComboBox keySizeComboBox;
         private System.Windows.Forms.Label keySizeLabel;
         private System.Windows.Forms.Label hashAlgorithmLabel;
