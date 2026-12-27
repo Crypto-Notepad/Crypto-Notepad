@@ -35,15 +35,15 @@
             this.lockPictureBox = new Crypto_Notepad.ScaledPictureBox();
             this.showNewKeyPictureBox = new Crypto_Notepad.ScaledPictureBox();
             this.showOldKeyPictureBox = new Crypto_Notepad.ScaledPictureBox();
-            this.keyFileTextBox = new System.Windows.Forms.PlaceholderTextBox();
+            this.keyFileTextBox = new Crypto_Notepad.PrivateTextBox();
             this.selectKeyFileButton = new System.Windows.Forms.Button();
             this.clearKeyFileButton = new System.Windows.Forms.Button();
             this.statusLabel = new System.Windows.Forms.Label();
             this.changeKeyFormToolTip = new Crypto_Notepad.ThemeToolTip(this.components);
             this.passwordGeneratorButton = new Crypto_Notepad.ScaledButton();
-            this.oldKeyTextBox = new System.Windows.Forms.PlaceholderTextBox();
-            this.newKeyTextBox = new System.Windows.Forms.PlaceholderTextBox();
-            this.confirmKeyTextBox = new System.Windows.Forms.PlaceholderTextBox();
+            this.oldKeyTextBox = new Crypto_Notepad.PrivateTextBox();
+            this.newKeyTextBox = new Crypto_Notepad.PrivateTextBox();
+            this.confirmKeyTextBox = new Crypto_Notepad.PrivateTextBox();
             this.savePasswordPanel = new System.Windows.Forms.Panel();
             this.savePasswordLabel = new System.Windows.Forms.Label();
             this.copyPasswordButton = new System.Windows.Forms.Button();
@@ -122,10 +122,7 @@
             this.keyFileTextBox.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.keyFileTextBox.Location = new System.Drawing.Point(76, 103);
             this.keyFileTextBox.Name = "keyFileTextBox";
-            this.keyFileTextBox.Placeholder = "Key file (optional)";
-            this.keyFileTextBox.PlaceholderActiveForeColor = System.Drawing.Color.DarkGray;
-            this.keyFileTextBox.PlaceholderFont = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.keyFileTextBox.PlaceholderForeColor = System.Drawing.Color.DarkGray;
+            this.keyFileTextBox.Hint = "Key file (optional)";
             this.keyFileTextBox.ReadOnly = true;
             this.keyFileTextBox.Size = new System.Drawing.Size(186, 23);
             this.keyFileTextBox.TabStop = false;
@@ -178,10 +175,7 @@
             this.oldKeyTextBox.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.oldKeyTextBox.Location = new System.Drawing.Point(76, 16);
             this.oldKeyTextBox.Name = "oldKeyTextBox";
-            this.oldKeyTextBox.Placeholder = "Old password";
-            this.oldKeyTextBox.PlaceholderActiveForeColor = System.Drawing.Color.DarkGray;
-            this.oldKeyTextBox.PlaceholderFont = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.oldKeyTextBox.PlaceholderForeColor = System.Drawing.Color.DarkGray;
+            this.oldKeyTextBox.Hint = "Old password";
             this.oldKeyTextBox.Size = new System.Drawing.Size(220, 23);
             this.oldKeyTextBox.TabIndex = 0;
             this.oldKeyTextBox.UseSystemPasswordChar = true;
@@ -193,10 +187,7 @@
             this.newKeyTextBox.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.newKeyTextBox.Location = new System.Drawing.Point(76, 45);
             this.newKeyTextBox.Name = "newKeyTextBox";
-            this.newKeyTextBox.Placeholder = "New password";
-            this.newKeyTextBox.PlaceholderActiveForeColor = System.Drawing.Color.DarkGray;
-            this.newKeyTextBox.PlaceholderFont = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.newKeyTextBox.PlaceholderForeColor = System.Drawing.Color.DarkGray;
+            this.newKeyTextBox.Hint = "New password";
             this.newKeyTextBox.Size = new System.Drawing.Size(220, 23);
             this.newKeyTextBox.TabIndex = 1;
             this.newKeyTextBox.UseSystemPasswordChar = true;
@@ -208,10 +199,7 @@
             this.confirmKeyTextBox.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.confirmKeyTextBox.Location = new System.Drawing.Point(76, 74);
             this.confirmKeyTextBox.Name = "confirmKeyTextBox";
-            this.confirmKeyTextBox.Placeholder = "Confirm new password";
-            this.confirmKeyTextBox.PlaceholderActiveForeColor = System.Drawing.Color.DarkGray;
-            this.confirmKeyTextBox.PlaceholderFont = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.confirmKeyTextBox.PlaceholderForeColor = System.Drawing.Color.DarkGray;
+            this.confirmKeyTextBox.Hint = "Confirm new password";
             this.confirmKeyTextBox.Size = new System.Drawing.Size(220, 23);
             this.confirmKeyTextBox.TabIndex = 2;
             this.confirmKeyTextBox.UseSystemPasswordChar = true;
@@ -281,9 +269,9 @@
 
         #endregion
 
-        private System.Windows.Forms.PlaceholderTextBox oldKeyTextBox;
-        private System.Windows.Forms.PlaceholderTextBox newKeyTextBox;
-        private System.Windows.Forms.PlaceholderTextBox confirmKeyTextBox;
+        private Crypto_Notepad.PrivateTextBox oldKeyTextBox;
+        private Crypto_Notepad.PrivateTextBox newKeyTextBox;
+        private Crypto_Notepad.PrivateTextBox confirmKeyTextBox;
         private System.Windows.Forms.Button acceptButton;
         private Crypto_Notepad.ScaledPictureBox showOldKeyPictureBox;
         private Crypto_Notepad.ScaledPictureBox showNewKeyPictureBox;
@@ -292,7 +280,7 @@
         private System.Windows.Forms.Label savePasswordLabel;
         private System.Windows.Forms.Button copyPasswordButton;
         private Crypto_Notepad.ScaledPictureBox lockPictureBox;
-        private System.Windows.Forms.PlaceholderTextBox keyFileTextBox;
+        private Crypto_Notepad.PrivateTextBox keyFileTextBox;
         private System.Windows.Forms.Button selectKeyFileButton;
         private System.Windows.Forms.Button clearKeyFileButton;
         private System.Windows.Forms.Label statusLabel;

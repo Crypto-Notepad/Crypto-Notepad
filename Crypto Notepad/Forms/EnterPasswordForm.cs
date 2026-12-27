@@ -24,7 +24,7 @@ namespace Crypto_Notepad
             this.keyFileRequired = keyFileRequired;
             if (keyFileRequired)
             {
-                keyFileTextBox.Placeholder = "Key file";
+                keyFileTextBox.Hint = "Key file";
                 clearKeyFileButton.Visible = false;
                 keyFileTextBox.Width += clearKeyFileButton.Left - selectKeyFileButton.Left;
                 selectKeyFileButton.Left = clearKeyFileButton.Left;
