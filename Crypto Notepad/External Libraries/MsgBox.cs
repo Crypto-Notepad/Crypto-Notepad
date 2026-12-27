@@ -3,7 +3,7 @@
 namespace Crypto_Notepad
 {
     /// <summary>
-    /// The standard message box can't be dark, so another window is shown if the theme changes the colors of windows
+    /// Messages in the style of the other windows. The standard message box can't be dark and its buttons are in the language of Windows
     /// </summary>
     static class MsgBox
     {
@@ -14,7 +14,7 @@ namespace Crypto_Notepad
 
         public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1)
         {
-            if (!WindowTheme.IsActive)
+            if (SystemInformation.HighContrast)
             {
                 return MessageBox.Show(owner, text, caption, buttons, icon, defaultButton);
             }

@@ -27,11 +27,17 @@ namespace Crypto_Notepad
 
         private readonly Control control;
 
+        /// <summary>
+        /// Empty: the color of the theme for windows
+        /// </summary>
+        public Color BorderColor { get; set; }
+
         public BorderPainter(Control control)
         {
             this.control = control;
             AssignHandle(control.Handle);
             control.HandleCreated += (sender, e) => AssignHandle(control.Handle);
+            control.SizeChanged += (sender, e) => Redraw(); // Windows moves the old border together with the text
         }
 
         public void Redraw()
@@ -42,7 +48,7 @@ namespace Crypto_Notepad
         protected override void WndProc(ref Message m)
         {
             base.WndProc(ref m);
-            if ((m.Msg == WM_NCPAINT || m.Msg == WM_SETFOCUS || m.Msg == WM_KILLFOCUS) && WindowTheme.IsActive && control.Size != control.ClientSize)
+            if ((m.Msg == WM_NCPAINT || m.Msg == WM_SETFOCUS || m.Msg == WM_KILLFOCUS) && (WindowTheme.IsActive || !BorderColor.IsEmpty) && control.Size != control.ClientSize)
             {
                 Draw(m.Msg == WM_SETFOCUS || m.Msg != WM_KILLFOCUS && control.Focused);
             }
@@ -59,7 +65,7 @@ namespace Crypto_Notepad
             {
                 using (Graphics graphics = Graphics.FromHdc(context))
                 {
-                    WindowTheme.DrawBorder(graphics, control.Size, focused && control is TextBox);
+                    WindowTheme.DrawBorder(graphics, control, focused && control is TextBox, BorderColor.IsEmpty ? WindowTheme.BorderColor : BorderColor);
                 }
             }
             finally

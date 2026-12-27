@@ -182,6 +182,9 @@
     <Compile Include="External Libraries\HeadingGroupBox.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="External Libraries\BorderLabel.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="External Libraries\Icons.cs" />
     <Compile Include="External Libraries\NavigationListBox.cs">
       <SubType>Component</SubType>

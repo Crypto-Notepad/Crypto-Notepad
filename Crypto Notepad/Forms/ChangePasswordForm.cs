@@ -9,6 +9,8 @@ namespace Crypto_Notepad
 {
     public partial class ChangePasswordForm : PrivateForm
     {
+        internal override AppIcon? TitleIcon => AppIcon.Key;
+
         private KeyFile keyFile;
 
         public ChangePasswordForm()

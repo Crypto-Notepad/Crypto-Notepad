@@ -10,6 +10,8 @@ namespace Crypto_Notepad
 {
     public partial class AboutFrom : ScaledForm
     {
+        internal override AppIcon? TitleIcon => AppIcon.About;
+
         private const string repository = "https://github.com/Crypto-Notepad/Crypto-Notepad";
 
         private readonly Random rnd = new Random();

@@ -28,6 +28,8 @@ namespace Crypto_Notepad
 
         private const int WM_DPICHANGED = 0x2E0;
 
+        private Icon classicIcon;
+
         protected override void OnLoad(EventArgs e)
         {
             CreateHandles(this);
@@ -40,10 +42,34 @@ namespace Crypto_Notepad
             base.OnLoad(e);
         }
 
+        /// <summary>
+        /// Null: the window has the icon of the app
+        /// </summary>
+        internal virtual AppIcon? TitleIcon => null;
+
         internal virtual void ApplyTheme()
         {
             WindowTheme.Apply(this);
             WindowTheme.SetTitleBar(this, WindowTheme.IsDark);
+            UpdateTitleIcon();
+        }
+
+        /// <summary>
+        /// The classic icon is a part of the window, the modern ones are drawn
+        /// </summary>
+        internal void UpdateTitleIcon()
+        {
+            if (TitleIcon == null)
+            {
+                return;
+            }
+            Icon old = Icon;
+            classicIcon = classicIcon ?? old;
+            Icon = Icons.GetTitleIcon(TitleIcon.Value, DeviceDpi) ?? classicIcon;
+            if (old != classicIcon)
+            {
+                old.Dispose();
+            }
         }
 
         // Windows Forms scales a window when it's moved to a display with another scaling, but not when it's opened there
@@ -89,6 +115,7 @@ namespace Crypto_Notepad
         {
             base.OnDpiChanged(e);
             UpdateCheckBoxes(this);
+            UpdateTitleIcon();
             OnScaled();
         }
 
