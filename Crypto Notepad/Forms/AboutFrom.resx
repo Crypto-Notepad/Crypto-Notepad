@@ -137,11 +137,11 @@ h5p9sl https://github.com/h5p9sl
 
 External libraries:
 
-CustomSettingsProvider: Creating a Custom Settings Provider (archive)
-TextBox Placeholder: Custom TextBox with Watermark (archive)
+CustomSettingsProvider: Creating a Custom Settings Provider
+TextBox Placeholder: Custom TextBox with Watermark
 EFF word list: https://www.eff.org/dice
-OS Version Info: Getting Operating System Version Info (archive)
-Farm-Fresh Web Icons: Free icons by FatCow (archive)
+OS Version Info: Getting Operating System Version Info
+Farm-Fresh Web Icons: Free icons by FatCow
 Argon2: https://github.com/kmaragon/Konscious.Security.Cryptography
 Fugue Icons: https://p.yusukekamiyamane.com/
 Fody: https://github.com/Fody/Fody</value>
