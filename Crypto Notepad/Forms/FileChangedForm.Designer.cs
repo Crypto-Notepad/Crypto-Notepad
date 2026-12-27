@@ -52,16 +52,16 @@
             this.messageLabel.AutoEllipsis = true;
             this.messageLabel.Location = new System.Drawing.Point(60, 16);
             this.messageLabel.Name = "messageLabel";
-            this.messageLabel.Size = new System.Drawing.Size(312, 80);
+            this.messageLabel.Size = new System.Drawing.Size(310, 80);
             this.messageLabel.TabIndex = 0;
             this.messageLabel.UseMnemonic = false;
             // 
             // replaceButton
             // 
             this.replaceButton.DialogResult = System.Windows.Forms.DialogResult.Yes;
-            this.replaceButton.Location = new System.Drawing.Point(132, 113);
+            this.replaceButton.Location = new System.Drawing.Point(104, 114);
             this.replaceButton.Name = "replaceButton";
-            this.replaceButton.Size = new System.Drawing.Size(76, 23);
+            this.replaceButton.Size = new System.Drawing.Size(84, 26);
             this.replaceButton.TabIndex = 1;
             this.replaceButton.Text = "Replace";
             this.replaceButton.UseVisualStyleBackColor = true;
@@ -69,9 +69,9 @@
             // saveAsButton
             // 
             this.saveAsButton.DialogResult = System.Windows.Forms.DialogResult.No;
-            this.saveAsButton.Location = new System.Drawing.Point(214, 113);
+            this.saveAsButton.Location = new System.Drawing.Point(194, 114);
             this.saveAsButton.Name = "saveAsButton";
-            this.saveAsButton.Size = new System.Drawing.Size(76, 23);
+            this.saveAsButton.Size = new System.Drawing.Size(84, 26);
             this.saveAsButton.TabIndex = 0;
             this.saveAsButton.Text = "Save As...";
             this.saveAsButton.UseVisualStyleBackColor = true;
@@ -79,9 +79,9 @@
             // cancelButton
             // 
             this.cancelButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.cancelButton.Location = new System.Drawing.Point(296, 113);
+            this.cancelButton.Location = new System.Drawing.Point(284, 114);
             this.cancelButton.Name = "cancelButton";
-            this.cancelButton.Size = new System.Drawing.Size(76, 23);
+            this.cancelButton.Size = new System.Drawing.Size(84, 26);
             this.cancelButton.TabIndex = 2;
             this.cancelButton.Text = "Cancel";
             this.cancelButton.UseVisualStyleBackColor = true;
@@ -92,7 +92,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.CancelButton = this.cancelButton;
-            this.ClientSize = new System.Drawing.Size(384, 145);
+            this.ClientSize = new System.Drawing.Size(384, 150);
             this.Controls.Add(this.saveAsButton);
             this.Controls.Add(this.replaceButton);
             this.Controls.Add(this.cancelButton);

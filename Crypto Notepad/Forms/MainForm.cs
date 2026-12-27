@@ -1180,6 +1180,7 @@ namespace Crypto_Notepad
         /// </summary>
         protected internal void UpdateIcons()
         {
+            Icons.Show(fileLockedPictureBox, AppIcon.Lock, fileLockedPanel.BackColor, WindowTheme.ForeColor);
             Icons.Show(fileLockedShowKey, fileLockedKeyTextBox.UseSystemPasswordChar ? AppIcon.EyeOff : AppIcon.Eye, fileLockedPanel.BackColor, WindowTheme.ForeColor);
             int size = HighDpi.Scale(Icons.StandardSize, HighDpi.StandardDpi, DeviceDpi);
             string menuSet = settings.iconSet == Icons.Old ? Icons.Classic : settings.iconSet; // the menus never had the old icons

@@ -58,9 +58,9 @@
             // 
             this.acceptButton.Enabled = false;
             this.acceptButton.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.acceptButton.Location = new System.Drawing.Point(211, 130);
+            this.acceptButton.Location = new System.Drawing.Point(214, 150);
             this.acceptButton.Name = "acceptButton";
-            this.acceptButton.Size = new System.Drawing.Size(53, 25);
+            this.acceptButton.Size = new System.Drawing.Size(76, 26);
             this.acceptButton.TabIndex = 5;
             this.acceptButton.Text = "Accept";
             this.acceptButton.UseVisualStyleBackColor = true;
@@ -81,14 +81,13 @@
             this.mainPanel.Dock = System.Windows.Forms.DockStyle.Top;
             this.mainPanel.Location = new System.Drawing.Point(0, 0);
             this.mainPanel.Name = "mainPanel";
-            this.mainPanel.Size = new System.Drawing.Size(295, 125);
+            this.mainPanel.Size = new System.Drawing.Size(340, 140);
             this.mainPanel.TabIndex = 6;
             // 
             // lockPictureBox
             // 
-            this.lockPictureBox.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.lockPictureBox.Cursor = System.Windows.Forms.Cursors.Default;
-            this.lockPictureBox.Location = new System.Drawing.Point(8, 14);
+            this.lockPictureBox.Location = new System.Drawing.Point(14, 16);
             this.lockPictureBox.Name = "lockPictureBox";
             this.lockPictureBox.Size = new System.Drawing.Size(48, 48);
             this.lockPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
@@ -97,11 +96,10 @@
             // 
             // showNewKeyPictureBox
             // 
-            this.showNewKeyPictureBox.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.showNewKeyPictureBox.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.showNewKeyPictureBox.Location = new System.Drawing.Point(269, 39);
+            this.showNewKeyPictureBox.Location = new System.Drawing.Point(298, 45);
             this.showNewKeyPictureBox.Name = "showNewKeyPictureBox";
-            this.showNewKeyPictureBox.Size = new System.Drawing.Size(19, 23);
+            this.showNewKeyPictureBox.Size = new System.Drawing.Size(24, 23);
             this.showNewKeyPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.showNewKeyPictureBox.TabIndex = 5;
             this.showNewKeyPictureBox.TabStop = false;
@@ -109,11 +107,10 @@
             // 
             // showOldKeyPictureBox
             // 
-            this.showOldKeyPictureBox.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.showOldKeyPictureBox.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.showOldKeyPictureBox.Location = new System.Drawing.Point(269, 14);
+            this.showOldKeyPictureBox.Location = new System.Drawing.Point(298, 16);
             this.showOldKeyPictureBox.Name = "showOldKeyPictureBox";
-            this.showOldKeyPictureBox.Size = new System.Drawing.Size(19, 23);
+            this.showOldKeyPictureBox.Size = new System.Drawing.Size(24, 23);
             this.showOldKeyPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.showOldKeyPictureBox.TabIndex = 5;
             this.showOldKeyPictureBox.TabStop = false;
@@ -123,21 +120,21 @@
             //
             this.keyFileTextBox.BackColor = System.Drawing.SystemColors.Window;
             this.keyFileTextBox.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.keyFileTextBox.Location = new System.Drawing.Point(64, 89);
+            this.keyFileTextBox.Location = new System.Drawing.Point(76, 103);
             this.keyFileTextBox.Name = "keyFileTextBox";
             this.keyFileTextBox.Placeholder = "Key file (optional)";
             this.keyFileTextBox.PlaceholderActiveForeColor = System.Drawing.Color.DarkGray;
             this.keyFileTextBox.PlaceholderFont = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.keyFileTextBox.PlaceholderForeColor = System.Drawing.Color.DarkGray;
             this.keyFileTextBox.ReadOnly = true;
-            this.keyFileTextBox.Size = new System.Drawing.Size(168, 23);
+            this.keyFileTextBox.Size = new System.Drawing.Size(186, 23);
             this.keyFileTextBox.TabStop = false;
             //
             // selectKeyFileButton
             //
-            this.selectKeyFileButton.Location = new System.Drawing.Point(233, 89);
+            this.selectKeyFileButton.Location = new System.Drawing.Point(266, 103);
             this.selectKeyFileButton.Name = "selectKeyFileButton";
-            this.selectKeyFileButton.Size = new System.Drawing.Size(28, 23);
+            this.selectKeyFileButton.Size = new System.Drawing.Size(27, 23);
             this.selectKeyFileButton.TabIndex = 3;
             this.selectKeyFileButton.Text = "...";
             this.changeKeyFormToolTip.SetToolTip(this.selectKeyFileButton, "Select a key file");
@@ -146,9 +143,9 @@
             //
             // clearKeyFileButton
             //
-            this.clearKeyFileButton.Location = new System.Drawing.Point(261, 89);
+            this.clearKeyFileButton.Location = new System.Drawing.Point(295, 103);
             this.clearKeyFileButton.Name = "clearKeyFileButton";
-            this.clearKeyFileButton.Size = new System.Drawing.Size(28, 23);
+            this.clearKeyFileButton.Size = new System.Drawing.Size(27, 23);
             this.clearKeyFileButton.TabIndex = 4;
             this.clearKeyFileButton.Text = "X";
             this.changeKeyFormToolTip.SetToolTip(this.clearKeyFileButton, "Don't use a key file");
@@ -160,7 +157,7 @@
             this.statusLabel.AutoSize = true;
             this.statusLabel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.statusLabel.ForeColor = System.Drawing.Color.Black;
-            this.statusLabel.Location = new System.Drawing.Point(2, 135);
+            this.statusLabel.Location = new System.Drawing.Point(14, 155);
             this.statusLabel.Name = "statusLabel";
             this.statusLabel.Size = new System.Drawing.Size(38, 15);
             this.statusLabel.TabIndex = 7;
@@ -168,9 +165,9 @@
             // 
             // passwordGeneratorButton
             // 
-            this.passwordGeneratorButton.Location = new System.Drawing.Point(266, 130);
+            this.passwordGeneratorButton.Location = new System.Drawing.Point(296, 150);
             this.passwordGeneratorButton.Name = "passwordGeneratorButton";
-            this.passwordGeneratorButton.Size = new System.Drawing.Size(25, 25);
+            this.passwordGeneratorButton.Size = new System.Drawing.Size(26, 26);
             this.passwordGeneratorButton.TabIndex = 9;
             this.changeKeyFormToolTip.SetToolTip(this.passwordGeneratorButton, "Password Generator");
             this.passwordGeneratorButton.UseVisualStyleBackColor = true;
@@ -179,13 +176,13 @@
             // oldKeyTextBox
             // 
             this.oldKeyTextBox.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.oldKeyTextBox.Location = new System.Drawing.Point(64, 14);
+            this.oldKeyTextBox.Location = new System.Drawing.Point(76, 16);
             this.oldKeyTextBox.Name = "oldKeyTextBox";
             this.oldKeyTextBox.Placeholder = "Old password";
             this.oldKeyTextBox.PlaceholderActiveForeColor = System.Drawing.Color.DarkGray;
             this.oldKeyTextBox.PlaceholderFont = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.oldKeyTextBox.PlaceholderForeColor = System.Drawing.Color.DarkGray;
-            this.oldKeyTextBox.Size = new System.Drawing.Size(206, 23);
+            this.oldKeyTextBox.Size = new System.Drawing.Size(220, 23);
             this.oldKeyTextBox.TabIndex = 0;
             this.oldKeyTextBox.UseSystemPasswordChar = true;
             this.oldKeyTextBox.TextChanged += new System.EventHandler(this.OldKeyTextBox_TextChanged);
@@ -194,13 +191,13 @@
             // newKeyTextBox
             // 
             this.newKeyTextBox.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.newKeyTextBox.Location = new System.Drawing.Point(64, 39);
+            this.newKeyTextBox.Location = new System.Drawing.Point(76, 45);
             this.newKeyTextBox.Name = "newKeyTextBox";
             this.newKeyTextBox.Placeholder = "New password";
             this.newKeyTextBox.PlaceholderActiveForeColor = System.Drawing.Color.DarkGray;
             this.newKeyTextBox.PlaceholderFont = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.newKeyTextBox.PlaceholderForeColor = System.Drawing.Color.DarkGray;
-            this.newKeyTextBox.Size = new System.Drawing.Size(206, 23);
+            this.newKeyTextBox.Size = new System.Drawing.Size(220, 23);
             this.newKeyTextBox.TabIndex = 1;
             this.newKeyTextBox.UseSystemPasswordChar = true;
             this.newKeyTextBox.TextChanged += new System.EventHandler(this.NewKeyTextBox_TextChanged);
@@ -209,13 +206,13 @@
             // confirmKeyTextBox
             //
             this.confirmKeyTextBox.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.confirmKeyTextBox.Location = new System.Drawing.Point(64, 64);
+            this.confirmKeyTextBox.Location = new System.Drawing.Point(76, 74);
             this.confirmKeyTextBox.Name = "confirmKeyTextBox";
             this.confirmKeyTextBox.Placeholder = "Confirm new password";
             this.confirmKeyTextBox.PlaceholderActiveForeColor = System.Drawing.Color.DarkGray;
             this.confirmKeyTextBox.PlaceholderFont = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.confirmKeyTextBox.PlaceholderForeColor = System.Drawing.Color.DarkGray;
-            this.confirmKeyTextBox.Size = new System.Drawing.Size(206, 23);
+            this.confirmKeyTextBox.Size = new System.Drawing.Size(220, 23);
             this.confirmKeyTextBox.TabIndex = 2;
             this.confirmKeyTextBox.UseSystemPasswordChar = true;
             this.confirmKeyTextBox.TextChanged += new System.EventHandler(this.NewKeyTextBox_TextChanged);
@@ -227,26 +224,26 @@
             this.savePasswordPanel.Controls.Add(this.savePasswordLabel);
             this.savePasswordPanel.Controls.Add(this.copyPasswordButton);
             this.savePasswordPanel.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.savePasswordPanel.Location = new System.Drawing.Point(0, 160);
+            this.savePasswordPanel.Location = new System.Drawing.Point(0, 186);
             this.savePasswordPanel.Name = "savePasswordPanel";
-            this.savePasswordPanel.Size = new System.Drawing.Size(295, 40);
+            this.savePasswordPanel.Size = new System.Drawing.Size(340, 44);
             this.savePasswordPanel.TabIndex = 20;
             this.savePasswordPanel.Visible = false;
             // 
             // savePasswordLabel
             // 
             this.savePasswordLabel.ForeColor = System.Drawing.SystemColors.InfoText;
-            this.savePasswordLabel.Location = new System.Drawing.Point(5, 5);
+            this.savePasswordLabel.Location = new System.Drawing.Point(14, 7);
             this.savePasswordLabel.Name = "savePasswordLabel";
-            this.savePasswordLabel.Size = new System.Drawing.Size(222, 30);
+            this.savePasswordLabel.Size = new System.Drawing.Size(226, 30);
             this.savePasswordLabel.TabIndex = 0;
             this.savePasswordLabel.Text = "Save the new password in a safe place,\r\nit can't be recovered.";
             // 
             // copyPasswordButton
             // 
-            this.copyPasswordButton.Location = new System.Drawing.Point(232, 8);
+            this.copyPasswordButton.Location = new System.Drawing.Point(246, 9);
             this.copyPasswordButton.Name = "copyPasswordButton";
-            this.copyPasswordButton.Size = new System.Drawing.Size(56, 24);
+            this.copyPasswordButton.Size = new System.Drawing.Size(76, 26);
             this.copyPasswordButton.TabIndex = 1;
             this.copyPasswordButton.Text = "Copy";
             this.copyPasswordButton.UseVisualStyleBackColor = true;
@@ -256,7 +253,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            this.ClientSize = new System.Drawing.Size(295, 160);
+            this.ClientSize = new System.Drawing.Size(340, 186);
             this.Controls.Add(this.passwordGeneratorButton);
             this.Controls.Add(this.statusLabel);
             this.Controls.Add(this.acceptButton);
