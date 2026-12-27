@@ -25,8 +25,8 @@ namespace Crypto_Notepad
             this.newColorButton = new Crypto_Notepad.ColorButton();
             this.currentLabel = new System.Windows.Forms.Label();
             this.currentColorButton = new Crypto_Notepad.ColorButton();
-            this.hexLabel = new System.Windows.Forms.Label();
-            this.hexTextBox = new System.Windows.Forms.TextBox();
+            this.formatComboBox = new Crypto_Notepad.ThemeComboBox();
+            this.codeTextBox = new System.Windows.Forms.TextBox();
             this.standardGroupBox = new Crypto_Notepad.HeadingGroupBox();
             this.savedGroupBox = new Crypto_Notepad.HeadingGroupBox();
             this.saveLinkLabel = new System.Windows.Forms.LinkLabel();
@@ -49,8 +49,8 @@ namespace Crypto_Notepad
             this.mainPanel.Controls.Add(this.newColorButton);
             this.mainPanel.Controls.Add(this.currentLabel);
             this.mainPanel.Controls.Add(this.currentColorButton);
-            this.mainPanel.Controls.Add(this.hexLabel);
-            this.mainPanel.Controls.Add(this.hexTextBox);
+            this.mainPanel.Controls.Add(this.formatComboBox);
+            this.mainPanel.Controls.Add(this.codeTextBox);
             this.mainPanel.Controls.Add(this.standardGroupBox);
             this.mainPanel.Controls.Add(this.savedGroupBox);
             this.mainPanel.Location = new System.Drawing.Point(0, 0);
@@ -64,7 +64,7 @@ namespace Crypto_Notepad
             this.shadePicker.Cursor = System.Windows.Forms.Cursors.Cross;
             this.shadePicker.Location = new System.Drawing.Point(18, 16);
             this.shadePicker.Name = "shadePicker";
-            this.shadePicker.Size = new System.Drawing.Size(216, 184);
+            this.shadePicker.Size = new System.Drawing.Size(206, 184);
             this.shadePicker.TabIndex = 1;
             this.shadePicker.ColorSelected += new System.EventHandler(this.Picker_ColorSelected);
             // 
@@ -72,7 +72,7 @@ namespace Crypto_Notepad
             // 
             this.huePicker.AccessibleName = "Hue";
             this.huePicker.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.huePicker.Location = new System.Drawing.Point(243, 13);
+            this.huePicker.Location = new System.Drawing.Point(233, 13);
             this.huePicker.Name = "huePicker";
             this.huePicker.Size = new System.Drawing.Size(24, 190);
             this.huePicker.TabIndex = 2;
@@ -80,7 +80,7 @@ namespace Crypto_Notepad
             // 
             // newLabel
             // 
-            this.newLabel.Location = new System.Drawing.Point(273, 13);
+            this.newLabel.Location = new System.Drawing.Point(263, 13);
             this.newLabel.Name = "newLabel";
             this.newLabel.Size = new System.Drawing.Size(91, 17);
             this.newLabel.TabIndex = 3;
@@ -90,15 +90,15 @@ namespace Crypto_Notepad
             // 
             this.newColorButton.AccessibleName = "New color";
             this.newColorButton.Cursor = System.Windows.Forms.Cursors.Default;
-            this.newColorButton.Location = new System.Drawing.Point(276, 33);
+            this.newColorButton.Location = new System.Drawing.Point(266, 33);
             this.newColorButton.Name = "newColorButton";
-            this.newColorButton.Size = new System.Drawing.Size(88, 34);
+            this.newColorButton.Size = new System.Drawing.Size(98, 34);
             this.newColorButton.TabIndex = 4;
             this.newColorButton.TabStop = false;
             // 
             // currentLabel
             // 
-            this.currentLabel.Location = new System.Drawing.Point(273, 74);
+            this.currentLabel.Location = new System.Drawing.Point(263, 74);
             this.currentLabel.Name = "currentLabel";
             this.currentLabel.Size = new System.Drawing.Size(91, 17);
             this.currentLabel.TabIndex = 5;
@@ -107,28 +107,31 @@ namespace Crypto_Notepad
             // currentColorButton
             // 
             this.currentColorButton.AccessibleName = "Current color";
-            this.currentColorButton.Location = new System.Drawing.Point(276, 94);
+            this.currentColorButton.Location = new System.Drawing.Point(266, 94);
             this.currentColorButton.Name = "currentColorButton";
-            this.currentColorButton.Size = new System.Drawing.Size(88, 34);
+            this.currentColorButton.Size = new System.Drawing.Size(98, 34);
             this.currentColorButton.TabIndex = 6;
             this.currentColorButton.Click += new System.EventHandler(this.ColorButton_Click);
             // 
-            // hexLabel
+            // formatComboBox
             // 
-            this.hexLabel.Location = new System.Drawing.Point(273, 135);
-            this.hexLabel.Name = "hexLabel";
-            this.hexLabel.Size = new System.Drawing.Size(91, 17);
-            this.hexLabel.TabIndex = 7;
-            this.hexLabel.Text = "HEX";
+            this.formatComboBox.AccessibleName = "Format";
+            this.formatComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.formatComboBox.FormattingEnabled = true;
+            this.formatComboBox.Location = new System.Drawing.Point(266, 141);
+            this.formatComboBox.Name = "formatComboBox";
+            this.formatComboBox.Size = new System.Drawing.Size(98, 23);
+            this.formatComboBox.TabIndex = 7;
+            this.formatComboBox.SelectedIndexChanged += new System.EventHandler(this.FormatComboBox_SelectedIndexChanged);
             // 
-            // hexTextBox
+            // codeTextBox
             // 
-            this.hexTextBox.AccessibleName = "HEX";
-            this.hexTextBox.Location = new System.Drawing.Point(276, 155);
-            this.hexTextBox.Name = "hexTextBox";
-            this.hexTextBox.Size = new System.Drawing.Size(88, 23);
-            this.hexTextBox.TabIndex = 0;
-            this.hexTextBox.TextChanged += new System.EventHandler(this.HexTextBox_TextChanged);
+            this.codeTextBox.AccessibleName = "Code";
+            this.codeTextBox.Location = new System.Drawing.Point(266, 171);
+            this.codeTextBox.Name = "codeTextBox";
+            this.codeTextBox.Size = new System.Drawing.Size(98, 23);
+            this.codeTextBox.TabIndex = 0;
+            this.codeTextBox.TextChanged += new System.EventHandler(this.CodeTextBox_TextChanged);
             // 
             // standardGroupBox
             // 
@@ -230,8 +233,8 @@ namespace Crypto_Notepad
         private Crypto_Notepad.ColorButton newColorButton;
         private System.Windows.Forms.Label currentLabel;
         private Crypto_Notepad.ColorButton currentColorButton;
-        private System.Windows.Forms.Label hexLabel;
-        private System.Windows.Forms.TextBox hexTextBox;
+        private Crypto_Notepad.ThemeComboBox formatComboBox;
+        private System.Windows.Forms.TextBox codeTextBox;
         private Crypto_Notepad.HeadingGroupBox standardGroupBox;
         private Crypto_Notepad.HeadingGroupBox savedGroupBox;
         private System.Windows.Forms.LinkLabel saveLinkLabel;

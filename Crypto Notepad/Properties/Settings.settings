@@ -83,6 +83,9 @@
     <Setting Name="customColor" Provider="PortableSettingsProvider" Type="System.String" Scope="User">
       <Value Profile="(Default)">16777215;16777215;16777215;16777215;16777215;16777215;16777215;16777215;16777215;16777215;16777215;16777215;16777215;16777215;16777215;16777215</Value>
     </Setting>
+    <Setting Name="colorFormat" Provider="PortableSettingsProvider" Type="System.String" Scope="User">
+      <Value Profile="(Default)">HEX</Value>
+    </Setting>
     <Setting Name="editorPaddingLeft" Provider="PortableSettingsProvider" Type="System.String" Scope="User">
       <Value Profile="(Default)">5</Value>
     </Setting>
