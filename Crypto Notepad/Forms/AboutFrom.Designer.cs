@@ -37,6 +37,7 @@
             this.appVersionLabel = new System.Windows.Forms.Label();
             this.copyInfoButton = new System.Windows.Forms.Button();
             this.descriptionLabel = new System.Windows.Forms.Label();
+            this.webLinkLabel = new System.Windows.Forms.LinkLabel();
             this.appLinksLabel = new System.Windows.Forms.LinkLabel();
             this.thanksGroupBox = new Crypto_Notepad.HeadingGroupBox();
             this.contributorsLabel = new System.Windows.Forms.Label();
@@ -103,13 +104,24 @@
             this.descriptionLabel.TabIndex = 3;
             this.descriptionLabel.Text = "Simple notepad that saves files encrypted with a password.\r\nFree and open source app by Sigmanor, MIT license.";
             // 
+            // webLinkLabel
+            // 
+            this.webLinkLabel.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
+            this.webLinkLabel.Location = new System.Drawing.Point(14, 116);
+            this.webLinkLabel.Name = "webLinkLabel";
+            this.webLinkLabel.Size = new System.Drawing.Size(380, 20);
+            this.webLinkLabel.TabIndex = 4;
+            this.webLinkLabel.TabStop = true;
+            this.webLinkLabel.Text = "Links";
+            this.webLinkLabel.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.LinksLabel_LinkClicked);
+            // 
             // appLinksLabel
             // 
             this.appLinksLabel.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
-            this.appLinksLabel.Location = new System.Drawing.Point(14, 118);
+            this.appLinksLabel.Location = new System.Drawing.Point(14, 142);
             this.appLinksLabel.Name = "appLinksLabel";
             this.appLinksLabel.Size = new System.Drawing.Size(380, 20);
-            this.appLinksLabel.TabIndex = 4;
+            this.appLinksLabel.TabIndex = 5;
             this.appLinksLabel.TabStop = true;
             this.appLinksLabel.Text = "Links";
             this.appLinksLabel.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.LinksLabel_LinkClicked);
@@ -124,10 +136,10 @@
             this.thanksGroupBox.Controls.Add(this.librariesLinksLabel);
             this.thanksGroupBox.Controls.Add(this.wordsLabel);
             this.thanksGroupBox.Controls.Add(this.wordsLinksLabel);
-            this.thanksGroupBox.Location = new System.Drawing.Point(17, 146);
+            this.thanksGroupBox.Location = new System.Drawing.Point(17, 170);
             this.thanksGroupBox.Name = "thanksGroupBox";
             this.thanksGroupBox.Size = new System.Drawing.Size(378, 130);
-            this.thanksGroupBox.TabIndex = 5;
+            this.thanksGroupBox.TabIndex = 6;
             this.thanksGroupBox.TabStop = false;
             this.thanksGroupBox.Text = "Thanks to";
             // 
@@ -212,9 +224,10 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.Color.White;
-            this.ClientSize = new System.Drawing.Size(408, 286);
+            this.ClientSize = new System.Drawing.Size(408, 310);
             this.Controls.Add(this.thanksGroupBox);
             this.Controls.Add(this.appLinksLabel);
+            this.Controls.Add(this.webLinkLabel);
             this.Controls.Add(this.descriptionLabel);
             this.Controls.Add(this.copyInfoButton);
             this.Controls.Add(this.appVersionLabel);
@@ -246,6 +259,7 @@
         private System.Windows.Forms.Label appVersionLabel;
         private System.Windows.Forms.Button copyInfoButton;
         private System.Windows.Forms.Label descriptionLabel;
+        private System.Windows.Forms.LinkLabel webLinkLabel;
         private System.Windows.Forms.LinkLabel appLinksLabel;
         private Crypto_Notepad.HeadingGroupBox thanksGroupBox;
         private System.Windows.Forms.Label contributorsLabel;

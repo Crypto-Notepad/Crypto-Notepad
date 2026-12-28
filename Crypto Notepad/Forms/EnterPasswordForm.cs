@@ -26,19 +26,25 @@ namespace Crypto_Notepad
             {
                 keyFileTextBox.Hint = "Key file";
                 clearKeyFileButton.Visible = false;
-                keyFileTextBox.Width += clearKeyFileButton.Left - selectKeyFileButton.Left;
-                selectKeyFileButton.Left = clearKeyFileButton.Left;
+                keyFileTextBox.AddButtons(selectKeyFileButton);
                 SetKeyFile(keyFile);
             }
+            else
+            {
+                keyFileTextBox.AddButtons(selectKeyFileButton, clearKeyFileButton);
+            }
             int rowHeight = confirmKeyTextBox.Top - keyTextBox.Top;
-            if (!confirmPassword)
+            if (confirmPassword)
+            {
+                keyTextBox.AddButtons(showKeyPictureBox, passwordGeneratorButton);
+            }
+            else
             {
                 // There is nothing to generate for an existing file
+                keyTextBox.AddButtons(showKeyPictureBox);
                 passwordGeneratorButton.Visible = false;
-                okButton.Left = passwordGeneratorButton.Right - okButton.Width;
                 confirmKeyTextBox.Visible = false;
                 keyFileTextBox.Top -= rowHeight;
-                selectKeyFileButton.Top -= rowHeight;
                 RemoveRow(rowHeight);
             }
             if (!confirmPassword && !keyFileRequired)
@@ -53,9 +59,8 @@ namespace Crypto_Notepad
         private void RemoveRow(int rowHeight)
         {
             mainPanel.Height -= rowHeight;
-            okButton.Top -= rowHeight;
-            passwordGeneratorButton.Top -= rowHeight;
             statusLabel.Top -= rowHeight;
+            okButton.Top -= rowHeight;
             ClientSize = new Size(ClientSize.Width, ClientSize.Height - rowHeight);
         }
 
@@ -87,6 +92,7 @@ namespace Crypto_Notepad
         private void EnterPasswordForm_Load(object sender, EventArgs e)
         {
             fileNameLabel.Text = PublicVar.openFileName;
+            AlignButtons();
             Properties.Settings settings = Properties.Settings.Default;
             TopMost = settings.alwaysOnTop;
             MainForm main = Owner as MainForm;
@@ -158,13 +164,22 @@ namespace Crypto_Notepad
         {
             base.OnScaled();
             UpdateIcons();
+            AlignButtons();
+        }
+
+        // Scaling rounds every position on its own, so the right edges can differ by some pixels
+        private void AlignButtons()
+        {
+            okButton.Left = keyTextBox.Right - okButton.Width;
+            copyPasswordButton.Left = keyTextBox.Right - copyPasswordButton.Width;
         }
 
         private void UpdateIcons()
         {
             Icons.Show(lockPictureBox, AppIcon.LargeKey, lockPictureBox.BackColor, WindowTheme.ForeColor, Icons.LargeSize);
-            Icons.Show(showKeyPictureBox, keyTextBox.UseSystemPasswordChar ? AppIcon.EyeOff : AppIcon.Eye, showKeyPictureBox.BackColor, WindowTheme.ForeColor);
+            Icons.Show(showKeyPictureBox, keyTextBox.UseSystemPasswordChar ? AppIcon.EyeOff : AppIcon.Eye);
             Icons.Show(passwordGeneratorButton, AppIcon.PasswordGenerator);
+            Icons.Show(selectKeyFileButton, AppIcon.Open);
         }
 
         private void ShowKeyPictureBox_Click(object sender, EventArgs e)

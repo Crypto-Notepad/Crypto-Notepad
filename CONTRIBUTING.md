@@ -21,7 +21,7 @@ The only rule: Do not use Hungarian notation or any other type identification in
 ### Things that will never be in this project
 * Installer. Crypto Notepad will always be portable.
 * Significant design changes. Crypto Notepad looks exactly as I want to see it.
-* Other platforms. Crypto Notepad will be only for Windows. Maybe sometime, but it will be a completely new project.
+* Other platforms in this repository. It is only for the Windows app. For a browser on any device there is the [web version](https://github.com/Crypto-Notepad/web), it has its own repository.
 * Turning a simple notepad into a big tool that encrypts anything with different encryption algorithms. Crypto Notepad will be a simple app to encrypt/decrypt text files with AES.
 
 ### Things you need to know about the source code (take courage)

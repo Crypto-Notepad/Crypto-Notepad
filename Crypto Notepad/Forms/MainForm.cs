@@ -19,6 +19,7 @@ namespace Crypto_Notepad
     public partial class MainForm : PrivateForm
     {
         Settings settings = Settings.Default;
+        private bool webBannerWanted; // a file was opened
         private readonly Dictionary<string, ScaledPictureBox> toolbarButtons = new Dictionary<string, ScaledPictureBox>();
         // The names, the texts for the user and the settings that show them
         internal static readonly Dictionary<string, (string Text, string Setting)> StatusPanelParts = new Dictionary<string, (string, string)>
@@ -81,6 +82,7 @@ namespace Crypto_Notepad
         public MainForm()
         {
             InitializeComponent();
+            fileLockedKeyTextBox.AddButtons(fileLockedShowKey);
             defaultLinkColor = statusPanelLabel.LinkColor;
             richTextBox.HandleCreated += (sender, e) => WindowTheme.SetDarkMode(richTextBox, Theme.IsDark(settings.editorBackColor));
             trayIcon.BalloonTipClicked += ShowWindowTrayMenu_Click;
@@ -268,6 +270,8 @@ namespace Crypto_Notepad
             filePath = path;
             AddRecentFile(filePath);
             StatusPanelFileInfo();
+            webBannerWanted = true;
+            UpdateWebBanner();
         }
 
         // The current file stays open with its password
@@ -896,6 +900,7 @@ namespace Crypto_Notepad
             statusPanel.BackColor = settings.statusPanelBackColor;
             statusPanelLabel.LinkColor = Theme.IsDark(settings.statusPanelBackColor) ? Color.LightSkyBlue : defaultLinkColor;
             toolbarPanel.BackColor = settings.toolbarBackColor;
+            webBanner.SetColors(settings.toolbarBackColor, settings.menuForeColor, Theme.IsDark(settings.toolbarBackColor) ? Color.LightSkyBlue : defaultLinkColor);
             if (theme.HasSameColors(Theme.Light, ThemeColor.StatusBack, ThemeColor.StatusFore))
             {
                 statusPanel.RenderMode = ToolStripRenderMode.ManagerRenderMode;
@@ -1247,7 +1252,7 @@ namespace Crypto_Notepad
         protected internal void UpdateIcons()
         {
             Icons.Show(fileLockedPictureBox, AppIcon.Lock, fileLockedPanel.BackColor, WindowTheme.ForeColor);
-            Icons.Show(fileLockedShowKey, fileLockedKeyTextBox.UseSystemPasswordChar ? AppIcon.EyeOff : AppIcon.Eye, fileLockedPanel.BackColor, WindowTheme.ForeColor);
+            Icons.Show(fileLockedShowKey, fileLockedKeyTextBox.UseSystemPasswordChar ? AppIcon.EyeOff : AppIcon.Eye);
             int size = HighDpi.Scale(Icons.StandardSize, HighDpi.StandardDpi, DeviceDpi);
             string menuSet = settings.iconSet == Icons.Old ? Icons.Classic : settings.iconSet; // the menus never had the old icons
             foreach (ScaledPictureBox button in toolbarPanel.Buttons)
@@ -2716,6 +2721,28 @@ namespace Crypto_Notepad
         #endregion
 
 
+        #region Web banner
+        // It is not shown over the locked file, and never again after it is closed or the link is pressed
+        private void UpdateWebBanner()
+        {
+            webBanner.Visible = webBannerWanted && !settings.webBannerClosed && !fileLockedPanel.Visible;
+        }
+
+        private void WebBanner_LinkClicked(object sender, EventArgs e)
+        {
+            Process.Start(PublicVar.webAddress);
+            WebBanner_Closed(sender, e);
+        }
+
+        private void WebBanner_Closed(object sender, EventArgs e)
+        {
+            settings.webBannerClosed = true;
+            settings.Save();
+            UpdateWebBanner();
+        }
+        #endregion
+
+
         #region Search Panel
         private TextBox GetFocusedSearchTextBox()
         {
@@ -2928,8 +2955,10 @@ namespace Crypto_Notepad
 
         private void FileLockedPanel_VisibleChanged(object sender, EventArgs e)
         {
+            UpdateWebBanner();
             if (fileLockedPanel.Visible)
             {
+                fileLockedOkButton.Left = fileLockedKeyTextBox.Right - fileLockedOkButton.Width; // scaling rounds the positions on their own
                 foreach (ToolStripItem item in mainMenu.Items)
                 {
                     if (item is ToolStripDropDownItem)

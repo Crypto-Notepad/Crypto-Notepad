@@ -18,6 +18,8 @@ namespace Crypto_Notepad
         public AboutFrom()
         {
             InitializeComponent();
+            webLinkLabel.Text = "Now on the web. Open it in a browser on any device.";
+            webLinkLabel.Links.Add(webLinkLabel.Text.IndexOf("Open"), webLinkLabel.Text.Length - webLinkLabel.Text.IndexOf("Open") - 1, PublicVar.webAddress);
             SetLinks(appLinksLabel, "     ",
                 ("Website", "https://crypto-notepad.github.io/"),
                 ("GitHub", repository),
