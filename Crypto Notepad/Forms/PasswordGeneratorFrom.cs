@@ -55,6 +55,27 @@ namespace Crypto_Notepad
             }
         }
 
+        // Without the Use button the others stand at the right edge, as the last button always does
+        private void MoveRowRight(params Button[] row)
+        {
+            int shift = useButton.Right - row.Last().Right;
+            foreach (Button button in row)
+            {
+                button.Left += shift;
+            }
+        }
+
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            // Scaling rounds every position on its own, so the right edges can differ by some pixels
+            useButton.Left = passwordsListBox.Right - useButton.Width;
+            if (!useButton.Visible)
+            {
+                MoveRowRight(generateButton, copyButton, copyAllButton);
+            }
+        }
+
         private static void SetNumber(NumericUpDown upDown, string value)
         {
             if (int.TryParse(value, out int number))

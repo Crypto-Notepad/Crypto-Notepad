@@ -16,6 +16,9 @@ namespace Crypto_Notepad
         public ChangePasswordForm()
         {
             InitializeComponent();
+            oldKeyTextBox.AddButtons(showOldKeyPictureBox);
+            newKeyTextBox.AddButtons(showNewKeyPictureBox, passwordGeneratorButton);
+            keyFileTextBox.AddButtons(selectKeyFileButton, clearKeyFileButton);
             statusLabel.Text = "";
             SetKeyFile(PublicVar.keyFile);
         }
@@ -156,18 +159,33 @@ namespace Crypto_Notepad
             UpdateIcons();
         }
 
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            AlignButtons();
+        }
+
         protected override void OnScaled()
         {
             base.OnScaled();
             UpdateIcons();
+            AlignButtons();
+        }
+
+        // Scaling rounds every position on its own, so the right edges can differ by some pixels
+        private void AlignButtons()
+        {
+            acceptButton.Left = newKeyTextBox.Right - acceptButton.Width;
+            copyPasswordButton.Left = newKeyTextBox.Right - copyPasswordButton.Width;
         }
 
         private void UpdateIcons()
         {
             Icons.Show(lockPictureBox, AppIcon.LargeKeys, lockPictureBox.BackColor, WindowTheme.ForeColor, Icons.LargeSize);
-            Icons.Show(showOldKeyPictureBox, oldKeyTextBox.UseSystemPasswordChar ? AppIcon.EyeOff : AppIcon.Eye, showOldKeyPictureBox.BackColor, WindowTheme.ForeColor);
-            Icons.Show(showNewKeyPictureBox, newKeyTextBox.UseSystemPasswordChar ? AppIcon.EyeOff : AppIcon.Eye, showNewKeyPictureBox.BackColor, WindowTheme.ForeColor);
+            Icons.Show(showOldKeyPictureBox, oldKeyTextBox.UseSystemPasswordChar ? AppIcon.EyeOff : AppIcon.Eye);
+            Icons.Show(showNewKeyPictureBox, newKeyTextBox.UseSystemPasswordChar ? AppIcon.EyeOff : AppIcon.Eye);
             Icons.Show(passwordGeneratorButton, AppIcon.PasswordGenerator);
+            Icons.Show(selectKeyFileButton, AppIcon.Open);
         }
 
         private void ShowOldKeyPictureBox_Click(object sender, EventArgs e)

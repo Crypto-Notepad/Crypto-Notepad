@@ -33,14 +33,14 @@
             this.acceptButton = new System.Windows.Forms.Button();
             this.mainPanel = new System.Windows.Forms.Panel();
             this.lockPictureBox = new Crypto_Notepad.ScaledPictureBox();
-            this.showNewKeyPictureBox = new Crypto_Notepad.ScaledPictureBox();
-            this.showOldKeyPictureBox = new Crypto_Notepad.ScaledPictureBox();
+            this.showNewKeyPictureBox = new Crypto_Notepad.FieldButton();
+            this.showOldKeyPictureBox = new Crypto_Notepad.FieldButton();
             this.keyFileTextBox = new Crypto_Notepad.PrivateTextBox();
-            this.selectKeyFileButton = new System.Windows.Forms.Button();
-            this.clearKeyFileButton = new System.Windows.Forms.Button();
+            this.selectKeyFileButton = new Crypto_Notepad.FieldButton();
+            this.clearKeyFileButton = new Crypto_Notepad.FieldButton();
             this.statusLabel = new System.Windows.Forms.Label();
             this.changeKeyFormToolTip = new Crypto_Notepad.ThemeToolTip(this.components);
-            this.passwordGeneratorButton = new Crypto_Notepad.ScaledButton();
+            this.passwordGeneratorButton = new Crypto_Notepad.FieldButton();
             this.oldKeyTextBox = new Crypto_Notepad.PrivateTextBox();
             this.newKeyTextBox = new Crypto_Notepad.PrivateTextBox();
             this.confirmKeyTextBox = new Crypto_Notepad.PrivateTextBox();
@@ -50,15 +50,13 @@
             this.mainPanel.SuspendLayout();
             this.savePasswordPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.lockPictureBox)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.showNewKeyPictureBox)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.showOldKeyPictureBox)).BeginInit();
             this.SuspendLayout();
             // 
             // acceptButton
             // 
             this.acceptButton.Enabled = false;
             this.acceptButton.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.acceptButton.Location = new System.Drawing.Point(214, 150);
+            this.acceptButton.Location = new System.Drawing.Point(250, 160);
             this.acceptButton.Name = "acceptButton";
             this.acceptButton.Size = new System.Drawing.Size(76, 26);
             this.acceptButton.TabIndex = 5;
@@ -72,16 +70,18 @@
             this.mainPanel.Controls.Add(this.lockPictureBox);
             this.mainPanel.Controls.Add(this.showNewKeyPictureBox);
             this.mainPanel.Controls.Add(this.showOldKeyPictureBox);
+            this.mainPanel.Controls.Add(this.passwordGeneratorButton);
+            this.mainPanel.Controls.Add(this.selectKeyFileButton);
+            this.mainPanel.Controls.Add(this.clearKeyFileButton);
             this.mainPanel.Controls.Add(this.oldKeyTextBox);
             this.mainPanel.Controls.Add(this.newKeyTextBox);
             this.mainPanel.Controls.Add(this.confirmKeyTextBox);
             this.mainPanel.Controls.Add(this.keyFileTextBox);
-            this.mainPanel.Controls.Add(this.selectKeyFileButton);
-            this.mainPanel.Controls.Add(this.clearKeyFileButton);
+            this.mainPanel.Controls.Add(this.statusLabel);
             this.mainPanel.Dock = System.Windows.Forms.DockStyle.Top;
             this.mainPanel.Location = new System.Drawing.Point(0, 0);
             this.mainPanel.Name = "mainPanel";
-            this.mainPanel.Size = new System.Drawing.Size(340, 140);
+            this.mainPanel.Size = new System.Drawing.Size(340, 150);
             this.mainPanel.TabIndex = 6;
             // 
             // lockPictureBox
@@ -96,23 +96,17 @@
             // 
             // showNewKeyPictureBox
             // 
-            this.showNewKeyPictureBox.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.showNewKeyPictureBox.Location = new System.Drawing.Point(298, 45);
+            this.showNewKeyPictureBox.AccessibleName = "Show the new password";
             this.showNewKeyPictureBox.Name = "showNewKeyPictureBox";
-            this.showNewKeyPictureBox.Size = new System.Drawing.Size(24, 23);
-            this.showNewKeyPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
-            this.showNewKeyPictureBox.TabIndex = 5;
+            this.showNewKeyPictureBox.TabIndex = 6;
             this.showNewKeyPictureBox.TabStop = false;
             this.showNewKeyPictureBox.Click += new System.EventHandler(this.ShowNewKeyPictureBox_Click);
             // 
             // showOldKeyPictureBox
             // 
-            this.showOldKeyPictureBox.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.showOldKeyPictureBox.Location = new System.Drawing.Point(298, 16);
+            this.showOldKeyPictureBox.AccessibleName = "Show the old password";
             this.showOldKeyPictureBox.Name = "showOldKeyPictureBox";
-            this.showOldKeyPictureBox.Size = new System.Drawing.Size(24, 23);
-            this.showOldKeyPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
-            this.showOldKeyPictureBox.TabIndex = 5;
+            this.showOldKeyPictureBox.TabIndex = 6;
             this.showOldKeyPictureBox.TabStop = false;
             this.showOldKeyPictureBox.Click += new System.EventHandler(this.ShowOldKeyPictureBox_Click);
             // 
@@ -124,26 +118,23 @@
             this.keyFileTextBox.Name = "keyFileTextBox";
             this.keyFileTextBox.Hint = "Key file (optional)";
             this.keyFileTextBox.ReadOnly = true;
-            this.keyFileTextBox.Size = new System.Drawing.Size(186, 23);
+            this.keyFileTextBox.Size = new System.Drawing.Size(250, 23);
             this.keyFileTextBox.TabStop = false;
             //
             // selectKeyFileButton
             //
-            this.selectKeyFileButton.Location = new System.Drawing.Point(266, 103);
             this.selectKeyFileButton.Name = "selectKeyFileButton";
-            this.selectKeyFileButton.Size = new System.Drawing.Size(27, 23);
             this.selectKeyFileButton.TabIndex = 3;
-            this.selectKeyFileButton.Text = "...";
+            this.selectKeyFileButton.AccessibleName = "Select a key file";
             this.changeKeyFormToolTip.SetToolTip(this.selectKeyFileButton, "Select a key file");
             this.selectKeyFileButton.UseVisualStyleBackColor = true;
             this.selectKeyFileButton.Click += new System.EventHandler(this.SelectKeyFileButton_Click);
             //
             // clearKeyFileButton
             //
-            this.clearKeyFileButton.Location = new System.Drawing.Point(295, 103);
             this.clearKeyFileButton.Name = "clearKeyFileButton";
-            this.clearKeyFileButton.Size = new System.Drawing.Size(27, 23);
             this.clearKeyFileButton.TabIndex = 4;
+            this.clearKeyFileButton.AccessibleName = "Remove the key file";
             this.clearKeyFileButton.Text = "X";
             this.changeKeyFormToolTip.SetToolTip(this.clearKeyFileButton, "Don't use a key file");
             this.clearKeyFileButton.UseVisualStyleBackColor = true;
@@ -154,7 +145,7 @@
             this.statusLabel.AutoSize = true;
             this.statusLabel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.statusLabel.ForeColor = System.Drawing.Color.Black;
-            this.statusLabel.Location = new System.Drawing.Point(14, 155);
+            this.statusLabel.Location = new System.Drawing.Point(76, 130);
             this.statusLabel.Name = "statusLabel";
             this.statusLabel.Size = new System.Drawing.Size(38, 15);
             this.statusLabel.TabIndex = 7;
@@ -162,10 +153,9 @@
             // 
             // passwordGeneratorButton
             // 
-            this.passwordGeneratorButton.Location = new System.Drawing.Point(296, 150);
+            this.passwordGeneratorButton.AccessibleName = "Generate a password";
             this.passwordGeneratorButton.Name = "passwordGeneratorButton";
-            this.passwordGeneratorButton.Size = new System.Drawing.Size(26, 26);
-            this.passwordGeneratorButton.TabIndex = 9;
+            this.passwordGeneratorButton.TabIndex = 5;
             this.changeKeyFormToolTip.SetToolTip(this.passwordGeneratorButton, "Password Generator");
             this.passwordGeneratorButton.UseVisualStyleBackColor = true;
             this.passwordGeneratorButton.Click += new System.EventHandler(this.PasswordGeneratorButton_Click);
@@ -176,7 +166,7 @@
             this.oldKeyTextBox.Location = new System.Drawing.Point(76, 16);
             this.oldKeyTextBox.Name = "oldKeyTextBox";
             this.oldKeyTextBox.Hint = "Old password";
-            this.oldKeyTextBox.Size = new System.Drawing.Size(220, 23);
+            this.oldKeyTextBox.Size = new System.Drawing.Size(250, 23);
             this.oldKeyTextBox.TabIndex = 0;
             this.oldKeyTextBox.UseSystemPasswordChar = true;
             this.oldKeyTextBox.TextChanged += new System.EventHandler(this.OldKeyTextBox_TextChanged);
@@ -188,7 +178,7 @@
             this.newKeyTextBox.Location = new System.Drawing.Point(76, 45);
             this.newKeyTextBox.Name = "newKeyTextBox";
             this.newKeyTextBox.Hint = "New password";
-            this.newKeyTextBox.Size = new System.Drawing.Size(220, 23);
+            this.newKeyTextBox.Size = new System.Drawing.Size(250, 23);
             this.newKeyTextBox.TabIndex = 1;
             this.newKeyTextBox.UseSystemPasswordChar = true;
             this.newKeyTextBox.TextChanged += new System.EventHandler(this.NewKeyTextBox_TextChanged);
@@ -200,7 +190,7 @@
             this.confirmKeyTextBox.Location = new System.Drawing.Point(76, 74);
             this.confirmKeyTextBox.Name = "confirmKeyTextBox";
             this.confirmKeyTextBox.Hint = "Confirm new password";
-            this.confirmKeyTextBox.Size = new System.Drawing.Size(220, 23);
+            this.confirmKeyTextBox.Size = new System.Drawing.Size(250, 23);
             this.confirmKeyTextBox.TabIndex = 2;
             this.confirmKeyTextBox.UseSystemPasswordChar = true;
             this.confirmKeyTextBox.TextChanged += new System.EventHandler(this.NewKeyTextBox_TextChanged);
@@ -212,7 +202,7 @@
             this.savePasswordPanel.Controls.Add(this.savePasswordLabel);
             this.savePasswordPanel.Controls.Add(this.copyPasswordButton);
             this.savePasswordPanel.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.savePasswordPanel.Location = new System.Drawing.Point(0, 186);
+            this.savePasswordPanel.Location = new System.Drawing.Point(0, 196);
             this.savePasswordPanel.Name = "savePasswordPanel";
             this.savePasswordPanel.Size = new System.Drawing.Size(340, 44);
             this.savePasswordPanel.TabIndex = 20;
@@ -229,7 +219,7 @@
             // 
             // copyPasswordButton
             // 
-            this.copyPasswordButton.Location = new System.Drawing.Point(246, 9);
+            this.copyPasswordButton.Location = new System.Drawing.Point(250, 9);
             this.copyPasswordButton.Name = "copyPasswordButton";
             this.copyPasswordButton.Size = new System.Drawing.Size(76, 26);
             this.copyPasswordButton.TabIndex = 1;
@@ -241,9 +231,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            this.ClientSize = new System.Drawing.Size(340, 186);
-            this.Controls.Add(this.passwordGeneratorButton);
-            this.Controls.Add(this.statusLabel);
+            this.ClientSize = new System.Drawing.Size(340, 196);
             this.Controls.Add(this.acceptButton);
             this.Controls.Add(this.mainPanel);
             this.Controls.Add(this.savePasswordPanel);
@@ -260,8 +248,6 @@
             this.mainPanel.ResumeLayout(false);
             this.mainPanel.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.lockPictureBox)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.showNewKeyPictureBox)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.showOldKeyPictureBox)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -273,18 +259,18 @@
         private Crypto_Notepad.PrivateTextBox newKeyTextBox;
         private Crypto_Notepad.PrivateTextBox confirmKeyTextBox;
         private System.Windows.Forms.Button acceptButton;
-        private Crypto_Notepad.ScaledPictureBox showOldKeyPictureBox;
-        private Crypto_Notepad.ScaledPictureBox showNewKeyPictureBox;
+        private Crypto_Notepad.FieldButton showOldKeyPictureBox;
+        private Crypto_Notepad.FieldButton showNewKeyPictureBox;
         private System.Windows.Forms.Panel mainPanel;
         private System.Windows.Forms.Panel savePasswordPanel;
         private System.Windows.Forms.Label savePasswordLabel;
         private System.Windows.Forms.Button copyPasswordButton;
         private Crypto_Notepad.ScaledPictureBox lockPictureBox;
         private Crypto_Notepad.PrivateTextBox keyFileTextBox;
-        private System.Windows.Forms.Button selectKeyFileButton;
-        private System.Windows.Forms.Button clearKeyFileButton;
+        private Crypto_Notepad.FieldButton selectKeyFileButton;
+        private Crypto_Notepad.FieldButton clearKeyFileButton;
         private System.Windows.Forms.Label statusLabel;
         private System.Windows.Forms.ToolTip changeKeyFormToolTip;
-        private Crypto_Notepad.ScaledButton passwordGeneratorButton;
+        private Crypto_Notepad.FieldButton passwordGeneratorButton;
     }
 }

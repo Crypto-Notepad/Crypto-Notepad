@@ -9,6 +9,8 @@
 
 Notepad-like simple text editor for Windows, where files are saved and loaded encrypted with AES-256.
 
+Crypto Notepad is now on the web. [Open your notes in a browser on any device](https://crypto-notepad.github.io/web/): the files are the same.
+
 [![screenshot](https://raw.githubusercontent.com/wiki/Crypto-Notepad/Crypto-Notepad/images/main.png)](https://github.com/Crypto-Notepad/Crypto-Notepad/wiki/Documentation#screenshots)
 
 ## Features

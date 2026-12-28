@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -36,12 +38,17 @@ namespace Crypto_Notepad
         private static extern bool ShowCaret(IntPtr window);
 
         private const int EM_GETRECT = 0xB2;
+        private const int EM_SETMARGINS = 0xD3;
+        private const int EC_RIGHTMARGIN = 2;
         private const int EM_SETCUEBANNER = 0x1501;
         private const int WM_PAINT = 0xF;
         private const int WM_CUT = 0x300;
         private const int WM_COPY = 0x301;
         private const int WM_CLEAR = 0x303;
 
+        private const int ButtonWidth = 24; // at 100% scaling
+
+        private readonly List<FieldButton> buttons = new List<FieldButton>();
         private string hint = "";
 
         /// <summary>
@@ -64,16 +71,78 @@ namespace Crypto_Notepad
         // The system color of the hint is not readable on a dark background, and read-only fields don't show it
         private bool DrawsHint => hint.Length > 0 && (ReadOnly || Theme.IsDark(BackColor));
 
+        /// <summary>
+        /// Puts the buttons inside the right end of the field, so they have the same edge as the buttons under it. They must be in the same container as the field.
+        /// The text doesn't go under them. The last button is the rightmost
+        /// </summary>
+        public void AddButtons(params FieldButton[] fieldButtons)
+        {
+            foreach (FieldButton button in fieldButtons)
+            {
+                buttons.Add(button);
+                button.BringToFront();
+            }
+            UpdateButtons();
+        }
+
+        private void UpdateButtons()
+        {
+            if (Parent == null || buttons.Count == 0)
+            {
+                return;
+            }
+            int border = (Width - ClientSize.Width) / 2;
+            int width = HighDpi.Scale(ButtonWidth, HighDpi.StandardDpi, DeviceDpi);
+            int right = Right - border;
+            foreach (FieldButton button in Enumerable.Reverse(buttons))
+            {
+                button.SetBounds(right - width, Top + border, width, ClientSize.Height);
+                button.SetColors(BackColor, ForeColor);
+                right -= width;
+            }
+            if (IsHandleCreated)
+            {
+                int margin = Right - border - right + HighDpi.Scale(2, HighDpi.StandardDpi, DeviceDpi);
+                SendMessage(Handle, EM_SETMARGINS, new IntPtr(EC_RIGHTMARGIN), new IntPtr(margin << 16));
+            }
+        }
+
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
             UpdateHint();
+            UpdateButtons(); // the margin is lost when the handle is created again
         }
 
         protected override void OnBackColorChanged(EventArgs e)
         {
             base.OnBackColorChanged(e);
             UpdateHint();
+            UpdateButtons();
+        }
+
+        protected override void OnForeColorChanged(EventArgs e)
+        {
+            base.OnForeColorChanged(e);
+            UpdateButtons();
+        }
+
+        protected override void OnLocationChanged(EventArgs e)
+        {
+            base.OnLocationChanged(e);
+            UpdateButtons();
+        }
+
+        protected override void OnSizeChanged(EventArgs e)
+        {
+            base.OnSizeChanged(e);
+            UpdateButtons();
+        }
+
+        protected override void OnDpiChangedAfterParent(EventArgs e)
+        {
+            base.OnDpiChangedAfterParent(e);
+            UpdateButtons();
         }
 
         protected override void OnTextChanged(EventArgs e)

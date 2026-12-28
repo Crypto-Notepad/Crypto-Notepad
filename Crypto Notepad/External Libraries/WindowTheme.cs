@@ -57,9 +57,9 @@ namespace Crypto_Notepad
         public static void Apply(Control control)
         {
             Original original = originals.GetValue(control, GetOriginal);
-            if (control is ColorButton)
+            if (control is ColorButton || control is FieldButton)
             {
-                return;
+                return; // a field button takes the colors of its field
             }
             control.BackColor = IsActive ? GetBackColor(control, original.BackColor) : original.BackColor;
             control.ForeColor = IsActive ? GetForeColor(control, original.ForeColor) : original.ForeColor;

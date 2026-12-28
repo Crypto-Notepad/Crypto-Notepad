@@ -134,11 +134,12 @@
             this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
             this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
             this.exitTrayMenu = new System.Windows.Forms.ToolStripMenuItem();
+            this.webBanner = new Crypto_Notepad.WebBanner();
             this.fileLockedPanel = new System.Windows.Forms.Panel();
             this.fileLockedCloseButton = new System.Windows.Forms.Button();
             this.fileLockedOkButton = new System.Windows.Forms.Button();
             this.fileLockedKeyTextBox = new Crypto_Notepad.PrivateTextBox();
-            this.fileLockedShowKey = new Crypto_Notepad.ScaledPictureBox();
+            this.fileLockedShowKey = new Crypto_Notepad.FieldButton();
             this.fileLockedPictureBox = new Crypto_Notepad.ScaledPictureBox();
             this.fileLockedLabel = new System.Windows.Forms.Label();
             this.toolTip = new Crypto_Notepad.ThemeToolTip(this.components);
@@ -156,7 +157,6 @@
             this.statusPanel.SuspendLayout();
             this.trayMenu.SuspendLayout();
             this.fileLockedPanel.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.fileLockedShowKey)).BeginInit();
             this.richTextBoxPanel.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -949,6 +949,18 @@
             this.replaceAllButton.UseVisualStyleBackColor = true;
             this.replaceAllButton.Click += new System.EventHandler(this.ReplaceAllButton_Click);
             // 
+            // webBanner
+            // 
+            this.webBanner.Dock = System.Windows.Forms.DockStyle.Top;
+            this.webBanner.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.webBanner.Location = new System.Drawing.Point(0, 48);
+            this.webBanner.Name = "webBanner";
+            this.webBanner.Size = new System.Drawing.Size(593, 26);
+            this.webBanner.TabIndex = 22;
+            this.webBanner.Visible = false;
+            this.webBanner.LinkClicked += new System.EventHandler(this.WebBanner_LinkClicked);
+            this.webBanner.Closed += new System.EventHandler(this.WebBanner_Closed);
+            // 
             // toolbarPanel
             // 
             this.toolbarPanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
@@ -1178,8 +1190,8 @@
             this.fileLockedPanel.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.fileLockedPanel.Controls.Add(this.fileLockedCloseButton);
             this.fileLockedPanel.Controls.Add(this.fileLockedOkButton);
-            this.fileLockedPanel.Controls.Add(this.fileLockedKeyTextBox);
             this.fileLockedPanel.Controls.Add(this.fileLockedShowKey);
+            this.fileLockedPanel.Controls.Add(this.fileLockedKeyTextBox);
             this.fileLockedPanel.Controls.Add(this.fileLockedLabel);
             this.fileLockedPanel.Controls.Add(this.fileLockedPictureBox);
             this.fileLockedPanel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
@@ -1228,7 +1240,7 @@
             this.fileLockedKeyTextBox.Location = new System.Drawing.Point(14, 44);
             this.fileLockedKeyTextBox.Name = "fileLockedKeyTextBox";
             this.fileLockedKeyTextBox.Hint = "Password";
-            this.fileLockedKeyTextBox.Size = new System.Drawing.Size(244, 23);
+            this.fileLockedKeyTextBox.Size = new System.Drawing.Size(270, 23);
             this.fileLockedKeyTextBox.TabIndex = 8;
             this.fileLockedKeyTextBox.UseSystemPasswordChar = true;
             this.fileLockedKeyTextBox.TextChanged += new System.EventHandler(this.FileLockedKeyTextBox_TextChanged);
@@ -1236,11 +1248,8 @@
             // 
             // fileLockedShowKey
             // 
-            this.fileLockedShowKey.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.fileLockedShowKey.Location = new System.Drawing.Point(260, 44);
+            this.fileLockedShowKey.AccessibleName = "Show the password";
             this.fileLockedShowKey.Name = "fileLockedShowKey";
-            this.fileLockedShowKey.Size = new System.Drawing.Size(24, 23);
-            this.fileLockedShowKey.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.fileLockedShowKey.TabIndex = 9;
             this.fileLockedShowKey.TabStop = false;
             this.fileLockedShowKey.Click += new System.EventHandler(this.FileLockedShowKey_Click);
@@ -1333,6 +1342,7 @@
             this.ClientSize = new System.Drawing.Size(593, 365);
             this.Controls.Add(this.richTextBoxPanel);
             this.Controls.Add(this.searchPanel);
+            this.Controls.Add(this.webBanner);
             this.Controls.Add(this.toolbarPanel);
             this.Controls.Add(this.mainMenu);
             this.Controls.Add(this.statusPanel);
@@ -1364,7 +1374,6 @@
             this.trayMenu.ResumeLayout(false);
             this.fileLockedPanel.ResumeLayout(false);
             this.fileLockedPanel.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.fileLockedShowKey)).EndInit();
             this.richTextBoxPanel.ResumeLayout(false);
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -1449,8 +1458,9 @@
         protected internal System.Windows.Forms.MenuStrip mainMenu;
         protected internal System.Windows.Forms.NotifyIcon trayIcon;
         protected internal System.Windows.Forms.Panel fileLockedPanel;
+        protected internal Crypto_Notepad.WebBanner webBanner;
         protected internal System.Windows.Forms.Label fileLockedLabel;
-        protected internal Crypto_Notepad.ScaledPictureBox fileLockedShowKey;
+        protected internal Crypto_Notepad.FieldButton fileLockedShowKey;
         private Crypto_Notepad.ScaledPictureBox fileLockedPictureBox;
         protected internal System.Windows.Forms.Button fileLockedOkButton;
         protected internal System.Windows.Forms.Button fileLockedCloseButton;

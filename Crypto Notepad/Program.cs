@@ -76,6 +76,7 @@ namespace Crypto_Notepad
         public static bool okPressed = false;
         public static bool messageBoxCenterParent = false;       
         public const string appName = "Crypto Notepad";
+        public const string webAddress = "https://crypto-notepad.github.io/web/";
         public static string openFileName;
         public static bool metadataCorrupt = false;
 

@@ -215,6 +215,9 @@
     <Compile Include="External Libraries\PrivateForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="External Libraries\FieldButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="External Libraries\PrivateTextBox.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -229,6 +232,9 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="External Libraries\ExRichTextBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="External Libraries\WebBanner.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="External Libraries\WindowsVersion.cs" />

@@ -95,7 +95,8 @@ namespace Crypto_Notepad.Tests
             using (AboutFrom form = new AboutFrom())
             {
                 List<LinkLabel> labels = GetLinkLabels(form).ToList();
-                Assert.AreEqual(5, labels.Count);
+                Assert.AreEqual(6, labels.Count);
+                Assert.IsTrue(labels.Any(label => label.Links.Cast<LinkLabel.Link>().Any(link => (string)link.LinkData == PublicVar.webAddress)), "a link to the web version");
                 foreach (LinkLabel label in labels)
                 {
                     Assert.IsTrue(label.Links.Count > 0, label.Name);

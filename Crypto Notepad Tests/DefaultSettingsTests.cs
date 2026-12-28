@@ -41,5 +41,17 @@ namespace Crypto_Notepad.Tests
             Assert.AreEqual("C:\\a.cnp", settings.recentFiles);
             Assert.AreEqual(new Size(700, 500), settings.windowSize);
         }
+
+        [TestMethod]
+        public void RestoreKeepsClosedWebBanner()
+        {
+            Settings settings = new Settings();
+            Assert.AreEqual("False", settings.Properties[nameof(Settings.webBannerClosed)].DefaultValue);
+            settings.webBannerClosed = true;
+
+            DefaultSettings.Restore(settings);
+
+            Assert.IsTrue(settings.webBannerClosed);
+        }
     }
 }
