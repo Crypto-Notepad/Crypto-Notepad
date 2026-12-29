@@ -16,7 +16,7 @@ namespace Crypto_Notepad
     /// </summary>
     static class AppUpdate
     {
-        const string defaultSource = "https://raw.githubusercontent.com/Crypto-Notepad/Crypto-Notepad/master/";
+        const string defaultSource = "https://raw.githubusercontent.com/Crypto-Notepad/Crypto-Notepad/main/";
         const string versionName = "version.txt";
         const string archiveName = "Crypto-Notepad-Update.zip";
         const string checksumName = archiveName + ".sha256";

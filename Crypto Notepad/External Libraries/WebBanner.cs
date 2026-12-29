@@ -9,7 +9,7 @@ namespace Crypto_Notepad
     /// </summary>
     public class WebBanner : Panel
     {
-        public const string Message = "Crypto Notepad is now on the web. Open your notes in a browser on any device.";
+        public const string Message = "Crypto Notepad also works in a browser, on any device.";
 
         // A label that is not selected by a click, so the text keeps the focus
         private sealed class ClickLabel : Label
