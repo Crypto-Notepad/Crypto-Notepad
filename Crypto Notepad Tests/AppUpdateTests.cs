@@ -114,14 +114,6 @@ namespace Crypto_Notepad.Tests
         }
 
         [TestMethod]
-        [DataRow("{\"tag_name\": \"v2.3.0\"}", "2.3.0")]
-        [DataRow("{\"tag_name\":\"2.2.3.0\"}", "2.2.3.0")]
-        public void ParseReleaseTagVersion(string json, string expected)
-        {
-            Assert.AreEqual(new Version(expected), AppUpdate.ParseReleaseTagVersion(json));
-        }
-
-        [TestMethod]
         public void GetErrorMessageHandlesHttpAndTimeout()
         {
             Assert.IsTrue(AppUpdate.GetErrorMessage(new HttpRequestException("404"), @"C:\app\app.exe").Contains("Connection lost"));

@@ -13,6 +13,7 @@ namespace Crypto_Notepad
 
         private KeyFile keyFile;
         private bool transientStatusActive;
+        private int transientStatusVersion;
 
         public ChangePasswordForm()
         {
@@ -69,6 +70,7 @@ namespace Crypto_Notepad
 
         private async void ChangePasswordStatus(string message, Color color, bool clearPasswords = true, bool keepNewPassword = false)
         {
+            int version = ++transientStatusVersion;
             transientStatusActive = true;
             statusLabel.ForeColor = WindowTheme.GetReadable(color);
             statusLabel.Text = message;
@@ -85,6 +87,10 @@ namespace Crypto_Notepad
                 confirmKeyTextBox.Text = "";
             }
             await Task.Delay(2500);
+            if (version != transientStatusVersion)
+            {
+                return;
+            }
             transientStatusActive = false;
             if (!IsDisposed)
             {

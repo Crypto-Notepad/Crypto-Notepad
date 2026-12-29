@@ -20,6 +20,7 @@ namespace Crypto_Notepad
             PublicVar.okPressed = false;
             TypedPassword.KeyFile = null;
             InitializeComponent();
+            KeyPreview = true;
             this.confirmPassword = confirmPassword;
             this.keyFileRequired = keyFileRequired;
             if (keyFileRequired)
@@ -108,7 +109,6 @@ namespace Crypto_Notepad
         private void EnterPasswordForm_Shown(object sender, EventArgs e)
         {
             fileNameLabel.Text = PublicVar.openFileName;
-            KeyPreview = true;
             UpdatePasswordHint();
         }
 

@@ -2910,6 +2910,7 @@ namespace Crypto_Notepad
             }
             int maxLine = richTextBox.GetLineCount();
             (int currentLine, _) = richTextBox.GetCaretPosition();
+            using (Font dialogFont = new Font("Segoe UI", 9F))
             using (Form dialog = new PrivateForm
             {
                 Text = "Go To Line",
@@ -2918,9 +2919,13 @@ namespace Crypto_Notepad
                 MinimizeBox = false,
                 MaximizeBox = false,
                 ShowInTaskbar = false,
+                AutoScaleDimensions = new SizeF(96F, 96F),
+                AutoScaleMode = AutoScaleMode.Dpi,
+                Font = dialogFont,
                 ClientSize = new Size(260, 108)
             })
             {
+                dialog.SuspendLayout();
                 Label prompt = new Label
                 {
                     AutoSize = true,
@@ -2953,6 +2958,8 @@ namespace Crypto_Notepad
                 dialog.Controls.AddRange(new Control[] { prompt, lineInput, ok, cancel });
                 dialog.AcceptButton = ok;
                 dialog.CancelButton = cancel;
+                dialog.ResumeLayout(false);
+                dialog.PerformLayout();
                 if (dialog.ShowDialog(this) == DialogResult.OK)
                 {
                     if (int.TryParse(lineInput.Text.Trim(), out int targetLine) && richTextBox.GoToLine(targetLine))
@@ -3033,8 +3040,15 @@ namespace Crypto_Notepad
             }
             else
             {
-                (int current, int total) = richTextBox.GetMatchStats(searchTextBox.Text, GetSearchOptions(), useRegex);
-                searchStatusLabel.Text = total > 0 ? $"{current} / {total}" : "";
+                try
+                {
+                    (int current, int total) = richTextBox.GetMatchStats(searchTextBox.Text, GetSearchOptions(), useRegex);
+                    searchStatusLabel.Text = total > 0 ? $"{current} / {total}" : "";
+                }
+                catch (RegexMatchTimeoutException)
+                {
+                    searchStatusLabel.Text = "";
+                }
             }
             richTextBox.Focus();
         }
@@ -3055,18 +3069,18 @@ namespace Crypto_Notepad
             }
             catch (ArgumentException)
             {
-                searchStatusLabel.Text = "Invalid regex";
+                searchStatusLabel.Text = Strings.SearchInvalidRegex;
                 searchTextBox.Focus();
                 return;
             }
             catch (RegexMatchTimeoutException)
             {
-                searchStatusLabel.Text = "Regex timed out";
+                searchStatusLabel.Text = Strings.SearchRegexTimedOut;
                 searchTextBox.Focus();
                 return;
             }
             FindText(false);
-            if (replaced && searchStatusLabel.Text == "Not found")
+            if (replaced && searchStatusLabel.Text == Strings.SearchNotFound)
             {
                 searchStatusLabel.Text = "No more matches";
                 richTextBox.Focus();
@@ -3089,17 +3103,17 @@ namespace Crypto_Notepad
             }
             catch (ArgumentException)
             {
-                searchStatusLabel.Text = "Invalid regex";
+                searchStatusLabel.Text = Strings.SearchInvalidRegex;
                 searchTextBox.Focus();
                 return;
             }
             catch (RegexMatchTimeoutException)
             {
-                searchStatusLabel.Text = "Regex timed out";
+                searchStatusLabel.Text = Strings.SearchRegexTimedOut;
                 searchTextBox.Focus();
                 return;
             }
-            searchStatusLabel.Text = count == 0 ? "Not found" : "Replaced: " + count;
+            searchStatusLabel.Text = count == 0 ? Strings.SearchNotFound : "Replaced: " + count;
             richTextBox.Focus(); // Ctrl+Z has to restore the text, not the search fields
         }
 

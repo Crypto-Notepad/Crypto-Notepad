@@ -1027,6 +1027,7 @@
             this.statusPanel.ForeColor = System.Drawing.Color.Black;
             this.statusPanel.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.statusPanelLabel,
+            this.statusPanelPositionLabel,
             this.statusPanelLengthLabel,
             this.statusPanelLinesLabel,
             this.statusPanelModifiedLabel,
@@ -1064,7 +1065,12 @@
             // 
             // statusPanelPositionLabel
             // 
+            this.statusPanelPositionLabel.BorderSides = System.Windows.Forms.ToolStripStatusLabelBorderSides.Right;
+            this.statusPanelPositionLabel.BorderStyle = System.Windows.Forms.Border3DStyle.Etched;
+            this.statusPanelPositionLabel.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            this.statusPanelPositionLabel.Margin = new System.Windows.Forms.Padding(-2, 3, 0, 2);
             this.statusPanelPositionLabel.Name = "statusPanelPositionLabel";
+            this.statusPanelPositionLabel.Padding = new System.Windows.Forms.Padding(5, 0, 0, 0);
             this.statusPanelPositionLabel.Size = new System.Drawing.Size(68, 17);
             this.statusPanelPositionLabel.Text = "Ln 1, Col 1";
             this.statusPanelPositionLabel.Click += new System.EventHandler(this.GoToLineMainMenu_Click);

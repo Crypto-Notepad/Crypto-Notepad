@@ -7,7 +7,6 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Security.Cryptography;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -47,23 +46,6 @@ namespace Crypto_Notepad
         {
             string versionText = await DownloadStringAsync(source + versionName, cancellation);
             return new Version(versionText.Trim());
-        }
-
-        /// <summary>
-        /// Parses a release version from GitHub Releases API JSON ("tag_name": "v2.2.3")
-        /// </summary>
-        internal static Version ParseReleaseTagVersion(string json)
-        {
-            if (string.IsNullOrWhiteSpace(json))
-            {
-                throw new InvalidDataException("Empty release metadata.");
-            }
-            Match match = Regex.Match(json, @"""tag_name""\s*:\s*""v?(\d+\.\d+(?:\.\d+){0,2})""", RegexOptions.IgnoreCase, TimeSpan.FromMilliseconds(200));
-            if (!match.Success || !Version.TryParse(match.Groups[1].Value, out Version version))
-            {
-                throw new InvalidDataException("Invalid release tag.");
-            }
-            return version;
         }
 
         /// <summary>
