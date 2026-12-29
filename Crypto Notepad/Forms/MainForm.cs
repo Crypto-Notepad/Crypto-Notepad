@@ -3011,19 +3011,19 @@ namespace Crypto_Notepad
             }
             catch (ArgumentException)
             {
-                searchStatusLabel.Text = "Invalid regex";
+                searchStatusLabel.Text = Strings.SearchInvalidRegex;
                 searchTextBox.Focus();
                 return;
             }
             catch (RegexMatchTimeoutException)
             {
-                searchStatusLabel.Text = "Regex timed out";
+                searchStatusLabel.Text = Strings.SearchRegexTimedOut;
                 searchTextBox.Focus();
                 return;
             }
             if (!found)
             {
-                searchStatusLabel.Text = "Not found";
+                searchStatusLabel.Text = Strings.SearchNotFound;
                 searchTextBox.Focus();
                 return;
             }

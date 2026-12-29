@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
@@ -107,9 +108,24 @@ namespace Crypto_Notepad.Tests
             using (TempFolder folder = new TempFolder())
             {
                 string appPath = folder.Write("app.exe", 1);
-                await Assert.ThrowsExactlyAsync<WebException>(() => Download(folder, appPath, olderVersion));
+                await Assert.ThrowsExactlyAsync<HttpRequestException>(() => Download(folder, appPath, olderVersion));
                 Assert.IsFalse(File.Exists(appPath + ".new"));
             }
+        }
+
+        [TestMethod]
+        [DataRow("{\"tag_name\": \"v2.3.0\"}", "2.3.0")]
+        [DataRow("{\"tag_name\":\"2.2.3.0\"}", "2.2.3.0")]
+        public void ParseReleaseTagVersion(string json, string expected)
+        {
+            Assert.AreEqual(new Version(expected), AppUpdate.ParseReleaseTagVersion(json));
+        }
+
+        [TestMethod]
+        public void GetErrorMessageHandlesHttpAndTimeout()
+        {
+            Assert.IsTrue(AppUpdate.GetErrorMessage(new HttpRequestException("404"), @"C:\app\app.exe").Contains("Connection lost"));
+            Assert.IsTrue(AppUpdate.GetErrorMessage(new TaskCanceledException("timeout"), @"C:\app\app.exe").Contains("Connection lost"));
         }
 
         [TestMethod]

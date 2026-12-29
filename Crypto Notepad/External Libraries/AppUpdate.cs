@@ -1,10 +1,13 @@
-﻿using System;
+﻿using Crypto_Notepad.Properties;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -23,17 +26,44 @@ namespace Crypto_Notepad
         const string newSuffix = ".new";
         const string oldSuffix = ".old";
 
+        private static readonly HttpClient httpClient = CreateHttpClient();
+
+        private static HttpClient CreateHttpClient()
+        {
+            HttpClient client = new HttpClient
+            {
+                Timeout = TimeSpan.FromSeconds(30)
+            };
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Crypto-Notepad");
+            return client;
+        }
+
         /// <summary>
         /// The new version has to be started when this one is closed
         /// </summary>
         public static bool RestartNeeded { get; set; }
 
-        public static async Task<Version> GetLatestVersion(string source = defaultSource)
+        public static async Task<Version> GetLatestVersion(string source = defaultSource, CancellationToken cancellation = default)
         {
-            using (WebClient client = new WebClient())
+            string versionText = await DownloadStringAsync(source + versionName, cancellation);
+            return new Version(versionText.Trim());
+        }
+
+        /// <summary>
+        /// Parses a release version from GitHub Releases API JSON ("tag_name": "v2.2.3")
+        /// </summary>
+        internal static Version ParseReleaseTagVersion(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
             {
-                return new Version((await client.DownloadStringTaskAsync(source + versionName)).Trim());
+                throw new InvalidDataException("Empty release metadata.");
             }
+            Match match = Regex.Match(json, @"""tag_name""\s*:\s*""v?(\d+\.\d+(?:\.\d+){0,2})""", RegexOptions.IgnoreCase, TimeSpan.FromMilliseconds(200));
+            if (!match.Success || !Version.TryParse(match.Groups[1].Value, out Version version))
+            {
+                throw new InvalidDataException("Invalid release tag.");
+            }
+            return version;
         }
 
         /// <summary>
@@ -46,16 +76,11 @@ namespace Crypto_Notepad
             File.WriteAllBytes(newPath, new byte[0]);
             try
             {
-                using (WebClient client = new WebClient())
-                using (cancellation.Register(client.CancelAsync))
-                {
-                    string checksum = await client.DownloadStringTaskAsync(source + checksumName);
-                    cancellation.ThrowIfCancellationRequested();
-                    client.DownloadProgressChanged += (sender, e) => progress.Report(e.ProgressPercentage);
-                    byte[] archive = await client.DownloadDataTaskAsync(source + archiveName);
-                    cancellation.ThrowIfCancellationRequested();
-                    File.WriteAllBytes(newPath, Unpack(archive, checksum));
-                }
+                string checksum = await DownloadStringAsync(source + checksumName, cancellation);
+                cancellation.ThrowIfCancellationRequested();
+                byte[] archive = await DownloadBytesAsync(source + archiveName, progress, cancellation);
+                cancellation.ThrowIfCancellationRequested();
+                File.WriteAllBytes(newPath, Unpack(archive, checksum));
                 // The server can still have the previous version for a few minutes after a release
                 if (!Version.TryParse(FileVersionInfo.GetVersionInfo(newPath).ProductVersion, out Version newVersion) || newVersion <= currentVersion)
                 {
@@ -66,6 +91,75 @@ namespace Crypto_Notepad
             {
                 TryDelete(newPath);
                 throw;
+            }
+        }
+
+        private static async Task<string> DownloadStringAsync(string url, CancellationToken cancellation)
+        {
+            Uri uri = new Uri(url);
+            if (uri.IsFile)
+            {
+                cancellation.ThrowIfCancellationRequested();
+                try
+                {
+                    return File.ReadAllText(uri.LocalPath);
+                }
+                catch (IOException ex)
+                {
+                    throw new HttpRequestException(ex.Message, ex);
+                }
+            }
+            using (HttpResponseMessage response = await httpClient.GetAsync(uri, HttpCompletionOption.ResponseContentRead, cancellation).ConfigureAwait(false))
+            {
+                response.EnsureSuccessStatusCode();
+                return await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            }
+        }
+
+        private static async Task<byte[]> DownloadBytesAsync(string url, IProgress<int> progress, CancellationToken cancellation)
+        {
+            Uri uri = new Uri(url);
+            if (uri.IsFile)
+            {
+                cancellation.ThrowIfCancellationRequested();
+                try
+                {
+                    byte[] bytes = File.ReadAllBytes(uri.LocalPath);
+                    progress?.Report(100);
+                    return bytes;
+                }
+                catch (IOException ex)
+                {
+                    throw new HttpRequestException(ex.Message, ex);
+                }
+            }
+            using (HttpResponseMessage response = await httpClient.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellation).ConfigureAwait(false))
+            {
+                response.EnsureSuccessStatusCode();
+                long? totalBytes = response.Content.Headers.ContentLength;
+                using (Stream contentStream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
+                using (MemoryStream memory = new MemoryStream())
+                {
+                    byte[] buffer = new byte[8192];
+                    long totalRead = 0;
+                    int lastPercent = -1;
+                    int read;
+                    while ((read = await contentStream.ReadAsync(buffer, 0, buffer.Length, cancellation).ConfigureAwait(false)) > 0)
+                    {
+                        memory.Write(buffer, 0, read);
+                        totalRead += read;
+                        if (totalBytes.HasValue && totalBytes.Value > 0 && progress != null)
+                        {
+                            int percent = (int)Math.Min(100, (totalRead * 100) / totalBytes.Value);
+                            if (percent != lastPercent)
+                            {
+                                lastPercent = percent;
+                                progress.Report(percent);
+                            }
+                        }
+                    }
+                    return memory.ToArray();
+                }
             }
         }
 
@@ -102,7 +196,7 @@ namespace Crypto_Notepad
             if (!TryDelete(oldPath))
             {
                 // Another window of the previous version is open, or this one was already updated from another window
-                throw new IOException("Close all windows of " + PublicVar.appName + " and open it again.");
+                throw new IOException(string.Format(Strings.UpdateCloseAllWindows, PublicVar.appName));
             }
             File.Move(appPath, oldPath);
             try
@@ -140,20 +234,19 @@ namespace Crypto_Notepad
 
         public static string GetErrorMessage(Exception ex, string appPath)
         {
-            if (ex is WebException)
+            if (ex is HttpRequestException || ex is WebException || ex is TaskCanceledException)
             {
-                return "Downloading the update failed:\nConnection lost or the server is busy.";
+                return Strings.UpdateDownloadFailed;
             }
             if (ex is InvalidDataException)
             {
-                return "The downloaded file is damaged, so the update is not installed.\nTry again later.";
+                return Strings.UpdateFileDamaged;
             }
             if (ex is UnauthorizedAccessException)
             {
-                return PublicVar.appName + " has no permission to change files in its folder:\n" + Path.GetDirectoryName(appPath) +
-                    "\n\nRun it as administrator to update, or move it to another folder.";
+                return string.Format(Strings.UpdateNoPermission, PublicVar.appName, Path.GetDirectoryName(appPath));
             }
-            return "The update is not installed:\n" + ex.Message;
+            return string.Format(Strings.UpdateNotInstalled, ex.Message);
         }
 
         private static bool TryDelete(string path)
