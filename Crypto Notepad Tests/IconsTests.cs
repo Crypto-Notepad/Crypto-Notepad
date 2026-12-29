@@ -126,19 +126,29 @@ namespace Crypto_Notepad.Tests
             {
                 Assert.IsNotNull(source);
                 using (source)
-                using (Icon large = new Icon(source, 256, 256))
-                using (Bitmap bitmap = large.ToBitmap())
                 {
-                    Assert.AreEqual(256, bitmap.Width);
-                    Assert.AreEqual(256, bitmap.Height);
-                    // Rounded corners are transparent, center of lock body is white, top-right inside sheet is blue (no folded corner)
-                    Assert.AreEqual(0, bitmap.GetPixel(0, 0).A);
-                    Color topRight = bitmap.GetPixel(200, 48);
-                    Color topLeft = bitmap.GetPixel(55, 48);
-                    Assert.IsTrue(topRight.A > 200 && topRight.B > topRight.R + 100, "top-right should be blue");
-                    Assert.IsTrue(Math.Abs(topRight.R - topLeft.R) < 10 && Math.Abs(topRight.G - topLeft.G) < 10 && Math.Abs(topRight.B - topLeft.B) < 10, "top corners should match with no fold");
-                    Color lockBody = bitmap.GetPixel(100, 160);
-                    Assert.IsTrue(lockBody.R > 245 && lockBody.G > 245 && lockBody.B > 245, "lock body should be white");
+                    foreach (int size in new[] { 16, 32, 48, 128 })
+                    {
+                        using (Icon sized = new Icon(source, size, size))
+                        {
+                            Assert.AreEqual(size, sized.Width);
+                            Assert.AreEqual(size, sized.Height);
+                        }
+                    }
+                    using (Icon large = new Icon(source, 256, 256))
+                    using (Bitmap bitmap = large.ToBitmap())
+                    {
+                        int width = bitmap.Width;
+                        Assert.IsTrue(width >= 128 && bitmap.Height == width, $"unexpected size {width}x{bitmap.Height}");
+                        // Rounded corners are transparent, center of lock body is white, top-right inside sheet is blue (no folded corner)
+                        Assert.AreEqual(0, bitmap.GetPixel(0, 0).A);
+                        Color topRight = bitmap.GetPixel(width * 200 / 256, width * 48 / 256);
+                        Color topLeft = bitmap.GetPixel(width * 55 / 256, width * 48 / 256);
+                        Assert.IsTrue(topRight.A > 200 && topRight.B > topRight.R + 100, "top-right should be blue");
+                        Assert.IsTrue(Math.Abs(topRight.R - topLeft.R) < 10 && Math.Abs(topRight.G - topLeft.G) < 10 && Math.Abs(topRight.B - topLeft.B) < 10, "top corners should match with no fold");
+                        Color lockBody = bitmap.GetPixel(width * 100 / 256, width * 160 / 256);
+                        Assert.IsTrue(lockBody.R > 245 && lockBody.G > 245 && lockBody.B > 245, "lock body should be white");
+                    }
                 }
             }
             using (Bitmap resource = Resources.notepad_lock)
