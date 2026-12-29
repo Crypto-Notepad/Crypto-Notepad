@@ -1,6 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace Crypto_Notepad.Tests
@@ -193,6 +194,50 @@ namespace Crypto_Notepad.Tests
             {
                 Assert.AreEqual(50000, textBox.ReplaceAll("ab", "c", none));
                 Assert.AreEqual(string.Concat(Enumerable.Repeat("some text c\n", 50000)), textBox.Text);
+            }
+        }
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        [STATestMethod]
+        public void CtrlMouseWheelZoomsAndPlainWheelScrolls()
+        {
+            const int WM_VSCROLL = 0x0115;
+            const int WM_MOUSEWHEEL = 0x020A;
+            const int EM_GETFIRSTVISIBLELINE = 0x00CE;
+            const int MK_CONTROL = 0x0008;
+
+            string text = string.Join("\n", Enumerable.Range(1, 100).Select(i => "Line " + i));
+            using (Form form = new Form { Width = 300, Height = 200, ShowInTaskbar = false })
+            using (ExRichTextBox textBox = new ExRichTextBox { Dock = DockStyle.Fill, Text = text })
+            {
+                form.Controls.Add(textBox);
+                form.Show();
+
+                for (int i = 0; i < 3; i++)
+                {
+                    SendMessage(textBox.Handle, WM_VSCROLL, (IntPtr)3, IntPtr.Zero); // SB_PAGEDOWN
+                }
+                int lineBeforeCtrlWheel = (int)SendMessage(textBox.Handle, EM_GETFIRSTVISIBLELINE, IntPtr.Zero, IntPtr.Zero);
+                float zoomBefore = textBox.ZoomFactor;
+
+                // Ctrl + Wheel Up should zoom, not scroll
+                IntPtr ctrlWheelUp = (IntPtr)((120 << 16) | MK_CONTROL);
+                SendMessage(textBox.Handle, WM_MOUSEWHEEL, ctrlWheelUp, IntPtr.Zero);
+                SendMessage(textBox.Handle, WM_MOUSEWHEEL, ctrlWheelUp, IntPtr.Zero);
+
+                Assert.IsTrue(textBox.ZoomFactor > zoomBefore, "Ctrl+MouseWheel should zoom in.");
+
+                // Plain Wheel Up should scroll without changing zoom
+                float zoomed = textBox.ZoomFactor;
+                int lineBeforePlainWheel = (int)SendMessage(textBox.Handle, EM_GETFIRSTVISIBLELINE, IntPtr.Zero, IntPtr.Zero);
+                IntPtr plainWheelUp = (IntPtr)(120 << 16);
+                SendMessage(textBox.Handle, WM_MOUSEWHEEL, plainWheelUp, IntPtr.Zero);
+
+                int lineAfterPlainWheel = (int)SendMessage(textBox.Handle, EM_GETFIRSTVISIBLELINE, IntPtr.Zero, IntPtr.Zero);
+                Assert.AreEqual(zoomed, textBox.ZoomFactor, "Plain MouseWheel should not change zoom.");
+                Assert.IsTrue(lineAfterPlainWheel < lineBeforePlainWheel, "Plain MouseWheel should scroll up.");
             }
         }
     }

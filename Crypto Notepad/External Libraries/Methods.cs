@@ -171,6 +171,26 @@ namespace Crypto_Notepad
             catch { }
         }
 
+        public static bool IsSafeLinkScheme(string linkText)
+        {
+            if (string.IsNullOrWhiteSpace(linkText) || !Uri.TryCreate(linkText, UriKind.Absolute, out Uri uri))
+            {
+                return false;
+            }
+            return uri.Scheme.Equals(Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase)
+                || uri.Scheme.Equals(Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
+                || uri.Scheme.Equals(Uri.UriSchemeMailto, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static string ExplorerSelectArguments(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath))
+            {
+                return string.Empty;
+            }
+            return "/select,\"" + filePath + "\"";
+        }
+
         public static void SendToShortcut()
         {
             string shortcutPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData) + @"\Microsoft\Windows\SendTo";

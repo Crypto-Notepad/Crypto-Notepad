@@ -81,10 +81,9 @@ namespace Crypto_Notepad
         private void EnterPasswordForm_FormClosed(object sender, FormClosedEventArgs e)
         {
             MainForm main = Owner as MainForm;
-            if (!main.Visible && !main.OpeningLastFile)
+            if (main != null && !main.Visible && !main.OpeningLastFile)
             {
-                main.trayIcon.Visible = false;
-                Environment.Exit(0);
+                main.ExitWithoutSaving();
             }
             keyTextBox.Focus();
         }

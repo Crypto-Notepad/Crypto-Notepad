@@ -325,22 +325,15 @@ namespace Crypto_Notepad
                 }
                 return;
             }
-            if (m.Msg == WM_MOUSEWHEEL)
+            const int MK_CONTROL = 0x0008;
+            if (m.Msg == WM_MOUSEWHEEL && (m.WParam.ToInt64() & MK_CONTROL) == 0 && SystemInformation.MouseWheelScrollLines > 0)
             {
                 int scrollLines = SystemInformation.MouseWheelScrollLines;
+                int delta = (short)((m.WParam.ToInt64() >> 16) & 0xFFFF);
+                IntPtr scrollDir = delta >= 0 ? (IntPtr)0 : (IntPtr)1;
                 for (int i = 0; i < scrollLines; i++)
                 {
-                    try
-                    {
-                        if ((int)m.WParam >= 0)
-                            SendMessage(Handle, WM_VSCROLL, (IntPtr)0, IntPtr.Zero);
-                        else
-                            SendMessage(Handle, WM_VSCROLL, (IntPtr)1, IntPtr.Zero);
-                    }
-                    catch (OverflowException)
-                    {
-                        SendMessage(Handle, WM_VSCROLL, (IntPtr)1, IntPtr.Zero);
-                    }
+                    SendMessage(Handle, WM_VSCROLL, scrollDir, IntPtr.Zero);
                 }
                 return;
             }

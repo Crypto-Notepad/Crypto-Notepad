@@ -94,38 +94,28 @@ namespace Crypto_Notepad
 
         protected override void WndProc(ref Message m)
         {
+            if (Program.WM_SHOWME != 0 && m.Msg == Program.WM_SHOWME)
+            {
+                RestoreWindow();
+                return;
+            }
+
             const int WM_SYSCOMMAND = 0x112;
             const int SC_MINIMIZE = 0xF020;
             const int SC_MAXIMIZE = 0xF030;
             const int SC_RESTORE = 0xF120;
-            try
+            if (m.Msg == WM_SYSCOMMAND)
             {
-                if (m.Msg == WM_SYSCOMMAND & m.WParam.ToInt32() == SC_MINIMIZE)
+                int command = (int)(m.WParam.ToInt64() & 0xFFF0);
+                if (command == SC_MINIMIZE)
                 {
                     richTextBox.Visible = false;
+                    currentWindowState = WindowState;
                 }
-                if (m.Msg == WM_SYSCOMMAND & m.WParam.ToInt32() == SC_RESTORE | m.WParam.ToInt32() == SC_MAXIMIZE & !fileLockedPanel.Visible)
+                else if ((command == SC_RESTORE || command == SC_MAXIMIZE) && !fileLockedPanel.Visible)
                 {
-                    if (!fileLockedPanel.Visible)
-                    {
-                        richTextBox.Visible = true;
-                    }
+                    richTextBox.Visible = true;
                 }
-
-                switch (m.Msg)
-                {
-                    case WM_SYSCOMMAND:
-                        int command = m.WParam.ToInt32() & 0xfff0;
-                        if (command == SC_MINIMIZE)
-                        {
-                            currentWindowState = WindowState;
-                        }
-                        break;
-                }
-            }
-            catch (OverflowException)
-            {
-
             }
             base.WndProc(ref m);
         }
@@ -469,12 +459,14 @@ namespace Crypto_Notepad
                 if (MsgBox.Show(this, "This action will delete the source file and replace it with encrypted version.", PublicVar.appName,
                     MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.Cancel)
                 {
-                    Environment.Exit(0);
+                    ExitWithoutSaving();
+                    return;
                 }
                 if (File.Exists(newFileName) && MsgBox.Show(this, "\"" + Path.GetFileName(newFileName) + "\" already exists.\nDo you want to replace it?",
                     PublicVar.appName, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.No)
                 {
-                    Environment.Exit(0);
+                    ExitWithoutSaving();
+                    return;
                 }
                 EnterPasswordForm enterPasswordForm = new EnterPasswordForm(true)
                 {
@@ -483,7 +475,8 @@ namespace Crypto_Notepad
                 enterPasswordForm.ShowDialog();
                 if (!PublicVar.okPressed)
                 {
-                    Environment.Exit(0);
+                    ExitWithoutSaving();
+                    return;
                 }
                 if (TypedPassword.KeyFile != null && TypedPassword.KeyFile.IsSameFile(sourceFile))
                 {
@@ -495,7 +488,8 @@ namespace Crypto_Notepad
             catch (Exception ex)
             {
                 MsgBox.Show(this, "The file is not encrypted:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                Environment.Exit(0);
+                ExitWithoutSaving();
+                return;
             }
             try
             {
@@ -1650,9 +1644,21 @@ namespace Crypto_Notepad
             }
         }
 
-        private void ExitWithoutSaving()
+        internal void ExitWithoutSaving()
         {
             exitConfirmed = true;
+            trayIcon.Visible = false;
+            if (!Visible && !IsDisposed)
+            {
+                BeginInvoke(new Action(() =>
+                {
+                    if (!IsDisposed)
+                    {
+                        Application.Exit();
+                    }
+                }));
+                return;
+            }
             Application.Exit();
             exitConfirmed = false;
         }
@@ -1727,6 +1733,10 @@ namespace Crypto_Notepad
 
         private void MainForm_Shown(object sender, EventArgs e)
         {
+            if (exitConfirmed)
+            {
+                return;
+            }
             Visible = true;
             UpdateEditorPadding();
             richTextBox.Modified = false;
@@ -1785,6 +1795,10 @@ namespace Crypto_Notepad
             {
                 ContextMenuEncryptReplace();
             }
+            if (exitConfirmed || IsDisposed || Disposing)
+            {
+                return;
+            }
             if (settings.autoCheckUpdate)
             {
                 await CheckForUpdates(false);
@@ -1809,44 +1823,56 @@ namespace Crypto_Notepad
 
         private void RichTextBox_LinkClicked(object sender, LinkClickedEventArgs e)
         {
-            if (settings.openLinks == "LMB Click")
+            bool shouldOpen = settings.openLinks == "LMB Click"
+                || (settings.openLinks == "Shift+LMB" && (ModifierKeys & Keys.Shift) != 0)
+                || (settings.openLinks == "Control+LMB" && (ModifierKeys & Keys.Control) != 0);
+            if (!shouldOpen || string.IsNullOrWhiteSpace(e.LinkText))
+            {
+                return;
+            }
+            if (!Methods.IsSafeLinkScheme(e.LinkText))
+            {
+                PublicVar.messageBoxCenterParent = true;
+                using (new CenterWinDialog(this))
+                {
+                    if (MsgBox.Show(this, "Open this link?\n\n" + e.LinkText, PublicVar.appName,
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                    {
+                        return;
+                    }
+                }
+            }
+            try
             {
                 Process.Start(e.LinkText);
             }
-            if (settings.openLinks == "Shift+LMB")
+            catch (Exception ex)
             {
-                if ((ModifierKeys & Keys.Shift) != 0)
+                PublicVar.messageBoxCenterParent = true;
+                using (new CenterWinDialog(this))
                 {
-                    Process.Start(e.LinkText);
-                }
-            }
-            if (settings.openLinks == "Control+LMB")
-            {
-                if ((ModifierKeys & Keys.Control) != 0)
-                {
-                    Process.Start(e.LinkText);
+                    MsgBox.Show(this, "Unable to open the link:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
 
         private async void RichTextBox_DragDrop(object sender, DragEventArgs e)
         {
+            if (!(e.Data.GetData(DataFormats.FileDrop, false) is string[] fileList) || fileList.Length == 0)
+            {
+                return;
+            }
             SaveConfirm();
             if (cancelPressed)
             {
                 cancelPressed = false;
                 return;
             }
-            string[] FileList = (string[])e.Data.GetData(DataFormats.FileDrop, false);
-            foreach (string file in FileList) openFileDialog.FileName = file;
-            object fileName = e.Data.GetData("FileDrop");
+            foreach (string file in fileList) openFileDialog.FileName = file;
             PublicVar.openFileName = Path.GetFileName(openFileDialog.FileName);
-            if (fileName != null)
+            if (!string.IsNullOrWhiteSpace(fileList[0]))
             {
-                if (fileName is string[] list && !string.IsNullOrWhiteSpace(list[0]))
-                {
-                    await TryToDecryptMessage(openFileDialog.FileName);
-                }
+                await TryToDecryptMessage(openFileDialog.FileName);
             }
         }
 
@@ -2091,7 +2117,18 @@ namespace Crypto_Notepad
         {
             if (!string.IsNullOrEmpty(filePath))
             {
-                Process.Start("explorer.exe", @"/select, " + filePath);
+                try
+                {
+                    Process.Start("explorer.exe", Methods.ExplorerSelectArguments(filePath));
+                }
+                catch (Exception ex)
+                {
+                    PublicVar.messageBoxCenterParent = true;
+                    using (new CenterWinDialog(this))
+                    {
+                        MsgBox.Show(this, "Unable to open file location:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
             }
         }
 
@@ -3091,17 +3128,26 @@ namespace Crypto_Notepad
             WindowState = FormWindowState.Minimized;
             Hide();
         }
-        private void ShowWindowTrayMenu_Click(object sender, EventArgs e)
+        private void RestoreWindow()
         {
             if (!Visible)
             {
                 Show();
-                WindowState = currentWindowState;
-                if (!fileLockedPanel.Visible)
-                {
-                    richTextBox.Visible = true;
-                }
+                WindowState = currentWindowState == FormWindowState.Minimized ? FormWindowState.Normal : currentWindowState;
             }
+            else if (WindowState == FormWindowState.Minimized)
+            {
+                WindowState = currentWindowState == FormWindowState.Minimized ? FormWindowState.Normal : currentWindowState;
+            }
+            if (!fileLockedPanel.Visible)
+            {
+                richTextBox.Visible = true;
+            }
+            Activate();
+        }
+        private void ShowWindowTrayMenu_Click(object sender, EventArgs e)
+        {
+            RestoreWindow();
         }
         private void ExitTrayMenu_Click(object sender, EventArgs e)
         {
