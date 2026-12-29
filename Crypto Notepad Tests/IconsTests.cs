@@ -2,6 +2,7 @@ using Crypto_Notepad.Properties;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -107,6 +108,43 @@ namespace Crypto_Notepad.Tests
                         Assert.IsTrue(Uri.TryCreate((string)link.LinkData, UriKind.Absolute, out Uri address) && address.Scheme == Uri.UriSchemeHttps, name);
                     }
                 }
+            }
+        }
+
+        [TestMethod]
+        public void AppIconMatchesWebVersion()
+        {
+            ComponentResourceManager mainResources = new ComponentResourceManager(typeof(MainForm));
+            ComponentResourceManager passwordResources = new ComponentResourceManager(typeof(EnterPasswordForm));
+            Icon[] icons =
+            {
+                (Icon)mainResources.GetObject("$this.Icon"),
+                (Icon)mainResources.GetObject("trayIcon.Icon"),
+                (Icon)passwordResources.GetObject("$this.Icon")
+            };
+            foreach (Icon source in icons)
+            {
+                Assert.IsNotNull(source);
+                using (source)
+                using (Icon large = new Icon(source, 256, 256))
+                using (Bitmap bitmap = large.ToBitmap())
+                {
+                    Assert.AreEqual(256, bitmap.Width);
+                    Assert.AreEqual(256, bitmap.Height);
+                    // Rounded corners are transparent, center of lock body is white, top-right inside sheet is blue (no folded corner)
+                    Assert.AreEqual(0, bitmap.GetPixel(0, 0).A);
+                    Color topRight = bitmap.GetPixel(200, 48);
+                    Color topLeft = bitmap.GetPixel(55, 48);
+                    Assert.IsTrue(topRight.A > 200 && topRight.B > topRight.R + 100, "top-right should be blue");
+                    Assert.IsTrue(Math.Abs(topRight.R - topLeft.R) < 10 && Math.Abs(topRight.G - topLeft.G) < 10 && Math.Abs(topRight.B - topLeft.B) < 10, "top corners should match with no fold");
+                    Color lockBody = bitmap.GetPixel(100, 160);
+                    Assert.IsTrue(lockBody.R > 245 && lockBody.G > 245 && lockBody.B > 245, "lock body should be white");
+                }
+            }
+            using (Bitmap resource = Resources.notepad_lock)
+            {
+                Assert.AreEqual(512, resource.Width);
+                Assert.AreEqual(512, resource.Height);
             }
         }
 
