@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -162,6 +163,50 @@ namespace Crypto_Notepad
             }
             while (number >= limit);
             return (int)(number % (uint)count);
+        }
+    }
+
+    static class PasswordStrength
+    {
+        public static double EstimateBits(string password)
+        {
+            if (string.IsNullOrEmpty(password))
+            {
+                return 0;
+            }
+            bool hasLower = false, hasUpper = false, hasDigit = false, hasSymbol = false, hasNonAscii = false;
+            foreach (char c in password)
+            {
+                if (c >= 'a' && c <= 'z') hasLower = true;
+                else if (c >= 'A' && c <= 'Z') hasUpper = true;
+                else if (c >= '0' && c <= '9') hasDigit = true;
+                else if (c < 128) hasSymbol = true;
+                else hasNonAscii = true;
+            }
+            int pool = (hasLower ? 26 : 0) + (hasUpper ? 26 : 0) + (hasDigit ? 10 : 0) + (hasSymbol ? 33 : 0) + (hasNonAscii ? 64 : 0);
+            return pool > 1 ? password.Length * Math.Log(pool, 2) : 0;
+        }
+
+        public static string Describe(string password, out Color color)
+        {
+            double bits = EstimateBits(password);
+            if (bits < 40)
+            {
+                color = Color.Red;
+                return "Weak";
+            }
+            if (bits < 60)
+            {
+                color = Color.DarkOrange;
+                return "Fair";
+            }
+            if (bits < 80)
+            {
+                color = Color.DarkGoldenrod;
+                return "Good";
+            }
+            color = Color.Green;
+            return "Strong";
         }
     }
 }
