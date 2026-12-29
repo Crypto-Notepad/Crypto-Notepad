@@ -11,6 +11,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -764,6 +765,16 @@ namespace Crypto_Notepad
                 {
                     statusPanelLengthLabel.Text = "Length: " + richTextBox.TextLength;
                 }
+                StatusPanelCaretInfo();
+            }
+        }
+
+        private void StatusPanelCaretInfo()
+        {
+            if (statusPanel.Visible && statusPanelPositionLabel.Visible)
+            {
+                (int line, int column) = richTextBox.GetCaretPosition();
+                statusPanelPositionLabel.Text = $"Ln {line}, Col {column}";
             }
         }
 
@@ -795,7 +806,7 @@ namespace Crypto_Notepad
 
         private void UpdateStatusPanelItems()
         {
-            List<ToolStripItem> parts = new List<ToolStripItem> { statusPanelLabel };
+            List<ToolStripItem> parts = new List<ToolStripItem> { statusPanelLabel, statusPanelPositionLabel };
             foreach (PanelItem item in GetStatusPanelItems())
             {
                 ToolStripItem part = GetStatusPanelPart(item.Name);
@@ -1809,6 +1820,7 @@ namespace Crypto_Notepad
         private void RichTextBox_SelectionChanged(object sender, EventArgs e)
         {
             UpdateToolbarButtons();
+            StatusPanelCaretInfo();
         }
 
         private void RichTextBox_KeyDown(object sender, KeyEventArgs e)
@@ -2884,6 +2896,82 @@ namespace Crypto_Notepad
             SearchOptionsChanged();
         }
 
+        private void SearchRegexCheckBox_CheckedChanged(object sender, EventArgs e)
+        {
+            searchWholeWordCheckBox.Enabled = !searchRegexCheckBox.Checked;
+            SearchOptionsChanged();
+        }
+
+        private void GoToLineMainMenu_Click(object sender, EventArgs e)
+        {
+            if (!richTextBox.Visible)
+            {
+                return;
+            }
+            int maxLine = richTextBox.GetLineCount();
+            (int currentLine, _) = richTextBox.GetCaretPosition();
+            using (Form dialog = new PrivateForm
+            {
+                Text = "Go To Line",
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                StartPosition = FormStartPosition.CenterParent,
+                MinimizeBox = false,
+                MaximizeBox = false,
+                ShowInTaskbar = false,
+                ClientSize = new Size(260, 108)
+            })
+            {
+                Label prompt = new Label
+                {
+                    AutoSize = true,
+                    Location = new Point(12, 12),
+                    Text = $"Line number (1 - {maxLine}):"
+                };
+                TextBox lineInput = new TextBox
+                {
+                    Name = "goToLineTextBox",
+                    Location = new Point(12, 34),
+                    Width = 236,
+                    Text = currentLine.ToString()
+                };
+                lineInput.SelectAll();
+                Button ok = new Button
+                {
+                    Name = "goToLineOkButton",
+                    Text = "Go To",
+                    DialogResult = DialogResult.OK,
+                    Location = new Point(88, 68),
+                    Size = new Size(76, 26)
+                };
+                Button cancel = new Button
+                {
+                    Text = "Cancel",
+                    DialogResult = DialogResult.Cancel,
+                    Location = new Point(172, 68),
+                    Size = new Size(76, 26)
+                };
+                dialog.Controls.AddRange(new Control[] { prompt, lineInput, ok, cancel });
+                dialog.AcceptButton = ok;
+                dialog.CancelButton = cancel;
+                if (dialog.ShowDialog(this) == DialogResult.OK)
+                {
+                    if (int.TryParse(lineInput.Text.Trim(), out int targetLine) && richTextBox.GoToLine(targetLine))
+                    {
+                        richTextBox.Focus();
+                        StatusPanelCaretInfo();
+                    }
+                    else
+                    {
+                        PublicVar.messageBoxCenterParent = true;
+                        using (new CenterWinDialog(this))
+                        {
+                            MsgBox.Show(this, $"Line number must be between 1 and {maxLine}.", PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        }
+                    }
+                }
+            }
+        }
+
         private void SearchOptionsChanged()
         {
             searchStatusLabel.Text = "";
@@ -2912,13 +3000,42 @@ namespace Crypto_Notepad
                 searchTextBox.Focus();
                 return;
             }
-            if (!richTextBox.FindText(searchTextBox.Text, GetSearchOptions(), backward, out bool wrapped))
+            bool useRegex = searchRegexCheckBox.Checked;
+            bool found;
+            bool wrapped;
+            try
+            {
+                found = useRegex
+                    ? richTextBox.FindRegex(searchTextBox.Text, searchCaseSensitiveCheckBox.Checked, backward, out wrapped)
+                    : richTextBox.FindText(searchTextBox.Text, GetSearchOptions(), backward, out wrapped);
+            }
+            catch (ArgumentException)
+            {
+                searchStatusLabel.Text = "Invalid regex";
+                searchTextBox.Focus();
+                return;
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                searchStatusLabel.Text = "Regex timed out";
+                searchTextBox.Focus();
+                return;
+            }
+            if (!found)
             {
                 searchStatusLabel.Text = "Not found";
                 searchTextBox.Focus();
                 return;
             }
-            searchStatusLabel.Text = !wrapped ? "" : backward ? "From the end" : "From the start";
+            if (wrapped)
+            {
+                searchStatusLabel.Text = backward ? "From the end" : "From the start";
+            }
+            else
+            {
+                (int current, int total) = richTextBox.GetMatchStats(searchTextBox.Text, GetSearchOptions(), useRegex);
+                searchStatusLabel.Text = total > 0 ? $"{current} / {total}" : "";
+            }
             richTextBox.Focus();
         }
 
@@ -2929,7 +3046,25 @@ namespace Crypto_Notepad
                 searchTextBox.Focus();
                 return;
             }
-            bool replaced = richTextBox.ReplaceMatch(searchTextBox.Text, replaceTextBox.Text, GetSearchOptions());
+            bool replaced;
+            try
+            {
+                replaced = searchRegexCheckBox.Checked
+                    ? richTextBox.ReplaceRegexMatch(searchTextBox.Text, replaceTextBox.Text, searchCaseSensitiveCheckBox.Checked)
+                    : richTextBox.ReplaceMatch(searchTextBox.Text, replaceTextBox.Text, GetSearchOptions());
+            }
+            catch (ArgumentException)
+            {
+                searchStatusLabel.Text = "Invalid regex";
+                searchTextBox.Focus();
+                return;
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                searchStatusLabel.Text = "Regex timed out";
+                searchTextBox.Focus();
+                return;
+            }
             FindText(false);
             if (replaced && searchStatusLabel.Text == "Not found")
             {
@@ -2945,7 +3080,25 @@ namespace Crypto_Notepad
                 searchTextBox.Focus();
                 return;
             }
-            int count = richTextBox.ReplaceAll(searchTextBox.Text, replaceTextBox.Text, GetSearchOptions());
+            int count;
+            try
+            {
+                count = searchRegexCheckBox.Checked
+                    ? richTextBox.ReplaceAllRegex(searchTextBox.Text, replaceTextBox.Text, searchCaseSensitiveCheckBox.Checked)
+                    : richTextBox.ReplaceAll(searchTextBox.Text, replaceTextBox.Text, GetSearchOptions());
+            }
+            catch (ArgumentException)
+            {
+                searchStatusLabel.Text = "Invalid regex";
+                searchTextBox.Focus();
+                return;
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                searchStatusLabel.Text = "Regex timed out";
+                searchTextBox.Focus();
+                return;
+            }
             searchStatusLabel.Text = count == 0 ? "Not found" : "Replaced: " + count;
             richTextBox.Focus(); // Ctrl+Z has to restore the text, not the search fields
         }

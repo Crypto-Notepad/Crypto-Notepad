@@ -240,5 +240,45 @@ namespace Crypto_Notepad.Tests
                 Assert.IsTrue(lineAfterPlainWheel < lineBeforePlainWheel, "Plain MouseWheel should scroll up.");
             }
         }
+
+        [STATestMethod]
+        public void CaretPositionAndGoToLine()
+        {
+            using (ExRichTextBox textBox = CreateTextBox("first\nsecond\nthird"))
+            {
+                textBox.Select(0, 0);
+                Assert.AreEqual((1, 1), textBox.GetCaretPosition());
+                Assert.IsTrue(textBox.GoToLine(3));
+                Assert.AreEqual((3, 1), textBox.GetCaretPosition());
+                textBox.Select(textBox.SelectionStart + 2, 0);
+                Assert.AreEqual((3, 3), textBox.GetCaretPosition());
+                Assert.IsFalse(textBox.GoToLine(0));
+                Assert.IsFalse(textBox.GoToLine(4));
+            }
+        }
+
+        [STATestMethod]
+        public void RegexFindReplaceAndMatchStats()
+        {
+            using (ExRichTextBox textBox = CreateTextBox("item-12 item-34 ITEM-56"))
+            {
+                Assert.IsTrue(textBox.FindRegex(@"item-(\d+)", false, false, out bool wrapped));
+                Assert.IsFalse(wrapped);
+                Assert.AreEqual("item-12", textBox.SelectedText);
+                Assert.AreEqual((1, 3), textBox.GetMatchStats(@"item-(\d+)", none, true));
+
+                Assert.IsTrue(textBox.FindRegex(@"item-(\d+)", false, false, out wrapped));
+                Assert.AreEqual("item-34", textBox.SelectedText);
+                Assert.AreEqual((2, 3), textBox.GetMatchStats(@"item-(\d+)", none, true));
+
+                Assert.IsTrue(textBox.ReplaceRegexMatch(@"item-(\d+)", "#$1", false));
+                Assert.AreEqual("item-12 #34 ITEM-56", textBox.Text);
+
+                Assert.AreEqual(2, textBox.ReplaceAllRegex(@"item-(\d+)", "[$1]", false));
+                Assert.AreEqual("[12] #34 [56]", textBox.Text);
+                textBox.Undo();
+                Assert.AreEqual("item-12 #34 ITEM-56", textBox.Text);
+            }
+        }
     }
 }

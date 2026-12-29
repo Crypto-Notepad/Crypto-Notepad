@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 namespace Crypto_Notepad
@@ -220,6 +222,179 @@ namespace Crypto_Notepad
         private void ReplaceSelectedText(string text)
         {
             SendMessage(Handle, EM_REPLACESEL, new IntPtr(1), text);
+        }
+
+        private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(500);
+
+        public (int Line, int Column) GetCaretPosition()
+        {
+            int index = SelectionStart;
+            int line = GetLineFromCharIndex(index);
+            int firstChar = GetFirstCharIndexFromLine(line);
+            return (line + 1, Math.Max(1, index - firstChar + 1));
+        }
+
+        public bool GoToLine(int lineNumber)
+        {
+            int lineCount = GetLineCount();
+            if (lineNumber < 1 || lineNumber > lineCount)
+            {
+                return false;
+            }
+            int charIndex = GetFirstCharIndexFromLine(lineNumber - 1);
+            if (charIndex < 0)
+            {
+                return false;
+            }
+            Select(charIndex, 0);
+            ScrollToCaret();
+            return true;
+        }
+
+        private static Regex CreateSearchRegex(string pattern, bool matchCase)
+        {
+            RegexOptions options = RegexOptions.Multiline | (matchCase ? RegexOptions.None : RegexOptions.IgnoreCase);
+            return new Regex(pattern, options, RegexTimeout);
+        }
+
+        public bool FindRegex(string pattern, bool matchCase, bool backward, out bool wrapped)
+        {
+            wrapped = false;
+            if (string.IsNullOrEmpty(pattern))
+            {
+                return false;
+            }
+            Regex regex = CreateSearchRegex(pattern, matchCase);
+            string text = Text;
+            MatchCollection matches = regex.Matches(text);
+            if (matches.Count == 0)
+            {
+                return false;
+            }
+            Match chosen = null;
+            if (backward)
+            {
+                int limit = SelectionStart;
+                for (int i = matches.Count - 1; i >= 0; i--)
+                {
+                    if (matches[i].Index + matches[i].Length <= limit && (matches[i].Length > 0 || matches[i].Index < limit))
+                    {
+                        chosen = matches[i];
+                        break;
+                    }
+                }
+                if (chosen == null)
+                {
+                    wrapped = true;
+                    chosen = matches[matches.Count - 1];
+                }
+            }
+            else
+            {
+                int start = SelectionStart + SelectionLength;
+                for (int i = 0; i < matches.Count; i++)
+                {
+                    if (matches[i].Index >= start && (matches[i].Length > 0 || matches[i].Index > SelectionStart || SelectionLength > 0))
+                    {
+                        chosen = matches[i];
+                        break;
+                    }
+                }
+                if (chosen == null)
+                {
+                    wrapped = true;
+                    chosen = matches[0];
+                }
+            }
+            Select(chosen.Index, chosen.Length);
+            ScrollToCaret();
+            return true;
+        }
+
+        public bool ReplaceRegexMatch(string pattern, string replacement, bool matchCase)
+        {
+            if (ReadOnly || string.IsNullOrEmpty(pattern))
+            {
+                return false;
+            }
+            Regex regex = CreateSearchRegex(pattern, matchCase);
+            string text = Text;
+            foreach (Match m in regex.Matches(text))
+            {
+                if (m.Index == SelectionStart && m.Length == SelectionLength)
+                {
+                    ReplaceSelectedText(m.Result(replacement ?? ""));
+                    return true;
+                }
+                if (m.Index > SelectionStart)
+                {
+                    break;
+                }
+            }
+            return false;
+        }
+
+        public int ReplaceAllRegex(string pattern, string replacement, bool matchCase)
+        {
+            if (ReadOnly || string.IsNullOrEmpty(pattern))
+            {
+                return 0;
+            }
+            Regex regex = CreateSearchRegex(pattern, matchCase);
+            string oldText = Text;
+            MatchCollection matches = regex.Matches(oldText);
+            if (matches.Count == 0)
+            {
+                return 0;
+            }
+            int first = matches[0].Index;
+            int end = first;
+            StringBuilder newText = new StringBuilder();
+            foreach (Match m in matches)
+            {
+                newText.Append(oldText, end, m.Index - end).Append(m.Result(replacement ?? ""));
+                end = m.Index + m.Length;
+            }
+            int caret = SelectionStart;
+            Select(first, end - first);
+            ReplaceSelectedText(newText.ToString());
+            Select(Math.Min(caret, TextLength), 0);
+            return matches.Count;
+        }
+
+        public (int Current, int Total) GetMatchStats(string query, RichTextBoxFinds options, bool useRegex)
+        {
+            if (string.IsNullOrEmpty(query))
+            {
+                return (0, 0);
+            }
+            int current = 0;
+            int total = 0;
+            if (useRegex)
+            {
+                bool matchCase = (options & RichTextBoxFinds.MatchCase) != 0;
+                Regex regex = CreateSearchRegex(query, matchCase);
+                foreach (Match m in regex.Matches(Text))
+                {
+                    total++;
+                    if (m.Index == SelectionStart && m.Length == SelectionLength)
+                    {
+                        current = total;
+                    }
+                }
+                return (current, total);
+            }
+            int pos = FindFirst(query, 0, options);
+            while (pos != -1)
+            {
+                total++;
+                if (pos == SelectionStart && SelectionLength == query.Length)
+                {
+                    current = total;
+                }
+                pos = FindFirst(query, pos + query.Length, options);
+            }
+            return (current, total);
         }
 
         /// <summary>
