@@ -25,6 +25,7 @@ namespace Crypto_Notepad
         // The names, the texts for the user and the settings that show them
         internal static readonly Dictionary<string, (string Text, string Setting)> StatusPanelParts = new Dictionary<string, (string, string)>
         {
+            ["Position"] = ("Line and column", nameof(Properties.Settings.statusPanelPosition)),
             ["Length"] = ("Length", nameof(Properties.Settings.statusPanelLength)),
             ["Lines"] = ("Lines", nameof(Properties.Settings.statusPanelLines)),
             ["Modified"] = ("Modified", nameof(Properties.Settings.statusPanelModified)),
@@ -50,6 +51,7 @@ namespace Crypto_Notepad
         internal bool OpeningLastFile { get; private set; }
         bool cancelPressed = false;
         bool exitConfirmed = false;
+        bool windowShown; // before that it doesn't have the state from the settings
         readonly Color defaultLinkColor;
         Version newVersion; // null if there is no new version or it was not checked
         int caretPos;
@@ -783,7 +785,10 @@ namespace Crypto_Notepad
         /// </summary>
         internal List<PanelItem> GetStatusPanelItems()
         {
-            List<PanelItem> items = PanelItem.Parse(settings.statusPanelItems, (string)settings.Properties[nameof(settings.statusPanelItems)].DefaultValue);
+            string standard = (string)settings.Properties[nameof(settings.statusPanelItems)].DefaultValue;
+            // The standard order of the previous versions, the user has not changed it
+            bool isOldStandard = settings.statusPanelItems == "Length,Lines,Modified,Size,ReadOnly,WordWrap,PasteBoard,Clipboard";
+            List<PanelItem> items = PanelItem.Parse(isOldStandard ? standard : settings.statusPanelItems, standard);
             foreach (PanelItem item in items)
             {
                 item.Text = StatusPanelParts[item.Name].Text;
@@ -806,7 +811,7 @@ namespace Crypto_Notepad
 
         private void UpdateStatusPanelItems()
         {
-            List<ToolStripItem> parts = new List<ToolStripItem> { statusPanelLabel, statusPanelPositionLabel };
+            List<ToolStripItem> parts = new List<ToolStripItem> { statusPanelLabel };
             foreach (PanelItem item in GetStatusPanelItems())
             {
                 ToolStripItem part = GetStatusPanelPart(item.Name);
@@ -829,6 +834,8 @@ namespace Crypto_Notepad
         {
             switch (name)
             {
+                case "Position":
+                    return statusPanelPositionLabel;
                 case "Length":
                     return statusPanelLengthLabel;
                 case "Lines":
@@ -1438,17 +1445,20 @@ namespace Crypto_Notepad
 
         private void MainWindow_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (WindowState == FormWindowState.Normal)
+            if (windowShown)
             {
-                settings.windowSize = HighDpi.Scale(Size, DeviceDpi, HighDpi.StandardDpi);
-                settings.windowLocation = Location;
-                settings.windowState = WindowState;
+                if (WindowState == FormWindowState.Normal)
+                {
+                    settings.windowSize = HighDpi.Scale(Size, DeviceDpi, HighDpi.StandardDpi);
+                    settings.windowLocation = Location;
+                    settings.windowState = WindowState;
+                }
+                if (WindowState == FormWindowState.Maximized)
+                {
+                    settings.windowState = WindowState;
+                }
+                settings.Save();
             }
-            if (WindowState == FormWindowState.Maximized)
-            {
-                settings.windowState = WindowState;
-            }
-            settings.Save();
             if (settings.closeToTray)
             {
                 if (e.CloseReason == CloseReason.UserClosing)
@@ -1768,6 +1778,7 @@ namespace Crypto_Notepad
                 }
             }
             WindowState = settings.windowState;
+            windowShown = true;
         }
 
         private async void MainWindow_Load(object sender, EventArgs e)
@@ -1842,7 +1853,8 @@ namespace Crypto_Notepad
             {
                 return;
             }
-            if (!Methods.IsSafeLinkScheme(e.LinkText))
+            string address = Methods.GetLinkAddress(e.LinkText);
+            if (!Methods.IsSafeLinkScheme(address))
             {
                 PublicVar.messageBoxCenterParent = true;
                 using (new CenterWinDialog(this))
@@ -1856,7 +1868,7 @@ namespace Crypto_Notepad
             }
             try
             {
-                Process.Start(e.LinkText);
+                Process.Start(address);
             }
             catch (Exception ex)
             {
@@ -3040,15 +3052,8 @@ namespace Crypto_Notepad
             }
             else
             {
-                try
-                {
-                    (int current, int total) = richTextBox.GetMatchStats(searchTextBox.Text, GetSearchOptions(), useRegex);
-                    searchStatusLabel.Text = total > 0 ? $"{current} / {total}" : "";
-                }
-                catch (RegexMatchTimeoutException)
-                {
-                    searchStatusLabel.Text = "";
-                }
+                (int current, int total) = richTextBox.GetMatchStats(searchTextBox.Text, GetSearchOptions(), useRegex);
+                searchStatusLabel.Text = total > 0 ? $"{current} / {total}" : "";
             }
             richTextBox.Focus();
         }
@@ -3297,6 +3302,12 @@ namespace Crypto_Notepad
         }
         private void RestoreWindow()
         {
+            if (!windowShown)
+            {
+                // The app asks for the password of the file and will be closed if it's canceled
+                OwnedForms.FirstOrDefault(form => form.Visible)?.Activate();
+                return;
+            }
             if (!Visible)
             {
                 Show();

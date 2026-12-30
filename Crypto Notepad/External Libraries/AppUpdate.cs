@@ -25,13 +25,16 @@ namespace Crypto_Notepad
         const string newSuffix = ".new";
         const string oldSuffix = ".old";
 
+        // Without an answer or without new data
+        internal static TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
+
         private static readonly HttpClient httpClient = CreateHttpClient();
 
         private static HttpClient CreateHttpClient()
         {
             HttpClient client = new HttpClient
             {
-                Timeout = TimeSpan.FromSeconds(30)
+                Timeout = Timeout
             };
             client.DefaultRequestHeaders.UserAgent.ParseAdd("Crypto-Notepad");
             return client;
@@ -126,7 +129,7 @@ namespace Crypto_Notepad
                     long totalRead = 0;
                     int lastPercent = -1;
                     int read;
-                    while ((read = await contentStream.ReadAsync(buffer, 0, buffer.Length, cancellation).ConfigureAwait(false)) > 0)
+                    while ((read = await ReadAsync(contentStream, buffer, cancellation).ConfigureAwait(false)) > 0)
                     {
                         memory.Write(buffer, 0, read);
                         totalRead += read;
@@ -140,8 +143,36 @@ namespace Crypto_Notepad
                             }
                         }
                     }
+                    if (totalBytes.HasValue && totalRead < totalBytes.Value)
+                    {
+                        throw new HttpRequestException("The connection was closed too early.");
+                    }
                     return memory.ToArray();
                 }
+            }
+        }
+
+        // The timeout of HttpClient ends when the headers are received, and the stream can't be canceled while it waits for data
+        private static async Task<int> ReadAsync(Stream stream, byte[] buffer, CancellationToken cancellation)
+        {
+            Task<int> read = stream.ReadAsync(buffer, 0, buffer.Length, cancellation);
+            using (CancellationTokenSource delay = CancellationTokenSource.CreateLinkedTokenSource(cancellation))
+            {
+                if (await Task.WhenAny(read, Task.Delay(Timeout, delay.Token)).ConfigureAwait(false) != read)
+                {
+                    _ = read.ContinueWith(task => task.Exception, TaskContinuationOptions.OnlyOnFaulted);
+                    cancellation.ThrowIfCancellationRequested();
+                    throw new HttpRequestException("The server has stopped sending data.");
+                }
+                delay.Cancel();
+            }
+            try
+            {
+                return await read.ConfigureAwait(false);
+            }
+            catch (IOException ex)
+            {
+                throw new HttpRequestException(ex.Message, ex);
             }
         }
 

@@ -171,6 +171,14 @@ namespace Crypto_Notepad
             catch { }
         }
 
+        /// <summary>
+        /// The editor also makes links from addresses without a scheme. Windows could start a file with such a name
+        /// </summary>
+        public static string GetLinkAddress(string linkText)
+        {
+            return linkText != null && linkText.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? "http://" + linkText : linkText;
+        }
+
         public static bool IsSafeLinkScheme(string linkText)
         {
             if (string.IsNullOrWhiteSpace(linkText) || !Uri.TryCreate(linkText, UriKind.Absolute, out Uri uri))

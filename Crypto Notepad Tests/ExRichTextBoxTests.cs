@@ -257,6 +257,49 @@ namespace Crypto_Notepad.Tests
             }
         }
 
+        // The same lines as in the status bar, not the rows on the screen
+        [STATestMethod]
+        [DataRow(true)]
+        [DataRow(false)]
+        public void LinesDoNotDependOnWordWrap(bool wordWrap)
+        {
+            string longLine = string.Concat(Enumerable.Repeat("long line ", 500));
+            string text = longLine + "\n\n" + longLine + "\nlast\n";
+            using (Form form = new Form { Width = 300, Height = 200, ShowInTaskbar = false })
+            using (ExRichTextBox textBox = new ExRichTextBox { WordWrap = wordWrap, Dock = DockStyle.Fill })
+            {
+                form.Controls.Add(textBox);
+                form.Show();
+                textBox.Text = text;
+                Assert.AreEqual(5, textBox.GetLineCount());
+                int start = 0;
+                for (int line = 1; line <= 5; line++)
+                {
+                    Assert.IsTrue(textBox.GoToLine(line));
+                    Assert.AreEqual(start, textBox.SelectionStart, "Line " + line);
+                    Assert.AreEqual((line, 1), textBox.GetCaretPosition());
+                    start = text.IndexOf('\n', start) + 1;
+                }
+                Assert.IsFalse(textBox.GoToLine(6));
+                textBox.Select(4000, 0);
+                Assert.AreEqual((1, 4001), textBox.GetCaretPosition());
+            }
+        }
+
+        [STATestMethod]
+        public void SearchInBigTextIsNotDelayed()
+        {
+            using (ExRichTextBox textBox = CreateTextBox(new string('a', 2000000)))
+            {
+                foreach (bool useRegex in new[] { false, true })
+                {
+                    System.Diagnostics.Stopwatch stopwatch = System.Diagnostics.Stopwatch.StartNew();
+                    textBox.GetMatchStats("a", none, useRegex);
+                    Assert.IsTrue(stopwatch.ElapsedMilliseconds < 1500, "Regex: " + useRegex + ", ms: " + stopwatch.ElapsedMilliseconds);
+                }
+            }
+        }
+
         [STATestMethod]
         public void RegexFindReplaceAndMatchStats()
         {

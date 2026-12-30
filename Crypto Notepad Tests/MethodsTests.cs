@@ -25,6 +25,17 @@ namespace Crypto_Notepad.Tests
         }
 
         [TestMethod]
+        [DataRow("www.example.com", "http://www.example.com")]
+        [DataRow("WWW.example.com/a?b=1", "http://WWW.example.com/a?b=1")]
+        [DataRow("https://www.example.com", "https://www.example.com")]
+        [DataRow("file://server/www.example.com", "file://server/www.example.com")]
+        [DataRow(null, null)]
+        public void GetLinkAddress(string link, string expected)
+        {
+            Assert.AreEqual(expected, Methods.GetLinkAddress(link));
+        }
+
+        [TestMethod]
         [DataRow(@"C:\notes\a.cnp", "/select,\"C:\\notes\\a.cnp\"")]
         [DataRow(@"C:\my notes\note 1.cnp", "/select,\"C:\\my notes\\note 1.cnp\"")]
         [DataRow(@"C:\comma, folder\note, 2.cnp", "/select,\"C:\\comma, folder\\note, 2.cnp\"")]

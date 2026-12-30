@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -224,29 +225,56 @@ namespace Crypto_Notepad
             SendMessage(Handle, EM_REPLACESEL, new IntPtr(1), text);
         }
 
-        private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(500);
+        private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(500); // of one match
+        private static readonly TimeSpan RegexSearchTimeout = TimeSpan.FromSeconds(2); // of all matches
+        private static readonly TimeSpan MatchStatsTimeout = TimeSpan.FromMilliseconds(200);
 
+        /// <summary>
+        /// The line is the same as in GetLineCount, it doesn't depend on the word wrap
+        /// </summary>
         public (int Line, int Column) GetCaretPosition()
         {
             int index = SelectionStart;
-            int line = GetLineFromCharIndex(index);
-            int firstChar = GetFirstCharIndexFromLine(line);
-            return (line + 1, Math.Max(1, index - firstChar + 1));
+            int line = 0;
+            int lineStart = 0;
+            bool success = TryUseTextDocument(document =>
+            {
+                const int tomParagraph = 4, tomMove = 0;
+                dynamic range = document.Range(index, index);
+                line = range.GetIndex(tomParagraph);
+                range.StartOf(tomParagraph, tomMove);
+                lineStart = range.Start;
+                Marshal.ReleaseComObject(range);
+            });
+            if (!success || line < 1)
+            {
+                string text = Text.Substring(0, Math.Min(index, TextLength));
+                line = text.Split('\n').Length;
+                lineStart = text.LastIndexOf('\n') + 1;
+            }
+            return (line, index - lineStart + 1);
         }
 
         public bool GoToLine(int lineNumber)
         {
-            int lineCount = GetLineCount();
-            if (lineNumber < 1 || lineNumber > lineCount)
+            if (lineNumber < 1 || lineNumber > GetLineCount())
             {
                 return false;
             }
-            int charIndex = GetFirstCharIndexFromLine(lineNumber - 1);
-            if (charIndex < 0)
+            int start = -1;
+            TryUseTextDocument(document =>
+            {
+                const int tomParagraph = 4, tomMove = 0;
+                dynamic range = document.Range(0, 0);
+                range.SetIndex(tomParagraph, lineNumber, tomMove);
+                start = range.Start;
+                Marshal.ReleaseComObject(range);
+            });
+            if (start < 0)
             {
                 return false;
             }
-            Select(charIndex, 0);
+            Select(start, 0);
             ScrollToCaret();
             return true;
         }
@@ -255,6 +283,22 @@ namespace Crypto_Notepad
         {
             RegexOptions options = RegexOptions.Multiline | (matchCase ? RegexOptions.None : RegexOptions.IgnoreCase);
             return new Regex(pattern, options, RegexTimeout);
+        }
+
+        // The timeout of Regex is only for one match, and there can be a lot of them
+        private static List<Match> GetMatches(Regex regex, string text, TimeSpan timeout)
+        {
+            List<Match> matches = new List<Match>();
+            Stopwatch stopwatch = Stopwatch.StartNew();
+            for (Match match = regex.Match(text); match.Success; match = match.NextMatch())
+            {
+                matches.Add(match);
+                if (stopwatch.Elapsed > timeout)
+                {
+                    throw new RegexMatchTimeoutException(text, regex.ToString(), timeout);
+                }
+            }
+            return matches;
         }
 
         public bool FindRegex(string pattern, bool matchCase, bool backward, out bool wrapped)
@@ -266,7 +310,7 @@ namespace Crypto_Notepad
             }
             Regex regex = CreateSearchRegex(pattern, matchCase);
             string text = Text;
-            MatchCollection matches = regex.Matches(text);
+            List<Match> matches = GetMatches(regex, text, RegexSearchTimeout);
             if (matches.Count == 0)
             {
                 return false;
@@ -318,20 +362,15 @@ namespace Crypto_Notepad
                 return false;
             }
             Regex regex = CreateSearchRegex(pattern, matchCase);
-            string text = Text;
-            foreach (Match m in regex.Matches(text))
+            int start = SelectionStart;
+            int length = SelectionLength;
+            Match match = GetMatches(regex, Text, RegexSearchTimeout).Find(m => m.Index == start && m.Length == length);
+            if (match == null)
             {
-                if (m.Index == SelectionStart && m.Length == SelectionLength)
-                {
-                    ReplaceSelectedText(m.Result(replacement ?? ""));
-                    return true;
-                }
-                if (m.Index > SelectionStart)
-                {
-                    break;
-                }
+                return false;
             }
-            return false;
+            ReplaceSelectedText(match.Result(replacement ?? ""));
+            return true;
         }
 
         public int ReplaceAllRegex(string pattern, string replacement, bool matchCase)
@@ -342,7 +381,7 @@ namespace Crypto_Notepad
             }
             Regex regex = CreateSearchRegex(pattern, matchCase);
             string oldText = Text;
-            MatchCollection matches = regex.Matches(oldText);
+            List<Match> matches = GetMatches(regex, oldText, RegexSearchTimeout);
             if (matches.Count == 0)
             {
                 return 0;
@@ -362,37 +401,44 @@ namespace Crypto_Notepad
             return matches.Count;
         }
 
+        /// <summary>
+        /// Returns zeros if there are too many matches to count them without a delay
+        /// </summary>
         public (int Current, int Total) GetMatchStats(string query, RichTextBoxFinds options, bool useRegex)
         {
             if (string.IsNullOrEmpty(query))
             {
                 return (0, 0);
             }
-            int current = 0;
-            int total = 0;
+            int start = SelectionStart;
+            int length = SelectionLength;
             if (useRegex)
             {
-                bool matchCase = (options & RichTextBoxFinds.MatchCase) != 0;
-                Regex regex = CreateSearchRegex(query, matchCase);
-                foreach (Match m in regex.Matches(Text))
+                Regex regex = CreateSearchRegex(query, (options & RichTextBoxFinds.MatchCase) != 0);
+                try
                 {
-                    total++;
-                    if (m.Index == SelectionStart && m.Length == SelectionLength)
-                    {
-                        current = total;
-                    }
+                    List<Match> matches = GetMatches(regex, Text, MatchStatsTimeout);
+                    return (matches.FindIndex(m => m.Index == start && m.Length == length) + 1, matches.Count);
                 }
-                return (current, total);
+                catch (RegexMatchTimeoutException)
+                {
+                    return (0, 0);
+                }
             }
-            int pos = FindFirst(query, 0, options);
-            while (pos != -1)
+            int current = 0;
+            int total = 0;
+            Stopwatch stopwatch = Stopwatch.StartNew();
+            for (int position = FindFirst(query, 0, options); position != -1; position = FindFirst(query, position + query.Length, options))
             {
                 total++;
-                if (pos == SelectionStart && SelectionLength == query.Length)
+                if (position == start && length == query.Length)
                 {
                     current = total;
                 }
-                pos = FindFirst(query, pos + query.Length, options);
+                if (stopwatch.Elapsed > MatchStatsTimeout)
+                {
+                    return (0, 0);
+                }
             }
             return (current, total);
         }
