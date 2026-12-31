@@ -18,7 +18,6 @@ namespace Crypto_Notepad
         public ChangePasswordForm()
         {
             InitializeComponent();
-            KeyPreview = true;
             oldKeyTextBox.AddButtons(showOldKeyPictureBox);
             newKeyTextBox.AddButtons(showNewKeyPictureBox, passwordGeneratorButton);
             keyFileTextBox.AddButtons(selectKeyFileButton, clearKeyFileButton);
@@ -50,17 +49,11 @@ namespace Crypto_Notepad
             {
                 return;
             }
-            bool capsLock = Control.IsKeyLocked(Keys.CapsLock);
             if (newKeyTextBox.Text.Length > 0)
             {
                 string strength = PasswordStrength.Describe(newKeyTextBox.Text, out Color color);
-                statusLabel.ForeColor = WindowTheme.GetReadable(capsLock ? Color.DarkOrange : color);
-                statusLabel.Text = (capsLock ? "Caps Lock is on • " : "") + "Strength: " + strength;
-            }
-            else if (capsLock)
-            {
-                statusLabel.ForeColor = WindowTheme.GetReadable(Color.DarkOrange);
-                statusLabel.Text = "Caps Lock is on";
+                statusLabel.ForeColor = WindowTheme.GetReadable(color);
+                statusLabel.Text = "Strength: " + strength;
             }
             else
             {
@@ -202,21 +195,6 @@ namespace Crypto_Notepad
             base.OnLoad(e);
             AlignButtons();
             UpdatePasswordHint();
-        }
-
-        protected override void OnActivated(EventArgs e)
-        {
-            base.OnActivated(e);
-            UpdatePasswordHint();
-        }
-
-        protected override void OnKeyUp(KeyEventArgs e)
-        {
-            base.OnKeyUp(e);
-            if (e.KeyCode == Keys.Capital)
-            {
-                UpdatePasswordHint();
-            }
         }
 
         protected override void OnScaled()
