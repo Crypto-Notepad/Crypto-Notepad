@@ -50,6 +50,7 @@ namespace Crypto_Notepad
         /// </summary>
         internal bool OpeningLastFile { get; private set; }
         bool cancelPressed = false;
+        const int bigTextLength = 200000;
         bool exitConfirmed = false;
         bool windowShown; // before that it doesn't have the state from the settings
         readonly Color defaultLinkColor;
@@ -853,6 +854,14 @@ namespace Crypto_Notepad
                 default:
                     return statusPanelClipboardProgressBar;
             }
+        }
+
+        // The lines of a big text are counted when the typing stops
+        private void StartStatusPanelTimer()
+        {
+            statusPanelTimer.Stop();
+            statusPanelTimer.Interval = richTextBox.TextLength > bigTextLength ? 300 : 1;
+            statusPanelTimer.Start();
         }
 
         private void StatusPanelTimer_Tick(object sender, EventArgs e)
@@ -1831,7 +1840,14 @@ namespace Crypto_Notepad
         private void RichTextBox_SelectionChanged(object sender, EventArgs e)
         {
             UpdateToolbarButtons();
-            StatusPanelCaretInfo();
+            if (richTextBox.TextLength > bigTextLength)
+            {
+                StartStatusPanelTimer();
+            }
+            else
+            {
+                StatusPanelCaretInfo();
+            }
         }
 
         private void RichTextBox_KeyDown(object sender, KeyEventArgs e)
@@ -1902,11 +1918,7 @@ namespace Crypto_Notepad
 
         private void RichTextBox_TextChanged(object sender, EventArgs e)
         {
-            // The lines of a big text are counted when the typing stops
-            const int bigTextLength = 200000;
-            statusPanelTimer.Stop();
-            statusPanelTimer.Interval = richTextBox.TextLength > bigTextLength ? 300 : 1;
-            statusPanelTimer.Start();
+            StartStatusPanelTimer();
             if (richTextBox.Modified)
             {
                 if (!Text.Contains("*"))
