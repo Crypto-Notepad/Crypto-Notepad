@@ -2,7 +2,9 @@
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+#if !AVALONIA
 using System.Windows.Forms;
+#endif
 
 namespace Crypto_Notepad
 {
@@ -67,6 +69,7 @@ namespace Crypto_Notepad
             }
         }
 
+#if !AVALONIA
         /// <summary>
         /// Asks for a key file. Returns null if nothing is selected
         /// </summary>
@@ -96,5 +99,6 @@ namespace Crypto_Notepad
                 }
             }
         }
+#endif
     }
 }

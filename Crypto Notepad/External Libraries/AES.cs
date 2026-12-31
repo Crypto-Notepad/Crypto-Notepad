@@ -5,7 +5,9 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+#if !AVALONIA
 using System.Windows.Forms;
+#endif
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -180,9 +182,13 @@ namespace Crypto_Notepad
         /// <summary>
         /// Files saved by v1.1.2 and older have no metadata. The tests answer the question without a window
         /// </summary>
+#if AVALONIA
+        internal static Func<bool> ConfirmMissingMetadata = () => false;
+#else
         internal static Func<bool> ConfirmMissingMetadata = () =>
             MsgBox.Show("Unable to parse file metadata.\nAttempt to open anyway?\n(May result in a \'Incorrect Key\' error if the salt is wrong.)",
                 "Missing or Corrupted Metadata", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Asterisk) == DialogResult.Yes;
+#endif
 
         /// <summary>
         /// Files saved by v1.8.0 and older don't store the encryption parameters
@@ -445,7 +451,12 @@ namespace Crypto_Notepad
                 using (ICryptoTransform decryptor = symmetricKey.CreateDecryptor(keyBytes, initialVectorBytes))
                 using (CryptoStream cryptoStream = new CryptoStream(memStream, decryptor, CryptoStreamMode.Read))
                 {
-                    byteCount = cryptoStream.Read(plainTextBytes, 0, plainTextBytes.Length);
+                    // Newer versions of .NET return the text in parts
+                    int count;
+                    while ((count = cryptoStream.Read(plainTextBytes, byteCount, plainTextBytes.Length - byteCount)) > 0)
+                    {
+                        byteCount += count;
+                    }
                 }
 
                 return Encoding.UTF8.GetString(plainTextBytes, 0, byteCount);

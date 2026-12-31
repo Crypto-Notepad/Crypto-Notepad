@@ -12,6 +12,7 @@ namespace Crypto_Notepad
     static class SafeFile
     {
         const int maxPathLength = 259;
+        // In characters in Windows, in bytes in the other systems
         const int maxNameLength = 255;
 
         /// <summary>
@@ -39,6 +40,13 @@ namespace Crypto_Notepad
             try
             {
                 WriteNew(tempPath, bytes);
+#if AVALONIA
+                // Only Windows keeps the permissions of the replaced file by itself
+                if (!OperatingSystem.IsWindows())
+                {
+                    File.SetUnixFileMode(tempPath, File.GetUnixFileMode(path));
+                }
+#endif
             }
             catch (UnauthorizedAccessException)
             {
@@ -137,7 +145,7 @@ namespace Crypto_Notepad
             string directory = Path.GetDirectoryName(path);
             string suffix = "~" + Path.GetRandomFileName().Substring(0, 8) + ".tmp";
             string name = Path.GetFileName(path) + suffix;
-            bool tooLong = name.Length > maxNameLength || Path.Combine(directory, name).Length > maxPathLength;
+            bool tooLong = Encoding.UTF8.GetByteCount(name) > maxNameLength || Path.Combine(directory, name).Length > maxPathLength;
             return Path.Combine(directory, tooLong ? suffix : name);
         }
 

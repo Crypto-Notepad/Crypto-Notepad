@@ -1,0 +1,44 @@
+name: Build v3
+
+on:
+  push:
+    branches: [v3-avalonia-ui]
+
+permissions:
+  contents: read
+
+env:
+  AVALONIA_TELEMETRY_OPTOUT: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, runtime: win-x64 }
+          - { os: macos-latest, runtime: osx-arm64 }
+          - { os: ubuntu-latest, runtime: linux-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: dotnet test "Crypto Notepad Avalonia Tests" -c Release
+
+      - name: Publish
+        run: dotnet publish "Crypto Notepad Avalonia" -c Release -r ${{ matrix.runtime }} --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Crypto Notepad v3 ${{ matrix.runtime }}
+          path: |
+            publish
+            !publish/*.pdb
+          if-no-files-found: error

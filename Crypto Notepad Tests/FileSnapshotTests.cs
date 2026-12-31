@@ -49,6 +49,12 @@ namespace Crypto_Notepad.Tests
         [TestMethod]
         public void IsSameFile()
         {
+#if AVALONIA
+            if (!OperatingSystem.IsWindows())
+            {
+                Assert.Inconclusive("The paths are of Windows.");
+            }
+#endif
             FileSnapshot snapshot = new FileSnapshot(@"C:\Folder\a.cnp", new byte[0]);
             Assert.IsTrue(snapshot.IsSameFile(@"c:\folder\x\..\A.CNP"));
             Assert.IsFalse(snapshot.IsSameFile(@"C:\Folder\b.cnp"));

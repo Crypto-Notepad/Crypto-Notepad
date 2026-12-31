@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Crypto_Notepad.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <DefineConstants>$(DefineConstants);AVALONIA</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.2" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="MSTest.TestAdapter" Version="3.11.1" />
+    <PackageReference Include="MSTest.TestFramework" Version="3.11.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Crypto Notepad Avalonia\Crypto Notepad Avalonia.csproj" />
+    <!-- The same tests as for the version for .NET Framework -->
+    <Compile Include="..\Crypto Notepad Tests\EncryptionTests.cs" Link="Shared\EncryptionTests.cs" />
+    <Compile Include="..\Crypto Notepad Tests\FileSnapshotTests.cs" Link="Shared\FileSnapshotTests.cs" />
+    <Compile Include="..\Crypto Notepad Tests\OldVersionsTests.cs" Link="Shared\OldVersionsTests.cs" />
+    <Compile Include="..\Crypto Notepad Tests\SafeFileTests.cs" Link="Shared\SafeFileTests.cs" />
+    <Compile Include="..\Crypto Notepad Tests\TempFolder.cs" Link="Shared\TempFolder.cs" />
+    <None Include="..\Crypto Notepad Tests\Samples\*" Link="Samples\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

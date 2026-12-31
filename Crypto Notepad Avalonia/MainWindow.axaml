@@ -1,0 +1,16 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:edit="https://github.com/avaloniaui/avaloniaedit"
+        x:Class="Crypto_Notepad.MainWindow"
+        Title="Crypto Notepad" Width="800" Height="520" MinWidth="360" MinHeight="240"
+        Icon="avares://Crypto Notepad/Assets/icon.ico">
+  <DockPanel>
+    <!-- In macOS the menu is at the top of the screen, in the other systems it is in the window -->
+    <NativeMenuBar DockPanel.Dock="Top" />
+    <Border DockPanel.Dock="Bottom" Padding="10,4" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <TextBlock x:Name="StatusText" FontSize="12" TextTrimming="CharacterEllipsis" />
+    </Border>
+    <edit:TextEditor x:Name="Editor" FontFamily="Menlo,Consolas,DejaVu Sans Mono,monospace" FontSize="14" Padding="6"
+                     WordWrap="True" HorizontalScrollBarVisibility="Disabled" />
+  </DockPanel>
+</Window>

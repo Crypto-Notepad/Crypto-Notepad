@@ -48,6 +48,12 @@ namespace Crypto_Notepad.Tests
         [TestMethod]
         public void LockedFileIsNotChanged()
         {
+#if AVALONIA
+            if (!OperatingSystem.IsWindows())
+            {
+                Assert.Inconclusive("Only Windows locks files.");
+            }
+#endif
             using (TempFolder folder = new TempFolder())
             {
                 string path = folder.GetPath("a.cnp");
