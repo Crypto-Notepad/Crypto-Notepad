@@ -690,6 +690,19 @@ namespace Crypto_Notepad.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Configuration.SettingsProviderAttribute(typeof(PortableSettingsProvider))]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool statusPanelPosition {
+            get {
+                return ((bool)(this["statusPanelPosition"]));
+            }
+            set {
+                this["statusPanelPosition"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Configuration.SettingsProviderAttribute(typeof(PortableSettingsProvider))]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("True")]
         public bool statusPanelLength {
             get {
@@ -1197,7 +1210,7 @@ namespace Crypto_Notepad.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Configuration.SettingsProviderAttribute(typeof(PortableSettingsProvider))]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("Length,Lines,Modified,Size,ReadOnly,WordWrap,PasteBoard,Clipboard")]
+        [global::System.Configuration.DefaultSettingValueAttribute("Position,Length,Lines,Modified,Size,ReadOnly,WordWrap,PasteBoard,Clipboard")]
         public string statusPanelItems {
             get {
                 return ((string)(this["statusPanelItems"]));

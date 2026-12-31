@@ -211,19 +211,38 @@ namespace Crypto_Notepad
             }
         }
 
+        private static void ClearBytes(params byte[][] buffers)
+        {
+            foreach (byte[] buffer in buffers)
+            {
+                if (buffer != null)
+                {
+                    Array.Clear(buffer, 0, buffer.Length);
+                }
+            }
+        }
+
         private static byte[] DeriveKey(string password, KeyFile keyFile, FileHeader header)
         {
-            using (Argon2id argon2 = new Argon2id(Encoding.UTF8.GetBytes(password)))
+            byte[] passwordBytes = Encoding.UTF8.GetBytes(password);
+            try
             {
-                if (header.UsesKeyFile)
+                using (Argon2id argon2 = new Argon2id(passwordBytes))
                 {
-                    argon2.KnownSecret = keyFile.Hash;
+                    if (header.UsesKeyFile)
+                    {
+                        argon2.KnownSecret = keyFile.Hash;
+                    }
+                    argon2.Salt = header.Salt;
+                    argon2.MemorySize = header.MemorySize;
+                    argon2.Iterations = header.Iterations;
+                    argon2.DegreeOfParallelism = header.Parallelism;
+                    return argon2.GetBytes(keySize);
                 }
-                argon2.Salt = header.Salt;
-                argon2.MemorySize = header.MemorySize;
-                argon2.Iterations = header.Iterations;
-                argon2.DegreeOfParallelism = header.Parallelism;
-                return argon2.GetBytes(keySize);
+            }
+            finally
+            {
+                ClearBytes(passwordBytes);
             }
         }
 
@@ -267,20 +286,33 @@ namespace Crypto_Notepad
                     throw new ArgumentException("The password is empty.");
                 }
                 FileHeader header = FileHeader.Create(keyFile != null);
-                byte[] keyBytes = DeriveKey(password, keyFile, header);
-                byte[] plainTextBytes = Encoding.UTF8.GetBytes(plainText ?? "");
-                using (MemoryStream memStream = new MemoryStream())
-                using (RijndaelManaged symmetricKey = new RijndaelManaged { Mode = CipherMode.CBC })
-                using (ICryptoTransform encryptor = symmetricKey.CreateEncryptor(DeriveSubkey(keyBytes, "encryption", keySize), header.InitialVector))
-                using (HMACSHA256 hmac = new HMACSHA256(DeriveSubkey(keyBytes, "authentication", hashSize)))
-                using (SHA256 sha = SHA256.Create())
+                byte[] keyBytes = null;
+                byte[] encryptionKey = null;
+                byte[] authenticationKey = null;
+                byte[] plainTextBytes = null;
+                try
                 {
-                    header.Write(memStream);
-                    byte[] cipherTextBytes = encryptor.TransformFinalBlock(plainTextBytes, 0, plainTextBytes.Length);
-                    memStream.Write(cipherTextBytes, 0, cipherTextBytes.Length);
-                    memStream.Write(ComputeHash(hmac, memStream.GetBuffer(), (int)memStream.Length), 0, hashSize);
-                    memStream.Write(ComputeHash(sha, memStream.GetBuffer(), (int)memStream.Length), 0, hashSize);
-                    return FileHeader.Signature + Convert.ToBase64String(memStream.GetBuffer(), 0, (int)memStream.Length);
+                    keyBytes = DeriveKey(password, keyFile, header);
+                    encryptionKey = DeriveSubkey(keyBytes, "encryption", keySize);
+                    authenticationKey = DeriveSubkey(keyBytes, "authentication", hashSize);
+                    plainTextBytes = Encoding.UTF8.GetBytes(plainText ?? "");
+                    using (MemoryStream memStream = new MemoryStream())
+                    using (RijndaelManaged symmetricKey = new RijndaelManaged { Mode = CipherMode.CBC })
+                    using (ICryptoTransform encryptor = symmetricKey.CreateEncryptor(encryptionKey, header.InitialVector))
+                    using (HMACSHA256 hmac = new HMACSHA256(authenticationKey))
+                    using (SHA256 sha = SHA256.Create())
+                    {
+                        header.Write(memStream);
+                        byte[] cipherTextBytes = encryptor.TransformFinalBlock(plainTextBytes, 0, plainTextBytes.Length);
+                        memStream.Write(cipherTextBytes, 0, cipherTextBytes.Length);
+                        memStream.Write(ComputeHash(hmac, memStream.GetBuffer(), (int)memStream.Length), 0, hashSize);
+                        memStream.Write(ComputeHash(sha, memStream.GetBuffer(), (int)memStream.Length), 0, hashSize);
+                        return FileHeader.Signature + Convert.ToBase64String(memStream.GetBuffer(), 0, (int)memStream.Length);
+                    }
+                }
+                finally
+                {
+                    ClearBytes(keyBytes, encryptionKey, authenticationKey, plainTextBytes);
                 }
             });
         }
@@ -338,18 +370,32 @@ namespace Crypto_Notepad
             {
                 throw new InvalidDataException("The file can be opened only with its key file.");
             }
-            byte[] keyBytes = DeriveKey(password, keyFile, header);
-            using (HMACSHA256 hmac = new HMACSHA256(DeriveSubkey(keyBytes, "authentication", hashSize)))
+            byte[] keyBytes = null;
+            byte[] authenticationKey = null;
+            byte[] encryptionKey = null;
+            byte[] plainTextBytes = null;
+            try
             {
-                if (!HashEquals(ComputeHash(hmac, data, authenticationCodeOffset), data, authenticationCodeOffset))
+                keyBytes = DeriveKey(password, keyFile, header);
+                authenticationKey = DeriveSubkey(keyBytes, "authentication", hashSize);
+                using (HMACSHA256 hmac = new HMACSHA256(authenticationKey))
                 {
-                    throw new CryptographicException("Wrong password.");
+                    if (!HashEquals(ComputeHash(hmac, data, authenticationCodeOffset), data, authenticationCodeOffset))
+                    {
+                        throw new CryptographicException("Wrong password.");
+                    }
+                }
+                encryptionKey = DeriveSubkey(keyBytes, "encryption", keySize);
+                using (RijndaelManaged symmetricKey = new RijndaelManaged { Mode = CipherMode.CBC })
+                using (ICryptoTransform decryptor = symmetricKey.CreateDecryptor(encryptionKey, header.InitialVector))
+                {
+                    plainTextBytes = decryptor.TransformFinalBlock(data, cipherTextOffset, authenticationCodeOffset - cipherTextOffset);
+                    return Encoding.UTF8.GetString(plainTextBytes);
                 }
             }
-            using (RijndaelManaged symmetricKey = new RijndaelManaged { Mode = CipherMode.CBC })
-            using (ICryptoTransform decryptor = symmetricKey.CreateDecryptor(DeriveSubkey(keyBytes, "encryption", keySize), header.InitialVector))
+            finally
             {
-                return Encoding.UTF8.GetString(decryptor.TransformFinalBlock(data, cipherTextOffset, authenticationCodeOffset - cipherTextOffset));
+                ClearBytes(keyBytes, authenticationKey, encryptionKey, plainTextBytes);
             }
         }
 
@@ -384,36 +430,30 @@ namespace Crypto_Notepad
                 metadata.DeleteMetadataFromBuffer(ref cipherTextBytes);
             }
 
-            byte[] keyBytes;
-            using (PasswordDeriveBytes derivedPassword = new PasswordDeriveBytes(password, saltValueBytes, hashAlgorithm, passwordIterations))
-            {
-                keyBytes = derivedPassword.GetBytes(keySize / 8);
-            }
-
-            RijndaelManaged symmetricKey = new RijndaelManaged();
-            symmetricKey.Mode = CipherMode.CBC;
-
+            byte[] keyBytes = null;
             byte[] plainTextBytes = new byte[cipherTextBytes.Length];
             int byteCount = 0;
-
-            using (MemoryStream memStream = new MemoryStream(cipherTextBytes))
+            try
             {
-                using (ICryptoTransform decryptor = symmetricKey.CreateDecryptor
-                         (keyBytes, initialVectorBytes))
+                using (PasswordDeriveBytes derivedPassword = new PasswordDeriveBytes(password, saltValueBytes, hashAlgorithm, passwordIterations))
                 {
-                    using (CryptoStream cryptoStream
-                    = new CryptoStream(memStream, decryptor, CryptoStreamMode.Read))
-                    {
-                        byteCount = cryptoStream.Read(plainTextBytes, 0, plainTextBytes.Length);
-                        memStream.Close();
-                        cryptoStream.Close();
-                    }
+                    keyBytes = derivedPassword.GetBytes(keySize / 8);
                 }
 
-                symmetricKey.Dispose();
-            }
+                using (RijndaelManaged symmetricKey = new RijndaelManaged { Mode = CipherMode.CBC })
+                using (MemoryStream memStream = new MemoryStream(cipherTextBytes))
+                using (ICryptoTransform decryptor = symmetricKey.CreateDecryptor(keyBytes, initialVectorBytes))
+                using (CryptoStream cryptoStream = new CryptoStream(memStream, decryptor, CryptoStreamMode.Read))
+                {
+                    byteCount = cryptoStream.Read(plainTextBytes, 0, plainTextBytes.Length);
+                }
 
-            return Encoding.UTF8.GetString(plainTextBytes, 0, byteCount);
+                return Encoding.UTF8.GetString(plainTextBytes, 0, byteCount);
+            }
+            finally
+            {
+                ClearBytes(keyBytes, plainTextBytes);
+            }
         }
     }
 }

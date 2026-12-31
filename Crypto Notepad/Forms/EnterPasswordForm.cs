@@ -81,10 +81,9 @@ namespace Crypto_Notepad
         private void EnterPasswordForm_FormClosed(object sender, FormClosedEventArgs e)
         {
             MainForm main = Owner as MainForm;
-            if (!main.Visible && !main.OpeningLastFile)
+            if (main != null && !main.Visible && !main.OpeningLastFile)
             {
-                main.trayIcon.Visible = false;
-                Environment.Exit(0);
+                main.ExitWithoutSaving();
             }
             keyTextBox.Focus();
         }
@@ -109,6 +108,21 @@ namespace Crypto_Notepad
         private void EnterPasswordForm_Shown(object sender, EventArgs e)
         {
             fileNameLabel.Text = PublicVar.openFileName;
+            UpdatePasswordHint();
+        }
+
+        private void UpdatePasswordHint()
+        {
+            if (confirmPassword && keyTextBox.Text.Length > 0)
+            {
+                string strength = PasswordStrength.Describe(keyTextBox.Text, out Color color);
+                statusLabel.ForeColor = WindowTheme.GetReadable(color);
+                statusLabel.Text = "Strength: " + strength;
+            }
+            else
+            {
+                statusLabel.Text = "";
+            }
         }
 
         protected override bool ProcessDialogKey(Keys keyData)
@@ -126,7 +140,7 @@ namespace Crypto_Notepad
         /*Enter key area*/
         private void KeyTextBox_TextChanged(object sender, EventArgs e)
         {
-            statusLabel.Text = "";
+            UpdatePasswordHint();
             UpdateOkButton();
             if (keyTextBox.Text.Length == 0)
             {
@@ -198,6 +212,7 @@ namespace Crypto_Notepad
                 SystemSounds.Hand.Play();
                 confirmKeyTextBox.Text = "";
                 confirmKeyTextBox.Focus();
+                statusLabel.ForeColor = WindowTheme.GetReadable(Color.Red);
                 statusLabel.Text = "Passwords do not match";
                 return;
             }

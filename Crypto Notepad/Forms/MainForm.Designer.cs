@@ -58,6 +58,7 @@
             this.findNextMainMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.findPreviousMainMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.replaceMainMenu = new System.Windows.Forms.ToolStripMenuItem();
+            this.goToLineMainMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.mainMenuSeparator6 = new System.Windows.Forms.ToolStripSeparator();
             this.selectAllMainMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.clearClipboardMainMenu = new System.Windows.Forms.ToolStripMenuItem();
@@ -110,6 +111,7 @@
             this.replaceButton = new System.Windows.Forms.Button();
             this.replaceAllButton = new System.Windows.Forms.Button();
             this.searchWholeWordCheckBox = new System.Windows.Forms.CheckBox();
+            this.searchRegexCheckBox = new System.Windows.Forms.CheckBox();
             this.searchCaseSensitiveCheckBox = new System.Windows.Forms.CheckBox();
             this.searchCloseButton = new System.Windows.Forms.Label();
             this.searchFindNextButton = new System.Windows.Forms.Button();
@@ -117,6 +119,7 @@
             this.closeToolbarButton = new System.Windows.Forms.Label();
             this.statusPanel = new System.Windows.Forms.StatusStrip();
             this.statusPanelLabel = new System.Windows.Forms.ToolStripStatusLabel();
+            this.statusPanelPositionLabel = new System.Windows.Forms.ToolStripStatusLabel();
             this.statusPanelLengthLabel = new System.Windows.Forms.ToolStripStatusLabel();
             this.statusPanelLinesLabel = new System.Windows.Forms.ToolStripStatusLabel();
             this.statusPanelModifiedLabel = new System.Windows.Forms.ToolStripStatusLabel();
@@ -315,6 +318,7 @@
             this.findNextMainMenu,
             this.findPreviousMainMenu,
             this.replaceMainMenu,
+            this.goToLineMainMenu,
             this.mainMenuSeparator6,
             this.selectAllMainMenu,
             this.insertDateTimeMainMenu,
@@ -420,6 +424,14 @@
             this.replaceMainMenu.Size = new System.Drawing.Size(198, 22);
             this.replaceMainMenu.Text = "R&eplace...";
             this.replaceMainMenu.Click += new System.EventHandler(this.ReplaceMainMenu_Click);
+            // 
+            // goToLineMainMenu
+            // 
+            this.goToLineMainMenu.Name = "goToLineMainMenu";
+            this.goToLineMainMenu.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.G)));
+            this.goToLineMainMenu.Size = new System.Drawing.Size(198, 22);
+            this.goToLineMainMenu.Text = "&Go To...";
+            this.goToLineMainMenu.Click += new System.EventHandler(this.GoToLineMainMenu_Click);
             // 
             // mainMenuSeparator6
             // 
@@ -777,22 +789,24 @@
             // searchPanel
             // 
             this.searchPanel.BackColor = System.Drawing.Color.White;
-            this.searchPanel.ColumnCount = 6;
+            this.searchPanel.ColumnCount = 7;
             this.searchPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.searchPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 104F));
             this.searchPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 100F));
+            this.searchPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 66F));
             this.searchPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 82F));
             this.searchPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 82F));
             this.searchPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 24F));
             this.searchPanel.Controls.Add(this.searchTextPanel, 0, 0);
             this.searchPanel.Controls.Add(this.searchCaseSensitiveCheckBox, 1, 0);
             this.searchPanel.Controls.Add(this.searchWholeWordCheckBox, 2, 0);
-            this.searchPanel.Controls.Add(this.searchFindPreviousButton, 3, 0);
-            this.searchPanel.Controls.Add(this.searchFindNextButton, 4, 0);
-            this.searchPanel.Controls.Add(this.searchCloseButton, 5, 0);
+            this.searchPanel.Controls.Add(this.searchRegexCheckBox, 3, 0);
+            this.searchPanel.Controls.Add(this.searchFindPreviousButton, 4, 0);
+            this.searchPanel.Controls.Add(this.searchFindNextButton, 5, 0);
+            this.searchPanel.Controls.Add(this.searchCloseButton, 6, 0);
             this.searchPanel.Controls.Add(this.replaceTextBox, 0, 1);
-            this.searchPanel.Controls.Add(this.replaceButton, 3, 1);
-            this.searchPanel.Controls.Add(this.replaceAllButton, 4, 1);
+            this.searchPanel.Controls.Add(this.replaceButton, 4, 1);
+            this.searchPanel.Controls.Add(this.replaceAllButton, 5, 1);
             this.searchPanel.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.searchPanel.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.searchPanel.ForeColor = System.Drawing.Color.Black;
@@ -872,6 +886,22 @@
             this.searchWholeWordCheckBox.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.searchWholeWordCheckBox.UseVisualStyleBackColor = false;
             this.searchWholeWordCheckBox.CheckedChanged += new System.EventHandler(this.SearchWholeWordCheckBox_CheckedChanged);
+            // 
+            // searchRegexCheckBox
+            // 
+            this.searchRegexCheckBox.AutoSize = true;
+            this.searchRegexCheckBox.BackColor = System.Drawing.Color.Transparent;
+            this.searchRegexCheckBox.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.searchRegexCheckBox.ForeColor = System.Drawing.Color.Black;
+            this.searchRegexCheckBox.ImeMode = System.Windows.Forms.ImeMode.NoControl;
+            this.searchRegexCheckBox.Name = "searchRegexCheckBox";
+            this.searchRegexCheckBox.Size = new System.Drawing.Size(60, 19);
+            this.searchRegexCheckBox.TabIndex = 13;
+            this.searchRegexCheckBox.TabStop = false;
+            this.searchRegexCheckBox.Text = "Regex";
+            this.searchRegexCheckBox.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.searchRegexCheckBox.UseVisualStyleBackColor = false;
+            this.searchRegexCheckBox.CheckedChanged += new System.EventHandler(this.SearchRegexCheckBox_CheckedChanged);
             // 
             // searchCaseSensitiveCheckBox
             // 
@@ -997,6 +1027,7 @@
             this.statusPanel.ForeColor = System.Drawing.Color.Black;
             this.statusPanel.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.statusPanelLabel,
+            this.statusPanelPositionLabel,
             this.statusPanelLengthLabel,
             this.statusPanelLinesLabel,
             this.statusPanelModifiedLabel,
@@ -1031,6 +1062,18 @@
             this.statusPanelLabel.VisitedLinkColor = System.Drawing.Color.SteelBlue;
             this.statusPanelLabel.Click += new System.EventHandler(this.StatusPanelLabel_Click);
             this.statusPanelLabel.TextChanged += new System.EventHandler(this.StatusPanelLabel_TextChanged);
+            // 
+            // statusPanelPositionLabel
+            // 
+            this.statusPanelPositionLabel.BorderSides = System.Windows.Forms.ToolStripStatusLabelBorderSides.Right;
+            this.statusPanelPositionLabel.BorderStyle = System.Windows.Forms.Border3DStyle.Etched;
+            this.statusPanelPositionLabel.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            this.statusPanelPositionLabel.Margin = new System.Windows.Forms.Padding(-2, 3, 0, 2);
+            this.statusPanelPositionLabel.Name = "statusPanelPositionLabel";
+            this.statusPanelPositionLabel.Padding = new System.Windows.Forms.Padding(5, 0, 0, 0);
+            this.statusPanelPositionLabel.Size = new System.Drawing.Size(68, 17);
+            this.statusPanelPositionLabel.Text = "Ln 1, Col 1";
+            this.statusPanelPositionLabel.Click += new System.EventHandler(this.GoToLineMainMenu_Click);
             // 
             // statusPanelLengthLabel
             // 
@@ -1434,6 +1477,7 @@
         protected internal System.Windows.Forms.ToolStripMenuItem findNextMainMenu;
         protected internal System.Windows.Forms.ToolStripMenuItem findPreviousMainMenu;
         protected internal System.Windows.Forms.ToolStripMenuItem replaceMainMenu;
+        protected internal System.Windows.Forms.ToolStripMenuItem goToLineMainMenu;
         protected internal System.Windows.Forms.ToolStripMenuItem lockMainMenu;
         protected internal System.Windows.Forms.ToolStripSeparator mainMenuSeparator8;
         protected internal System.Windows.Forms.ToolStripMenuItem redoMainMenu;
@@ -1445,6 +1489,7 @@
         protected internal System.Windows.Forms.ToolStripMenuItem insertMainMenu;
         protected internal System.Windows.Forms.StatusStrip statusPanel;
         protected internal System.Windows.Forms.ToolStripStatusLabel statusPanelLabel;
+        protected internal System.Windows.Forms.ToolStripStatusLabel statusPanelPositionLabel;
         protected internal Crypto_Notepad.PrivateTextBox searchTextBox;
         private System.Windows.Forms.TableLayoutPanel searchTextPanel;
         private Crypto_Notepad.PrivateTextBox replaceTextBox;
@@ -1454,6 +1499,7 @@
         private System.Windows.Forms.Button replaceAllButton;
         protected internal System.Windows.Forms.CheckBox searchCaseSensitiveCheckBox;
         protected internal System.Windows.Forms.CheckBox searchWholeWordCheckBox;
+        protected internal System.Windows.Forms.CheckBox searchRegexCheckBox;
         protected internal System.Windows.Forms.TableLayoutPanel searchPanel;
         protected internal System.Windows.Forms.MenuStrip mainMenu;
         protected internal System.Windows.Forms.NotifyIcon trayIcon;

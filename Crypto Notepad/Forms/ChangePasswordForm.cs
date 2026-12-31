@@ -12,6 +12,8 @@ namespace Crypto_Notepad
         internal override AppIcon? TitleIcon => AppIcon.Key;
 
         private KeyFile keyFile;
+        private bool transientStatusActive;
+        private int transientStatusVersion;
 
         public ChangePasswordForm()
         {
@@ -21,6 +23,7 @@ namespace Crypto_Notepad
             keyFileTextBox.AddButtons(selectKeyFileButton, clearKeyFileButton);
             statusLabel.Text = "";
             SetKeyFile(PublicVar.keyFile);
+            UpdatePasswordHint();
         }
 
         #region Methods
@@ -40,8 +43,28 @@ namespace Crypto_Notepad
             acceptButton.Enabled = oldKeyTextBox.Text.Length > 0 && (newPassword || onlyKeyFile);
         }
 
+        private void UpdatePasswordHint()
+        {
+            if (transientStatusActive)
+            {
+                return;
+            }
+            if (newKeyTextBox.Text.Length > 0)
+            {
+                string strength = PasswordStrength.Describe(newKeyTextBox.Text, out Color color);
+                statusLabel.ForeColor = WindowTheme.GetReadable(color);
+                statusLabel.Text = "Strength: " + strength;
+            }
+            else
+            {
+                statusLabel.Text = "";
+            }
+        }
+
         private async void ChangePasswordStatus(string message, Color color, bool clearPasswords = true, bool keepNewPassword = false)
         {
+            int version = ++transientStatusVersion;
+            transientStatusActive = true;
             statusLabel.ForeColor = WindowTheme.GetReadable(color);
             statusLabel.Text = message;
             if (clearPasswords)
@@ -57,7 +80,15 @@ namespace Crypto_Notepad
                 confirmKeyTextBox.Text = "";
             }
             await Task.Delay(2500);
-            statusLabel.Text = "";
+            if (version != transientStatusVersion)
+            {
+                return;
+            }
+            transientStatusActive = false;
+            if (!IsDisposed)
+            {
+                UpdatePasswordHint();
+            }
         }
         #endregion
 
@@ -88,7 +119,7 @@ namespace Crypto_Notepad
                 bool newPassword = newKeyTextBox.Text.Length > 0 && newKeyTextBox.Text != oldKeyTextBox.Text;
                 PublicVar.SetPassword(newPassword ? newKeyTextBox.Text : oldKeyTextBox.Text, keyFile);
                 PublicVar.passwordChanged = true;
-                ChangePasswordStatus(newPassword ? "Password was successfully changed" : "Key file was successfully changed", Color.Green);
+                ChangePasswordStatus(newPassword ? "Password changed. Save the file to apply." : "Key file changed. Save the file to apply.", Color.Green);
             }
         }
 
@@ -163,6 +194,7 @@ namespace Crypto_Notepad
         {
             base.OnLoad(e);
             AlignButtons();
+            UpdatePasswordHint();
         }
 
         protected override void OnScaled()
@@ -208,6 +240,7 @@ namespace Crypto_Notepad
         private void NewKeyTextBox_TextChanged(object sender, EventArgs e)
         {
             UpdateAcceptButton();
+            UpdatePasswordHint();
             if (newKeyTextBox.Text.Length == 0)
             {
                 ShowSavePasswordPanel(false);

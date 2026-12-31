@@ -1,46 +1,78 @@
-﻿using System.Text;
+﻿using System;
 using System.Security.Cryptography;
-using System;
+using System.Text;
 
 namespace Crypto_Notepad
 {
     /// <summary>
-    /// Stores a string encrypted in memory to defend against memory dumps
+    /// Stores a string encrypted in memory with Windows DPAPI to defend against memory dumps
     /// </summary>
-    class EncryptedString: IDisposable
+    class EncryptedString : IDisposable
     {
-        private readonly TripleDES des = TripleDES.Create();
+        private readonly byte[] entropy = new byte[16];
         private byte[] encryptedString = null;
-
-        public void Dispose() => des.Dispose();
-
-        public EncryptedString(string String)
-        {
-            des.GenerateIV();
-            des.GenerateKey();
-            Set(String);
-        }
 
         public EncryptedString()
         {
-            des.GenerateIV();
-            des.GenerateKey();
+            using (RNGCryptoServiceProvider rng = new RNGCryptoServiceProvider())
+            {
+                rng.GetBytes(entropy);
+            }
+        }
+
+        public EncryptedString(string value) : this()
+        {
+            Set(value);
+        }
+
+        public void Dispose()
+        {
+            ClearEncrypted();
+            Array.Clear(entropy, 0, entropy.Length);
         }
 
         public string Get()
         {
-            if (encryptedString == null) return null;
-            var decryptor = des.CreateDecryptor();
-            byte[] output = decryptor.TransformFinalBlock(encryptedString, 0, encryptedString.Length);
-            return Encoding.UTF8.GetString(output);
+            if (encryptedString == null)
+            {
+                return null;
+            }
+            byte[] plainBytes = ProtectedData.Unprotect(encryptedString, entropy, DataProtectionScope.CurrentUser);
+            try
+            {
+                return Encoding.UTF8.GetString(plainBytes);
+            }
+            finally
+            {
+                Array.Clear(plainBytes, 0, plainBytes.Length);
+            }
         }
 
-        public void Set(string String)
+        public void Set(string value)
         {
-            if (String == null) { encryptedString = null; return; }
-            var encryptor = des.CreateEncryptor();
-            byte[] str = Encoding.UTF8.GetBytes(String);
-            encryptedString = encryptor.TransformFinalBlock(str, 0, str.Length);
+            ClearEncrypted();
+            if (value == null)
+            {
+                return;
+            }
+            byte[] plainBytes = Encoding.UTF8.GetBytes(value);
+            try
+            {
+                encryptedString = ProtectedData.Protect(plainBytes, entropy, DataProtectionScope.CurrentUser);
+            }
+            finally
+            {
+                Array.Clear(plainBytes, 0, plainBytes.Length);
+            }
+        }
+
+        private void ClearEncrypted()
+        {
+            if (encryptedString != null)
+            {
+                Array.Clear(encryptedString, 0, encryptedString.Length);
+                encryptedString = null;
+            }
         }
     }
 }
