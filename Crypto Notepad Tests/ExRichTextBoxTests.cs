@@ -1,6 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace Crypto_Notepad.Tests
@@ -193,6 +194,133 @@ namespace Crypto_Notepad.Tests
             {
                 Assert.AreEqual(50000, textBox.ReplaceAll("ab", "c", none));
                 Assert.AreEqual(string.Concat(Enumerable.Repeat("some text c\n", 50000)), textBox.Text);
+            }
+        }
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        [STATestMethod]
+        public void CtrlMouseWheelZoomsAndPlainWheelScrolls()
+        {
+            const int WM_VSCROLL = 0x0115;
+            const int WM_MOUSEWHEEL = 0x020A;
+            const int EM_GETFIRSTVISIBLELINE = 0x00CE;
+            const int MK_CONTROL = 0x0008;
+
+            string text = string.Join("\n", Enumerable.Range(1, 100).Select(i => "Line " + i));
+            using (Form form = new Form { Width = 300, Height = 200, ShowInTaskbar = false })
+            using (ExRichTextBox textBox = new ExRichTextBox { Dock = DockStyle.Fill, Text = text })
+            {
+                form.Controls.Add(textBox);
+                form.Show();
+
+                for (int i = 0; i < 3; i++)
+                {
+                    SendMessage(textBox.Handle, WM_VSCROLL, (IntPtr)3, IntPtr.Zero); // SB_PAGEDOWN
+                }
+                int lineBeforeCtrlWheel = (int)SendMessage(textBox.Handle, EM_GETFIRSTVISIBLELINE, IntPtr.Zero, IntPtr.Zero);
+                float zoomBefore = textBox.ZoomFactor;
+
+                // Ctrl + Wheel Up should zoom, not scroll
+                IntPtr ctrlWheelUp = (IntPtr)((120 << 16) | MK_CONTROL);
+                SendMessage(textBox.Handle, WM_MOUSEWHEEL, ctrlWheelUp, IntPtr.Zero);
+                SendMessage(textBox.Handle, WM_MOUSEWHEEL, ctrlWheelUp, IntPtr.Zero);
+
+                Assert.IsTrue(textBox.ZoomFactor > zoomBefore, "Ctrl+MouseWheel should zoom in.");
+
+                // Plain Wheel Up should scroll without changing zoom
+                float zoomed = textBox.ZoomFactor;
+                int lineBeforePlainWheel = (int)SendMessage(textBox.Handle, EM_GETFIRSTVISIBLELINE, IntPtr.Zero, IntPtr.Zero);
+                IntPtr plainWheelUp = (IntPtr)(120 << 16);
+                SendMessage(textBox.Handle, WM_MOUSEWHEEL, plainWheelUp, IntPtr.Zero);
+
+                int lineAfterPlainWheel = (int)SendMessage(textBox.Handle, EM_GETFIRSTVISIBLELINE, IntPtr.Zero, IntPtr.Zero);
+                Assert.AreEqual(zoomed, textBox.ZoomFactor, "Plain MouseWheel should not change zoom.");
+                Assert.IsTrue(lineAfterPlainWheel < lineBeforePlainWheel, "Plain MouseWheel should scroll up.");
+            }
+        }
+
+        [STATestMethod]
+        public void CaretPositionAndGoToLine()
+        {
+            using (ExRichTextBox textBox = CreateTextBox("first\nsecond\nthird"))
+            {
+                textBox.Select(0, 0);
+                Assert.AreEqual((1, 1), textBox.GetCaretPosition());
+                Assert.IsTrue(textBox.GoToLine(3));
+                Assert.AreEqual((3, 1), textBox.GetCaretPosition());
+                textBox.Select(textBox.SelectionStart + 2, 0);
+                Assert.AreEqual((3, 3), textBox.GetCaretPosition());
+                Assert.IsFalse(textBox.GoToLine(0));
+                Assert.IsFalse(textBox.GoToLine(4));
+            }
+        }
+
+        // The same lines as in the status bar, not the rows on the screen
+        [STATestMethod]
+        [DataRow(true)]
+        [DataRow(false)]
+        public void LinesDoNotDependOnWordWrap(bool wordWrap)
+        {
+            string longLine = string.Concat(Enumerable.Repeat("long line ", 500));
+            string text = longLine + "\n\n" + longLine + "\nlast\n";
+            using (Form form = new Form { Width = 300, Height = 200, ShowInTaskbar = false })
+            using (ExRichTextBox textBox = new ExRichTextBox { WordWrap = wordWrap, Dock = DockStyle.Fill })
+            {
+                form.Controls.Add(textBox);
+                form.Show();
+                textBox.Text = text;
+                Assert.AreEqual(5, textBox.GetLineCount());
+                int start = 0;
+                for (int line = 1; line <= 5; line++)
+                {
+                    Assert.IsTrue(textBox.GoToLine(line));
+                    Assert.AreEqual(start, textBox.SelectionStart, "Line " + line);
+                    Assert.AreEqual((line, 1), textBox.GetCaretPosition());
+                    start = text.IndexOf('\n', start) + 1;
+                }
+                Assert.IsFalse(textBox.GoToLine(6));
+                textBox.Select(4000, 0);
+                Assert.AreEqual((1, 4001), textBox.GetCaretPosition());
+            }
+        }
+
+        [STATestMethod]
+        public void SearchInBigTextIsNotDelayed()
+        {
+            using (ExRichTextBox textBox = CreateTextBox(new string('a', 2000000)))
+            {
+                foreach (bool useRegex in new[] { false, true })
+                {
+                    System.Diagnostics.Stopwatch stopwatch = System.Diagnostics.Stopwatch.StartNew();
+                    textBox.GetMatchStats("a", none, useRegex);
+                    Assert.IsTrue(stopwatch.ElapsedMilliseconds < 1500, "Regex: " + useRegex + ", ms: " + stopwatch.ElapsedMilliseconds);
+                }
+            }
+        }
+
+        [STATestMethod]
+        public void RegexFindReplaceAndMatchStats()
+        {
+            using (ExRichTextBox textBox = CreateTextBox("item-12 item-34 ITEM-56"))
+            {
+                Assert.IsTrue(textBox.FindRegex(@"item-(\d+)", false, false, out bool wrapped));
+                Assert.IsFalse(wrapped);
+                Assert.AreEqual("item-12", textBox.SelectedText);
+                Assert.AreEqual((1, 3), textBox.GetMatchStats(@"item-(\d+)", none, true));
+
+                Assert.IsTrue(textBox.FindRegex(@"item-(\d+)", false, false, out wrapped));
+                Assert.AreEqual("item-34", textBox.SelectedText);
+                Assert.AreEqual((2, 3), textBox.GetMatchStats(@"item-(\d+)", none, true));
+
+                Assert.IsTrue(textBox.ReplaceRegexMatch(@"item-(\d+)", "#$1", false));
+                Assert.AreEqual("item-12 #34 ITEM-56", textBox.Text);
+
+                Assert.AreEqual(2, textBox.ReplaceAllRegex(@"item-(\d+)", "[$1]", false));
+                Assert.AreEqual("[12] #34 [56]", textBox.Text);
+                textBox.Undo();
+                Assert.AreEqual("item-12 #34 ITEM-56", textBox.Text);
             }
         }
     }

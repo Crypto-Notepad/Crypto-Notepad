@@ -9,9 +9,23 @@ namespace Crypto_Notepad
 {
     static class Program
     {
+        private static readonly IntPtr HWND_BROADCAST = (IntPtr)0xFFFF;
+        internal static readonly int WM_SHOWME = RegisterWindowMessage("Crypto_Notepad_ShowMe");
+
         [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        static extern bool AllowSetForegroundWindow(int dwProcessId);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        static extern int RegisterWindowMessage(string message);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        static extern bool PostMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
         /// <summary>
         /// The main entry point for the application.
         /// </summary>
@@ -53,9 +67,17 @@ namespace Crypto_Notepad
                         {
                             if (process.Id != current.Id)
                             {
-                                SetForegroundWindow(process.MainWindowHandle);
+                                AllowSetForegroundWindow(process.Id);
+                                if (process.MainWindowHandle != IntPtr.Zero)
+                                {
+                                    SetForegroundWindow(process.MainWindowHandle);
+                                }
                                 break;
                             }
+                        }
+                        if (WM_SHOWME != 0)
+                        {
+                            PostMessage(HWND_BROADCAST, WM_SHOWME, IntPtr.Zero, IntPtr.Zero);
                         }
                     }
                 }

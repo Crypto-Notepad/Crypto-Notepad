@@ -16,7 +16,7 @@ namespace Crypto_Notepad
             nameof(Settings.explorerIntegrate), nameof(Settings.explorerAssociate), nameof(Settings.explorerSendTo),
             nameof(Settings.mainMenuVisible), nameof(Settings.menuIcons), nameof(Settings.shortcutKeys),
             nameof(Settings.toolbarVisible), nameof(Settings.toolbarBorder), nameof(Settings.toolbarCloseButton), nameof(Settings.searchPanelBorder),
-            nameof(Settings.statusPanelVisible), nameof(Settings.statusPanelLength), nameof(Settings.statusPanelLines), nameof(Settings.statusPanelModified),
+            nameof(Settings.statusPanelVisible), nameof(Settings.statusPanelPosition), nameof(Settings.statusPanelLength), nameof(Settings.statusPanelLines), nameof(Settings.statusPanelModified),
             nameof(Settings.statusPanelSize), nameof(Settings.statusPanelReadonly), nameof(Settings.statusPanelWordWrap),
             nameof(Settings.statusPanelPasteboard), nameof(Settings.statusPanelClipboard),
             nameof(Settings.toolbarItems), nameof(Settings.statusPanelItems),

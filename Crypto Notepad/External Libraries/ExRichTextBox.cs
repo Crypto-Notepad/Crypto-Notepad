@@ -1,8 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 namespace Crypto_Notepad
@@ -222,6 +225,224 @@ namespace Crypto_Notepad
             SendMessage(Handle, EM_REPLACESEL, new IntPtr(1), text);
         }
 
+        private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(500); // of one match
+        private static readonly TimeSpan RegexSearchTimeout = TimeSpan.FromSeconds(2); // of all matches
+        private static readonly TimeSpan MatchStatsTimeout = TimeSpan.FromMilliseconds(200);
+
+        /// <summary>
+        /// The line is the same as in GetLineCount, it doesn't depend on the word wrap
+        /// </summary>
+        public (int Line, int Column) GetCaretPosition()
+        {
+            int index = SelectionStart;
+            int line = 0;
+            int lineStart = 0;
+            bool success = TryUseTextDocument(document =>
+            {
+                const int tomParagraph = 4, tomMove = 0;
+                dynamic range = document.Range(index, index);
+                line = range.GetIndex(tomParagraph);
+                range.StartOf(tomParagraph, tomMove);
+                lineStart = range.Start;
+                Marshal.ReleaseComObject(range);
+            });
+            if (!success || line < 1)
+            {
+                string text = Text.Substring(0, Math.Min(index, TextLength));
+                line = text.Split('\n').Length;
+                lineStart = text.LastIndexOf('\n') + 1;
+            }
+            return (line, index - lineStart + 1);
+        }
+
+        public bool GoToLine(int lineNumber)
+        {
+            if (lineNumber < 1 || lineNumber > GetLineCount())
+            {
+                return false;
+            }
+            int start = -1;
+            TryUseTextDocument(document =>
+            {
+                const int tomParagraph = 4, tomMove = 0;
+                dynamic range = document.Range(0, 0);
+                range.SetIndex(tomParagraph, lineNumber, tomMove);
+                start = range.Start;
+                Marshal.ReleaseComObject(range);
+            });
+            if (start < 0)
+            {
+                return false;
+            }
+            Select(start, 0);
+            ScrollToCaret();
+            return true;
+        }
+
+        private static Regex CreateSearchRegex(string pattern, bool matchCase)
+        {
+            RegexOptions options = RegexOptions.Multiline | (matchCase ? RegexOptions.None : RegexOptions.IgnoreCase);
+            return new Regex(pattern, options, RegexTimeout);
+        }
+
+        // The timeout of Regex is only for one match, and there can be a lot of them
+        private static List<Match> GetMatches(Regex regex, string text, TimeSpan timeout)
+        {
+            List<Match> matches = new List<Match>();
+            Stopwatch stopwatch = Stopwatch.StartNew();
+            for (Match match = regex.Match(text); match.Success; match = match.NextMatch())
+            {
+                matches.Add(match);
+                if (stopwatch.Elapsed > timeout)
+                {
+                    throw new RegexMatchTimeoutException(text, regex.ToString(), timeout);
+                }
+            }
+            return matches;
+        }
+
+        public bool FindRegex(string pattern, bool matchCase, bool backward, out bool wrapped)
+        {
+            wrapped = false;
+            if (string.IsNullOrEmpty(pattern))
+            {
+                return false;
+            }
+            Regex regex = CreateSearchRegex(pattern, matchCase);
+            string text = Text;
+            List<Match> matches = GetMatches(regex, text, RegexSearchTimeout);
+            if (matches.Count == 0)
+            {
+                return false;
+            }
+            Match chosen = null;
+            if (backward)
+            {
+                int limit = SelectionStart;
+                for (int i = matches.Count - 1; i >= 0; i--)
+                {
+                    if (matches[i].Index + matches[i].Length <= limit && (matches[i].Length > 0 || matches[i].Index < limit))
+                    {
+                        chosen = matches[i];
+                        break;
+                    }
+                }
+                if (chosen == null)
+                {
+                    wrapped = true;
+                    chosen = matches[matches.Count - 1];
+                }
+            }
+            else
+            {
+                int start = SelectionStart + SelectionLength;
+                for (int i = 0; i < matches.Count; i++)
+                {
+                    if (matches[i].Index >= start && (matches[i].Length > 0 || matches[i].Index > SelectionStart || SelectionLength > 0))
+                    {
+                        chosen = matches[i];
+                        break;
+                    }
+                }
+                if (chosen == null)
+                {
+                    wrapped = true;
+                    chosen = matches[0];
+                }
+            }
+            Select(chosen.Index, chosen.Length);
+            ScrollToCaret();
+            return true;
+        }
+
+        public bool ReplaceRegexMatch(string pattern, string replacement, bool matchCase)
+        {
+            if (ReadOnly || string.IsNullOrEmpty(pattern))
+            {
+                return false;
+            }
+            Regex regex = CreateSearchRegex(pattern, matchCase);
+            int start = SelectionStart;
+            int length = SelectionLength;
+            Match match = GetMatches(regex, Text, RegexSearchTimeout).Find(m => m.Index == start && m.Length == length);
+            if (match == null)
+            {
+                return false;
+            }
+            ReplaceSelectedText(match.Result(replacement ?? ""));
+            return true;
+        }
+
+        public int ReplaceAllRegex(string pattern, string replacement, bool matchCase)
+        {
+            if (ReadOnly || string.IsNullOrEmpty(pattern))
+            {
+                return 0;
+            }
+            Regex regex = CreateSearchRegex(pattern, matchCase);
+            string oldText = Text;
+            List<Match> matches = GetMatches(regex, oldText, RegexSearchTimeout);
+            if (matches.Count == 0)
+            {
+                return 0;
+            }
+            int first = matches[0].Index;
+            int end = first;
+            StringBuilder newText = new StringBuilder();
+            foreach (Match m in matches)
+            {
+                newText.Append(oldText, end, m.Index - end).Append(m.Result(replacement ?? ""));
+                end = m.Index + m.Length;
+            }
+            int caret = SelectionStart;
+            Select(first, end - first);
+            ReplaceSelectedText(newText.ToString());
+            Select(Math.Min(caret, TextLength), 0);
+            return matches.Count;
+        }
+
+        /// <summary>
+        /// Returns zeros if there are too many matches to count them without a delay
+        /// </summary>
+        public (int Current, int Total) GetMatchStats(string query, RichTextBoxFinds options, bool useRegex)
+        {
+            if (string.IsNullOrEmpty(query))
+            {
+                return (0, 0);
+            }
+            int start = SelectionStart;
+            int length = SelectionLength;
+            if (useRegex)
+            {
+                Regex regex = CreateSearchRegex(query, (options & RichTextBoxFinds.MatchCase) != 0);
+                try
+                {
+                    List<Match> matches = GetMatches(regex, Text, MatchStatsTimeout);
+                    return (matches.FindIndex(m => m.Index == start && m.Length == length) + 1, matches.Count);
+                }
+                catch (RegexMatchTimeoutException)
+                {
+                    return (0, 0);
+                }
+            }
+            int current = 0;
+            int total = 0;
+            Stopwatch stopwatch = Stopwatch.StartNew();
+            for (int position = FindFirst(query, 0, options); position != -1; position = FindFirst(query, position + query.Length, options))
+            {
+                total++;
+                if (position == start && length == query.Length)
+                {
+                    current = total;
+                }
+                if (stopwatch.Elapsed > MatchStatsTimeout)
+                {
+                    return (0, 0);
+                }
+            }
+            return (current, total);
+        }
+
         /// <summary>
         /// Selects the next or the previous match, starting from the selected text. Returns false if there are no matches
         /// </summary>
@@ -325,22 +546,15 @@ namespace Crypto_Notepad
                 }
                 return;
             }
-            if (m.Msg == WM_MOUSEWHEEL)
+            const int MK_CONTROL = 0x0008;
+            if (m.Msg == WM_MOUSEWHEEL && (m.WParam.ToInt64() & MK_CONTROL) == 0 && SystemInformation.MouseWheelScrollLines > 0)
             {
                 int scrollLines = SystemInformation.MouseWheelScrollLines;
+                int delta = (short)((m.WParam.ToInt64() >> 16) & 0xFFFF);
+                IntPtr scrollDir = delta >= 0 ? (IntPtr)0 : (IntPtr)1;
                 for (int i = 0; i < scrollLines; i++)
                 {
-                    try
-                    {
-                        if ((int)m.WParam >= 0)
-                            SendMessage(Handle, WM_VSCROLL, (IntPtr)0, IntPtr.Zero);
-                        else
-                            SendMessage(Handle, WM_VSCROLL, (IntPtr)1, IntPtr.Zero);
-                    }
-                    catch (OverflowException)
-                    {
-                        SendMessage(Handle, WM_VSCROLL, (IntPtr)1, IntPtr.Zero);
-                    }
+                    SendMessage(Handle, WM_VSCROLL, scrollDir, IntPtr.Zero);
                 }
                 return;
             }

@@ -11,6 +11,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -24,6 +25,7 @@ namespace Crypto_Notepad
         // The names, the texts for the user and the settings that show them
         internal static readonly Dictionary<string, (string Text, string Setting)> StatusPanelParts = new Dictionary<string, (string, string)>
         {
+            ["Position"] = ("Line and column", nameof(Properties.Settings.statusPanelPosition)),
             ["Length"] = ("Length", nameof(Properties.Settings.statusPanelLength)),
             ["Lines"] = ("Lines", nameof(Properties.Settings.statusPanelLines)),
             ["Modified"] = ("Modified", nameof(Properties.Settings.statusPanelModified)),
@@ -48,7 +50,9 @@ namespace Crypto_Notepad
         /// </summary>
         internal bool OpeningLastFile { get; private set; }
         bool cancelPressed = false;
+        const int bigTextLength = 200000;
         bool exitConfirmed = false;
+        bool windowShown; // before that it doesn't have the state from the settings
         readonly Color defaultLinkColor;
         Version newVersion; // null if there is no new version or it was not checked
         int caretPos;
@@ -94,38 +98,28 @@ namespace Crypto_Notepad
 
         protected override void WndProc(ref Message m)
         {
+            if (Program.WM_SHOWME != 0 && m.Msg == Program.WM_SHOWME)
+            {
+                RestoreWindow();
+                return;
+            }
+
             const int WM_SYSCOMMAND = 0x112;
             const int SC_MINIMIZE = 0xF020;
             const int SC_MAXIMIZE = 0xF030;
             const int SC_RESTORE = 0xF120;
-            try
+            if (m.Msg == WM_SYSCOMMAND)
             {
-                if (m.Msg == WM_SYSCOMMAND & m.WParam.ToInt32() == SC_MINIMIZE)
+                int command = (int)(m.WParam.ToInt64() & 0xFFF0);
+                if (command == SC_MINIMIZE)
                 {
                     richTextBox.Visible = false;
+                    currentWindowState = WindowState;
                 }
-                if (m.Msg == WM_SYSCOMMAND & m.WParam.ToInt32() == SC_RESTORE | m.WParam.ToInt32() == SC_MAXIMIZE & !fileLockedPanel.Visible)
+                else if ((command == SC_RESTORE || command == SC_MAXIMIZE) && !fileLockedPanel.Visible)
                 {
-                    if (!fileLockedPanel.Visible)
-                    {
-                        richTextBox.Visible = true;
-                    }
+                    richTextBox.Visible = true;
                 }
-
-                switch (m.Msg)
-                {
-                    case WM_SYSCOMMAND:
-                        int command = m.WParam.ToInt32() & 0xfff0;
-                        if (command == SC_MINIMIZE)
-                        {
-                            currentWindowState = WindowState;
-                        }
-                        break;
-                }
-            }
-            catch (OverflowException)
-            {
-
             }
             base.WndProc(ref m);
         }
@@ -469,12 +463,14 @@ namespace Crypto_Notepad
                 if (MsgBox.Show(this, "This action will delete the source file and replace it with encrypted version.", PublicVar.appName,
                     MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.Cancel)
                 {
-                    Environment.Exit(0);
+                    ExitWithoutSaving();
+                    return;
                 }
                 if (File.Exists(newFileName) && MsgBox.Show(this, "\"" + Path.GetFileName(newFileName) + "\" already exists.\nDo you want to replace it?",
                     PublicVar.appName, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.No)
                 {
-                    Environment.Exit(0);
+                    ExitWithoutSaving();
+                    return;
                 }
                 EnterPasswordForm enterPasswordForm = new EnterPasswordForm(true)
                 {
@@ -483,7 +479,8 @@ namespace Crypto_Notepad
                 enterPasswordForm.ShowDialog();
                 if (!PublicVar.okPressed)
                 {
-                    Environment.Exit(0);
+                    ExitWithoutSaving();
+                    return;
                 }
                 if (TypedPassword.KeyFile != null && TypedPassword.KeyFile.IsSameFile(sourceFile))
                 {
@@ -495,7 +492,8 @@ namespace Crypto_Notepad
             catch (Exception ex)
             {
                 MsgBox.Show(this, "The file is not encrypted:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                Environment.Exit(0);
+                ExitWithoutSaving();
+                return;
             }
             try
             {
@@ -770,6 +768,16 @@ namespace Crypto_Notepad
                 {
                     statusPanelLengthLabel.Text = "Length: " + richTextBox.TextLength;
                 }
+                StatusPanelCaretInfo();
+            }
+        }
+
+        private void StatusPanelCaretInfo()
+        {
+            if (statusPanel.Visible && statusPanelPositionLabel.Visible)
+            {
+                (int line, int column) = richTextBox.GetCaretPosition();
+                statusPanelPositionLabel.Text = $"Ln {line}, Col {column}";
             }
         }
 
@@ -778,7 +786,10 @@ namespace Crypto_Notepad
         /// </summary>
         internal List<PanelItem> GetStatusPanelItems()
         {
-            List<PanelItem> items = PanelItem.Parse(settings.statusPanelItems, (string)settings.Properties[nameof(settings.statusPanelItems)].DefaultValue);
+            string standard = (string)settings.Properties[nameof(settings.statusPanelItems)].DefaultValue;
+            // The standard order of the previous versions, the user has not changed it
+            bool isOldStandard = settings.statusPanelItems == "Length,Lines,Modified,Size,ReadOnly,WordWrap,PasteBoard,Clipboard";
+            List<PanelItem> items = PanelItem.Parse(isOldStandard ? standard : settings.statusPanelItems, standard);
             foreach (PanelItem item in items)
             {
                 item.Text = StatusPanelParts[item.Name].Text;
@@ -824,6 +835,8 @@ namespace Crypto_Notepad
         {
             switch (name)
             {
+                case "Position":
+                    return statusPanelPositionLabel;
                 case "Length":
                     return statusPanelLengthLabel;
                 case "Lines":
@@ -841,6 +854,14 @@ namespace Crypto_Notepad
                 default:
                     return statusPanelClipboardProgressBar;
             }
+        }
+
+        // The lines of a big text are counted when the typing stops
+        private void StartStatusPanelTimer()
+        {
+            statusPanelTimer.Stop();
+            statusPanelTimer.Interval = richTextBox.TextLength > bigTextLength ? 300 : 1;
+            statusPanelTimer.Start();
         }
 
         private void StatusPanelTimer_Tick(object sender, EventArgs e)
@@ -1433,17 +1454,20 @@ namespace Crypto_Notepad
 
         private void MainWindow_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (WindowState == FormWindowState.Normal)
+            if (windowShown)
             {
-                settings.windowSize = HighDpi.Scale(Size, DeviceDpi, HighDpi.StandardDpi);
-                settings.windowLocation = Location;
-                settings.windowState = WindowState;
+                if (WindowState == FormWindowState.Normal)
+                {
+                    settings.windowSize = HighDpi.Scale(Size, DeviceDpi, HighDpi.StandardDpi);
+                    settings.windowLocation = Location;
+                    settings.windowState = WindowState;
+                }
+                if (WindowState == FormWindowState.Maximized)
+                {
+                    settings.windowState = WindowState;
+                }
+                settings.Save();
             }
-            if (WindowState == FormWindowState.Maximized)
-            {
-                settings.windowState = WindowState;
-            }
-            settings.Save();
             if (settings.closeToTray)
             {
                 if (e.CloseReason == CloseReason.UserClosing)
@@ -1650,9 +1674,21 @@ namespace Crypto_Notepad
             }
         }
 
-        private void ExitWithoutSaving()
+        internal void ExitWithoutSaving()
         {
             exitConfirmed = true;
+            trayIcon.Visible = false;
+            if (!Visible && !IsDisposed)
+            {
+                BeginInvoke(new Action(() =>
+                {
+                    if (!IsDisposed)
+                    {
+                        Application.Exit();
+                    }
+                }));
+                return;
+            }
             Application.Exit();
             exitConfirmed = false;
         }
@@ -1727,6 +1763,10 @@ namespace Crypto_Notepad
 
         private void MainForm_Shown(object sender, EventArgs e)
         {
+            if (exitConfirmed)
+            {
+                return;
+            }
             Visible = true;
             UpdateEditorPadding();
             richTextBox.Modified = false;
@@ -1747,6 +1787,7 @@ namespace Crypto_Notepad
                 }
             }
             WindowState = settings.windowState;
+            windowShown = true;
         }
 
         private async void MainWindow_Load(object sender, EventArgs e)
@@ -1785,6 +1826,10 @@ namespace Crypto_Notepad
             {
                 ContextMenuEncryptReplace();
             }
+            if (exitConfirmed || IsDisposed || Disposing)
+            {
+                return;
+            }
             if (settings.autoCheckUpdate)
             {
                 await CheckForUpdates(false);
@@ -1795,6 +1840,14 @@ namespace Crypto_Notepad
         private void RichTextBox_SelectionChanged(object sender, EventArgs e)
         {
             UpdateToolbarButtons();
+            if (richTextBox.TextLength > bigTextLength)
+            {
+                StartStatusPanelTimer();
+            }
+            else
+            {
+                StatusPanelCaretInfo();
+            }
         }
 
         private void RichTextBox_KeyDown(object sender, KeyEventArgs e)
@@ -1809,54 +1862,63 @@ namespace Crypto_Notepad
 
         private void RichTextBox_LinkClicked(object sender, LinkClickedEventArgs e)
         {
-            if (settings.openLinks == "LMB Click")
+            bool shouldOpen = settings.openLinks == "LMB Click"
+                || (settings.openLinks == "Shift+LMB" && (ModifierKeys & Keys.Shift) != 0)
+                || (settings.openLinks == "Control+LMB" && (ModifierKeys & Keys.Control) != 0);
+            if (!shouldOpen || string.IsNullOrWhiteSpace(e.LinkText))
             {
-                Process.Start(e.LinkText);
+                return;
             }
-            if (settings.openLinks == "Shift+LMB")
+            string address = Methods.GetLinkAddress(e.LinkText);
+            if (!Methods.IsSafeLinkScheme(address))
             {
-                if ((ModifierKeys & Keys.Shift) != 0)
+                PublicVar.messageBoxCenterParent = true;
+                using (new CenterWinDialog(this))
                 {
-                    Process.Start(e.LinkText);
+                    if (MsgBox.Show(this, "Open this link?\n\n" + e.LinkText, PublicVar.appName,
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                    {
+                        return;
+                    }
                 }
             }
-            if (settings.openLinks == "Control+LMB")
+            try
             {
-                if ((ModifierKeys & Keys.Control) != 0)
+                Process.Start(address);
+            }
+            catch (Exception ex)
+            {
+                PublicVar.messageBoxCenterParent = true;
+                using (new CenterWinDialog(this))
                 {
-                    Process.Start(e.LinkText);
+                    MsgBox.Show(this, "Unable to open the link:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
 
         private async void RichTextBox_DragDrop(object sender, DragEventArgs e)
         {
+            if (!(e.Data.GetData(DataFormats.FileDrop, false) is string[] fileList) || fileList.Length == 0)
+            {
+                return;
+            }
             SaveConfirm();
             if (cancelPressed)
             {
                 cancelPressed = false;
                 return;
             }
-            string[] FileList = (string[])e.Data.GetData(DataFormats.FileDrop, false);
-            foreach (string file in FileList) openFileDialog.FileName = file;
-            object fileName = e.Data.GetData("FileDrop");
+            foreach (string file in fileList) openFileDialog.FileName = file;
             PublicVar.openFileName = Path.GetFileName(openFileDialog.FileName);
-            if (fileName != null)
+            if (!string.IsNullOrWhiteSpace(fileList[0]))
             {
-                if (fileName is string[] list && !string.IsNullOrWhiteSpace(list[0]))
-                {
-                    await TryToDecryptMessage(openFileDialog.FileName);
-                }
+                await TryToDecryptMessage(openFileDialog.FileName);
             }
         }
 
         private void RichTextBox_TextChanged(object sender, EventArgs e)
         {
-            // The lines of a big text are counted when the typing stops
-            const int bigTextLength = 200000;
-            statusPanelTimer.Stop();
-            statusPanelTimer.Interval = richTextBox.TextLength > bigTextLength ? 300 : 1;
-            statusPanelTimer.Start();
+            StartStatusPanelTimer();
             if (richTextBox.Modified)
             {
                 if (!Text.Contains("*"))
@@ -2091,7 +2153,18 @@ namespace Crypto_Notepad
         {
             if (!string.IsNullOrEmpty(filePath))
             {
-                Process.Start("explorer.exe", @"/select, " + filePath);
+                try
+                {
+                    Process.Start("explorer.exe", Methods.ExplorerSelectArguments(filePath));
+                }
+                catch (Exception ex)
+                {
+                    PublicVar.messageBoxCenterParent = true;
+                    using (new CenterWinDialog(this))
+                    {
+                        MsgBox.Show(this, "Unable to open file location:\n" + ex.Message, PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
             }
         }
 
@@ -2847,6 +2920,89 @@ namespace Crypto_Notepad
             SearchOptionsChanged();
         }
 
+        private void SearchRegexCheckBox_CheckedChanged(object sender, EventArgs e)
+        {
+            searchWholeWordCheckBox.Enabled = !searchRegexCheckBox.Checked;
+            SearchOptionsChanged();
+        }
+
+        private void GoToLineMainMenu_Click(object sender, EventArgs e)
+        {
+            if (!richTextBox.Visible)
+            {
+                return;
+            }
+            int maxLine = richTextBox.GetLineCount();
+            (int currentLine, _) = richTextBox.GetCaretPosition();
+            using (Font dialogFont = new Font("Segoe UI", 9F))
+            using (Form dialog = new PrivateForm
+            {
+                Text = "Go To Line",
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                StartPosition = FormStartPosition.CenterParent,
+                MinimizeBox = false,
+                MaximizeBox = false,
+                ShowInTaskbar = false,
+                AutoScaleDimensions = new SizeF(96F, 96F),
+                AutoScaleMode = AutoScaleMode.Dpi,
+                Font = dialogFont,
+                ClientSize = new Size(260, 108)
+            })
+            {
+                dialog.SuspendLayout();
+                Label prompt = new Label
+                {
+                    AutoSize = true,
+                    Location = new Point(12, 12),
+                    Text = $"Line number (1 - {maxLine}):"
+                };
+                TextBox lineInput = new TextBox
+                {
+                    Name = "goToLineTextBox",
+                    Location = new Point(12, 34),
+                    Width = 236,
+                    Text = currentLine.ToString()
+                };
+                lineInput.SelectAll();
+                Button ok = new Button
+                {
+                    Name = "goToLineOkButton",
+                    Text = "Go To",
+                    DialogResult = DialogResult.OK,
+                    Location = new Point(88, 68),
+                    Size = new Size(76, 26)
+                };
+                Button cancel = new Button
+                {
+                    Text = "Cancel",
+                    DialogResult = DialogResult.Cancel,
+                    Location = new Point(172, 68),
+                    Size = new Size(76, 26)
+                };
+                dialog.Controls.AddRange(new Control[] { prompt, lineInput, ok, cancel });
+                dialog.AcceptButton = ok;
+                dialog.CancelButton = cancel;
+                dialog.ResumeLayout(false);
+                dialog.PerformLayout();
+                if (dialog.ShowDialog(this) == DialogResult.OK)
+                {
+                    if (int.TryParse(lineInput.Text.Trim(), out int targetLine) && richTextBox.GoToLine(targetLine))
+                    {
+                        richTextBox.Focus();
+                        StatusPanelCaretInfo();
+                    }
+                    else
+                    {
+                        PublicVar.messageBoxCenterParent = true;
+                        using (new CenterWinDialog(this))
+                        {
+                            MsgBox.Show(this, $"Line number must be between 1 and {maxLine}.", PublicVar.appName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        }
+                    }
+                }
+            }
+        }
+
         private void SearchOptionsChanged()
         {
             searchStatusLabel.Text = "";
@@ -2875,13 +3031,42 @@ namespace Crypto_Notepad
                 searchTextBox.Focus();
                 return;
             }
-            if (!richTextBox.FindText(searchTextBox.Text, GetSearchOptions(), backward, out bool wrapped))
+            bool useRegex = searchRegexCheckBox.Checked;
+            bool found;
+            bool wrapped;
+            try
             {
-                searchStatusLabel.Text = "Not found";
+                found = useRegex
+                    ? richTextBox.FindRegex(searchTextBox.Text, searchCaseSensitiveCheckBox.Checked, backward, out wrapped)
+                    : richTextBox.FindText(searchTextBox.Text, GetSearchOptions(), backward, out wrapped);
+            }
+            catch (ArgumentException)
+            {
+                searchStatusLabel.Text = Strings.SearchInvalidRegex;
                 searchTextBox.Focus();
                 return;
             }
-            searchStatusLabel.Text = !wrapped ? "" : backward ? "From the end" : "From the start";
+            catch (RegexMatchTimeoutException)
+            {
+                searchStatusLabel.Text = Strings.SearchRegexTimedOut;
+                searchTextBox.Focus();
+                return;
+            }
+            if (!found)
+            {
+                searchStatusLabel.Text = Strings.SearchNotFound;
+                searchTextBox.Focus();
+                return;
+            }
+            if (wrapped)
+            {
+                searchStatusLabel.Text = backward ? "From the end" : "From the start";
+            }
+            else
+            {
+                (int current, int total) = richTextBox.GetMatchStats(searchTextBox.Text, GetSearchOptions(), useRegex);
+                searchStatusLabel.Text = total > 0 ? $"{current} / {total}" : "";
+            }
             richTextBox.Focus();
         }
 
@@ -2892,9 +3077,27 @@ namespace Crypto_Notepad
                 searchTextBox.Focus();
                 return;
             }
-            bool replaced = richTextBox.ReplaceMatch(searchTextBox.Text, replaceTextBox.Text, GetSearchOptions());
+            bool replaced;
+            try
+            {
+                replaced = searchRegexCheckBox.Checked
+                    ? richTextBox.ReplaceRegexMatch(searchTextBox.Text, replaceTextBox.Text, searchCaseSensitiveCheckBox.Checked)
+                    : richTextBox.ReplaceMatch(searchTextBox.Text, replaceTextBox.Text, GetSearchOptions());
+            }
+            catch (ArgumentException)
+            {
+                searchStatusLabel.Text = Strings.SearchInvalidRegex;
+                searchTextBox.Focus();
+                return;
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                searchStatusLabel.Text = Strings.SearchRegexTimedOut;
+                searchTextBox.Focus();
+                return;
+            }
             FindText(false);
-            if (replaced && searchStatusLabel.Text == "Not found")
+            if (replaced && searchStatusLabel.Text == Strings.SearchNotFound)
             {
                 searchStatusLabel.Text = "No more matches";
                 richTextBox.Focus();
@@ -2908,8 +3111,26 @@ namespace Crypto_Notepad
                 searchTextBox.Focus();
                 return;
             }
-            int count = richTextBox.ReplaceAll(searchTextBox.Text, replaceTextBox.Text, GetSearchOptions());
-            searchStatusLabel.Text = count == 0 ? "Not found" : "Replaced: " + count;
+            int count;
+            try
+            {
+                count = searchRegexCheckBox.Checked
+                    ? richTextBox.ReplaceAllRegex(searchTextBox.Text, replaceTextBox.Text, searchCaseSensitiveCheckBox.Checked)
+                    : richTextBox.ReplaceAll(searchTextBox.Text, replaceTextBox.Text, GetSearchOptions());
+            }
+            catch (ArgumentException)
+            {
+                searchStatusLabel.Text = Strings.SearchInvalidRegex;
+                searchTextBox.Focus();
+                return;
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                searchStatusLabel.Text = Strings.SearchRegexTimedOut;
+                searchTextBox.Focus();
+                return;
+            }
+            searchStatusLabel.Text = count == 0 ? Strings.SearchNotFound : "Replaced: " + count;
             richTextBox.Focus(); // Ctrl+Z has to restore the text, not the search fields
         }
 
@@ -3091,17 +3312,32 @@ namespace Crypto_Notepad
             WindowState = FormWindowState.Minimized;
             Hide();
         }
-        private void ShowWindowTrayMenu_Click(object sender, EventArgs e)
+        private void RestoreWindow()
         {
+            if (!windowShown)
+            {
+                // The app asks for the password of the file and will be closed if it's canceled
+                OwnedForms.FirstOrDefault(form => form.Visible)?.Activate();
+                return;
+            }
             if (!Visible)
             {
                 Show();
-                WindowState = currentWindowState;
-                if (!fileLockedPanel.Visible)
-                {
-                    richTextBox.Visible = true;
-                }
+                WindowState = currentWindowState == FormWindowState.Minimized ? FormWindowState.Normal : currentWindowState;
             }
+            else if (WindowState == FormWindowState.Minimized)
+            {
+                WindowState = currentWindowState == FormWindowState.Minimized ? FormWindowState.Normal : currentWindowState;
+            }
+            if (!fileLockedPanel.Visible)
+            {
+                richTextBox.Visible = true;
+            }
+            Activate();
+        }
+        private void ShowWindowTrayMenu_Click(object sender, EventArgs e)
+        {
+            RestoreWindow();
         }
         private void ExitTrayMenu_Click(object sender, EventArgs e)
         {

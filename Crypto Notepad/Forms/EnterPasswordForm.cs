@@ -20,6 +20,7 @@ namespace Crypto_Notepad
             PublicVar.okPressed = false;
             TypedPassword.KeyFile = null;
             InitializeComponent();
+            KeyPreview = true;
             this.confirmPassword = confirmPassword;
             this.keyFileRequired = keyFileRequired;
             if (keyFileRequired)
@@ -81,10 +82,9 @@ namespace Crypto_Notepad
         private void EnterPasswordForm_FormClosed(object sender, FormClosedEventArgs e)
         {
             MainForm main = Owner as MainForm;
-            if (!main.Visible && !main.OpeningLastFile)
+            if (main != null && !main.Visible && !main.OpeningLastFile)
             {
-                main.trayIcon.Visible = false;
-                Environment.Exit(0);
+                main.ExitWithoutSaving();
             }
             keyTextBox.Focus();
         }
@@ -109,6 +109,42 @@ namespace Crypto_Notepad
         private void EnterPasswordForm_Shown(object sender, EventArgs e)
         {
             fileNameLabel.Text = PublicVar.openFileName;
+            UpdatePasswordHint();
+        }
+
+        protected override void OnActivated(EventArgs e)
+        {
+            base.OnActivated(e);
+            UpdatePasswordHint();
+        }
+
+        protected override void OnKeyUp(KeyEventArgs e)
+        {
+            base.OnKeyUp(e);
+            if (e.KeyCode == Keys.Capital)
+            {
+                UpdatePasswordHint();
+            }
+        }
+
+        private void UpdatePasswordHint()
+        {
+            bool capsLock = Control.IsKeyLocked(Keys.CapsLock);
+            if (confirmPassword && keyTextBox.Text.Length > 0)
+            {
+                string strength = PasswordStrength.Describe(keyTextBox.Text, out Color color);
+                statusLabel.ForeColor = WindowTheme.GetReadable(capsLock ? Color.DarkOrange : color);
+                statusLabel.Text = (capsLock ? "Caps Lock is on • " : "") + "Strength: " + strength;
+            }
+            else if (capsLock)
+            {
+                statusLabel.ForeColor = WindowTheme.GetReadable(Color.DarkOrange);
+                statusLabel.Text = "Caps Lock is on";
+            }
+            else
+            {
+                statusLabel.Text = "";
+            }
         }
 
         protected override bool ProcessDialogKey(Keys keyData)
@@ -126,7 +162,7 @@ namespace Crypto_Notepad
         /*Enter key area*/
         private void KeyTextBox_TextChanged(object sender, EventArgs e)
         {
-            statusLabel.Text = "";
+            UpdatePasswordHint();
             UpdateOkButton();
             if (keyTextBox.Text.Length == 0)
             {
@@ -198,6 +234,7 @@ namespace Crypto_Notepad
                 SystemSounds.Hand.Play();
                 confirmKeyTextBox.Text = "";
                 confirmKeyTextBox.Focus();
+                statusLabel.ForeColor = WindowTheme.GetReadable(Color.Red);
                 statusLabel.Text = "Passwords do not match";
                 return;
             }

@@ -4,6 +4,8 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
+using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
@@ -107,9 +109,79 @@ namespace Crypto_Notepad.Tests
             using (TempFolder folder = new TempFolder())
             {
                 string appPath = folder.Write("app.exe", 1);
-                await Assert.ThrowsExactlyAsync<WebException>(() => Download(folder, appPath, olderVersion));
+                await Assert.ThrowsExactlyAsync<HttpRequestException>(() => Download(folder, appPath, olderVersion));
                 Assert.IsFalse(File.Exists(appPath + ".new"));
             }
+        }
+
+        // The server sends a part of the archive, then closes the connection or stops sending
+        [TestMethod]
+        [DataRow(true, false)]
+        [DataRow(false, false)]
+        [DataRow(false, true)]
+        public async Task InterruptedDownloadIsAnError(bool closed, bool canceled)
+        {
+            TimeSpan timeout = AppUpdate.Timeout;
+            TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            using (TempFolder folder = new TempFolder())
+            using (CancellationTokenSource cancellation = new CancellationTokenSource())
+            using (ManualResetEventSlim finished = new ManualResetEventSlim())
+            {
+                Task server = Task.Run(() =>
+                {
+                    foreach (string answer in new[] { "Content-Length: 5\r\nConnection: close\r\n\r\nabcde", "Content-Length: 1000000\r\n\r\npart" })
+                    {
+                        using (TcpClient client = listener.AcceptTcpClient())
+                        {
+                            NetworkStream stream = client.GetStream();
+                            stream.Read(new byte[4096], 0, 4096);
+                            byte[] bytes = System.Text.Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\n" + answer);
+                            stream.Write(bytes, 0, bytes.Length);
+                            if (answer.EndsWith("part") && !closed)
+                            {
+                                finished.Wait(20000);
+                            }
+                        }
+                    }
+                });
+                try
+                {
+                    AppUpdate.Timeout = TimeSpan.FromSeconds(canceled ? 15 : 1);
+                    string appPath = folder.Write("app.exe", 1);
+                    if (canceled)
+                    {
+                        cancellation.CancelAfter(1000);
+                    }
+                    System.Diagnostics.Stopwatch stopwatch = System.Diagnostics.Stopwatch.StartNew();
+                    Task download = AppUpdate.Download(appPath, olderVersion, new Progress<int>(), cancellation.Token, "http://127.0.0.1:" + ((IPEndPoint)listener.LocalEndpoint).Port + "/");
+                    if (canceled)
+                    {
+                        await Assert.ThrowsAsync<OperationCanceledException>(() => download);
+                    }
+                    else
+                    {
+                        Exception error = await Assert.ThrowsAsync<HttpRequestException>(() => download);
+                        StringAssert.Contains(AppUpdate.GetErrorMessage(error, appPath), "Connection lost");
+                    }
+                    Assert.IsTrue(stopwatch.ElapsedMilliseconds < 8000, "ms: " + stopwatch.ElapsedMilliseconds);
+                    Assert.IsFalse(File.Exists(appPath + ".new"));
+                }
+                finally
+                {
+                    AppUpdate.Timeout = timeout;
+                    finished.Set();
+                    listener.Stop();
+                }
+                await server;
+            }
+        }
+
+        [TestMethod]
+        public void GetErrorMessageHandlesHttpAndTimeout()
+        {
+            Assert.IsTrue(AppUpdate.GetErrorMessage(new HttpRequestException("404"), @"C:\app\app.exe").Contains("Connection lost"));
+            Assert.IsTrue(AppUpdate.GetErrorMessage(new TaskCanceledException("timeout"), @"C:\app\app.exe").Contains("Connection lost"));
         }
 
         [TestMethod]
