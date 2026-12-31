@@ -20,7 +20,6 @@ namespace Crypto_Notepad
             PublicVar.okPressed = false;
             TypedPassword.KeyFile = null;
             InitializeComponent();
-            KeyPreview = true;
             this.confirmPassword = confirmPassword;
             this.keyFileRequired = keyFileRequired;
             if (keyFileRequired)
@@ -112,34 +111,13 @@ namespace Crypto_Notepad
             UpdatePasswordHint();
         }
 
-        protected override void OnActivated(EventArgs e)
-        {
-            base.OnActivated(e);
-            UpdatePasswordHint();
-        }
-
-        protected override void OnKeyUp(KeyEventArgs e)
-        {
-            base.OnKeyUp(e);
-            if (e.KeyCode == Keys.Capital)
-            {
-                UpdatePasswordHint();
-            }
-        }
-
         private void UpdatePasswordHint()
         {
-            bool capsLock = Control.IsKeyLocked(Keys.CapsLock);
             if (confirmPassword && keyTextBox.Text.Length > 0)
             {
                 string strength = PasswordStrength.Describe(keyTextBox.Text, out Color color);
-                statusLabel.ForeColor = WindowTheme.GetReadable(capsLock ? Color.DarkOrange : color);
-                statusLabel.Text = (capsLock ? "Caps Lock is on • " : "") + "Strength: " + strength;
-            }
-            else if (capsLock)
-            {
-                statusLabel.ForeColor = WindowTheme.GetReadable(Color.DarkOrange);
-                statusLabel.Text = "Caps Lock is on";
+                statusLabel.ForeColor = WindowTheme.GetReadable(color);
+                statusLabel.Text = "Strength: " + strength;
             }
             else
             {
